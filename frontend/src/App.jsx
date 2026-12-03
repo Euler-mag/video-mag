@@ -27,7 +27,7 @@ export default function App() {
   const [cameraSize, setCameraSize] = useState('1280x720')
   const [cameraTorch, setCameraTorch] = useState(false)
   const [cameraDetails, setCameraDetails] = useState('')
-  const [settings, setSettings] = useState({ method: 'linear', mode: 'color', gain: 20, low: 0.7, high: 3, fps: 30, device: 'auto', levels: 4, order: 2, min_detail: 0 })
+  const [settings, setSettings] = useState({ method: 'linear', mode: 'color', rppg_method: 'auto', adaptive_gain: true, gain: 20, low: 0.7, high: 3, fps: 30, device: 'auto', levels: 4, order: 2, min_detail: 0 })
   const [recordingMode, setRecordingMode] = useState('original')
   const [liveBrush, setLiveBrush] = useState('target')
   const [liveDragStart, setLiveDragStart] = useState(null)
@@ -119,7 +119,12 @@ export default function App() {
   }
 
   async function chooseMode(mode) {
-    const values = { ...settings, mode, gain: mode === 'motion' ? 10 : 20 }
+    const nextMethod = mode === 'motion' && settings.method === 'pulse'
+      ? 'linear'
+      : mode === 'color' && settings.method === 'riesz'
+        ? 'linear'
+        : settings.method
+    const values = { ...settings, mode, method: nextMethod, gain: mode === 'motion' ? 10 : 20 }
     await applySettings(values, `Switched mode to ${mode}`)
   }
 
@@ -251,6 +256,34 @@ export default function App() {
                 <button className={settings.mode === 'color' ? 'selected' : ''} disabled={busy || sweepRunning} onClick={() => action(() => chooseMode('color'))}>Color amp</button>
                 <button className={settings.mode === 'motion' ? 'selected' : ''} disabled={busy || sweepRunning} onClick={() => action(() => chooseMode('motion'))}>Motion amp</button>
               </div>
+              {settings.mode === 'color' && <>
+                <label htmlFor="color-method">Color method</label>
+                <select id="color-method" value={settings.method || 'linear'} disabled={busy || sweepRunning}
+                  onChange={event => action(async () => {
+                    const values = { ...settings, method: event.target.value }
+                    await applySettings(values, `Switched color method to ${event.target.value}`)
+                  })}>
+                  <option value="linear">Linear Color EVM</option>
+                  <option value="pulse">Pulse-guided (rPPG · POS/CHROM)</option>
+                </select>
+                {settings.method === 'pulse' && <>
+                  <label htmlFor="live-rppg-method">rPPG extractor</label>
+                  <select id="live-rppg-method" value={settings.rppg_method || 'auto'} disabled={busy || sweepRunning}
+                    onChange={event => action(async () => {
+                      await applySettings({ ...settings, rppg_method: event.target.value }, `Set rPPG method to ${event.target.value}`)
+                    })}>
+                    <option value="auto">Auto (POS / CHROM)</option>
+                    <option value="pos">POS</option>
+                    <option value="chrom">CHROM</option>
+                  </select>
+                  <label htmlFor="live-adaptive-gain">Quality-adaptive gain
+                    <input id="live-adaptive-gain" type="checkbox" checked={settings.adaptive_gain ?? true} disabled={busy || sweepRunning}
+                      onChange={event => action(async () => {
+                        await applySettings({ ...settings, adaptive_gain: event.target.checked }, `Set adaptive gain to ${event.target.checked}`)
+                      })} />
+                  </label>
+                </>}
+              </>}
               {settings.mode === 'motion' && <>
                 <label htmlFor="motion-method">Motion method</label>
                 <select id="motion-method" value={settings.method || 'linear'} disabled={busy || sweepRunning}
@@ -282,7 +315,7 @@ export default function App() {
                   setStatus(data); setSettings(data.config)
                 })}>Reset</button>
               </div>
-              <p className="notice">{settings.mode === 'color' ? 'Eulerian color magnification.' : 'Laplacian Eulerian motion magnification.'} Allow a few seconds for the causal filter to settle after changing settings.</p>
+              <p className="notice">{settings.mode === 'color' ? (settings.method === 'pulse' ? 'Causal POS/CHROM pulse-guided chromatic magnification. Draw a Target ROI on skin for best signal extraction.' : 'Eulerian color magnification.') : 'Laplacian Eulerian motion magnification.'} Allow a few seconds for the causal filter to settle after changing settings.</p>
               {!!status.change_log?.length && (
                 <details className="audit-log">
                   <summary>AI &amp; settings log ({status.change_log.length})</summary>
@@ -396,6 +429,30 @@ export default function App() {
 
             {status.state === 'running' && status.frames > 90 && status.fps < settings.fps * .9 && <p className="warning">Frame delivery is below the configured FPS. Frequency filtering may be inaccurate; this feed is a qualitative preview.</p>}
             {status.clipping > 1 && <p className="warning">Output is clipping. Reduce gain for a cleaner result.</p>}
+            {status.pulse && (
+              <div className={`live-pulse-banner status-${status.pulse.status}`}>
+                <div className="pulse-report-top">
+                  <div>
+                    <strong>Live pulse-guided color</strong>
+                    <span className={`pulse-pill ${status.pulse.status}`}>
+                      {status.pulse.status === 'warming_up' ? 'Warming up' : status.pulse.status === 'good' ? 'Clear chromatic signal' : status.pulse.status === 'weak' ? 'Weak signal' : 'Unreliable — suppressed'}
+                    </span>
+                  </div>
+                  <span className="pulse-meta">
+                    {`${(status.pulse.chosen_method || 'auto').toUpperCase()} · quality ${Math.round((status.pulse.quality ?? 0) * 100)}% · eff. gain ${status.pulse.effective_gain ?? 0}×`}
+                    {status.pulse.estimated_bpm != null ? ` · est. ${status.pulse.estimated_bpm} BPM (${status.pulse.peak_hz} Hz)` : ''}
+                  </span>
+                </div>
+                <div className="pulse-subscores">
+                  <span>SNR: <strong>{Math.round((status.pulse.scores?.snr ?? 0) * 100)}%</strong></span>
+                  <span>Coherence: <strong>{Math.round((status.pulse.scores?.coherence ?? 0) * 100)}%</strong></span>
+                  <span>Chromatic purity: <strong>{Math.round((status.pulse.scores?.chrom_purity ?? 0) * 100)}%</strong></span>
+                  <span>Motion stability: <strong>{Math.round((status.pulse.scores?.motion_stability ?? 1) * 100)}%</strong></span>
+                  <span>Region: <strong>{status.pulse.used_roi ? 'Target ROI' : 'Auto skin fallback'}</strong></span>
+                </div>
+                {!!status.pulse.warnings?.length && <p className="pulse-warn-text">{status.pulse.warnings.join(' ')}</p>}
+              </div>
+            )}
 
             <section className="sweep-panel">
               <div className="sweep-header">

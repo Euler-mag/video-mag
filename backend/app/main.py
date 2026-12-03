@@ -36,7 +36,7 @@ app.add_middleware(
 
 
 class Settings(BaseModel):
-    method: Literal["linear", "riesz"] = "linear"
+    method: Literal["linear", "riesz", "pulse"] = "linear"
     mode: Literal["color", "motion"] = "color"
     gain: float = Field(default=20, ge=0, le=100, allow_inf_nan=False)
     low: float = Field(default=0.7, gt=0, allow_inf_nan=False)
@@ -46,6 +46,8 @@ class Settings(BaseModel):
     min_detail: int = Field(default=0, ge=0, le=256)
     fps: Literal[15, 20, 24, 30, 60] = 30
     device: Literal["auto", "cpu", "cuda"] = "auto"
+    rppg_method: Literal["auto", "pos", "chrom"] = "auto"
+    adaptive_gain: bool = True
     expected_revision: int | None = None
     actor: Literal["user", "ai"] = "user"
     reason: str = ""
@@ -54,6 +56,10 @@ class Settings(BaseModel):
     def valid_band(self):
         if not self.low < self.high < self.fps / 2:
             raise ValueError("Require 0 < low < high < FPS / 2")
+        if self.method == "riesz" and self.mode != "motion":
+            raise ValueError("Riesz phase processing requires motion mode")
+        if self.method == "pulse" and self.mode != "color":
+            raise ValueError("Pulse-guided magnification requires color mode")
         return self
 
 
@@ -101,8 +107,10 @@ class AnalysisRunRequest(BaseModel):
 
 class VideoSettings(BaseModel):
     zero_phase: bool = False
-    method: Literal["linear", "phase"] = "linear"
+    method: Literal["linear", "phase", "pulse"] = "linear"
     mode: Literal["color", "motion"] = "motion"
+    rppg_method: Literal["auto", "pos", "chrom"] = "auto"
+    adaptive_gain: bool = True
     gains: list[int] = Field(default_factory=lambda: [5, 10, 20], min_length=1, max_length=3)
     levels: int = Field(default=4, ge=2, le=6)
     order: int = Field(default=2, ge=1, le=4)
@@ -113,10 +121,12 @@ class VideoSettings(BaseModel):
 
     @model_validator(mode="after")
     def valid_gains(self):
-        if self.zero_phase and (self.method != "phase" or self.mode != "motion"):
-            raise ValueError("Zero-phase filtering requires phase motion mode")
         if self.method == "phase" and self.mode != "motion":
             raise ValueError("Phase magnification requires motion mode")
+        if self.method == "pulse" and self.mode != "color":
+            raise ValueError("Pulse-guided magnification requires color mode")
+        if self.zero_phase and self.mode == "motion" and self.method != "phase":
+            raise ValueError("Zero-phase motion filtering requires phase motion mode")
         if len(set(self.gains)) != len(self.gains) or any(not 0 <= gain <= 100 for gain in self.gains):
             raise ValueError("Choose distinct gains between 0 and 100")
         return self

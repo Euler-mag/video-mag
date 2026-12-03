@@ -1,4 +1,4 @@
-"""File based wrist crop stabilization and Eulerian magnification jobs."""
+"""File based wrist crop stabilization and Eulerian / phase / pulse-guided magnification jobs."""
 import math
 import shutil
 import subprocess
@@ -9,10 +9,15 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-
-from .evm import Magnifier
 from scipy.signal import butter, sosfiltfilt
 
+from .evm import Magnifier, pyramid
+from .pulse import (
+    prepare_offline_pulse_color,
+    prepare_zero_phase_linear_color,
+    quality_gain_factor,
+    render_offline_pulse_frame,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 JOBS = ROOT / ".runtime" / "video-jobs"
@@ -43,10 +48,22 @@ def create_job(filename: str, points: list, low_hz: float, high_hz: float, setti
         job_id = uuid.uuid4().hex
         job_dir = JOBS / job_id
         job_dir.mkdir(parents=True, exist_ok=False)
-        job = {"id": job_id, "state": "uploading", "filename": Path(filename).name,
-               "points": polygon.tolist(), "settings": settings, "low_hz": float(low_hz), "high_hz": float(high_hz),
-               "created": time.time(), "progress": 0, "current_gain": None,
-               "completed_gains": [], "error": None, "files": []}
+        job = {
+            "id": job_id,
+            "state": "uploading",
+            "filename": Path(filename).name,
+            "points": polygon.tolist(),
+            "settings": settings,
+            "low_hz": float(low_hz),
+            "high_hz": float(high_hz),
+            "created": time.time(),
+            "progress": 0,
+            "current_gain": None,
+            "completed_gains": [],
+            "error": None,
+            "files": [],
+            "pulse_report": None,
+        }
         _jobs[job_id] = job
         _active = job_id
         return public_status(job)
@@ -65,13 +82,28 @@ def set_uploaded(job_id: str):
 
 
 def public_status(job: dict) -> dict:
-    return {key: job[key] for key in ("id", "state", "filename", "progress", "current_gain",
-                                      "completed_gains", "error", "files", "low_hz", "high_hz", "settings")}
+    return {
+        key: job.get(key)
+        for key in (
+            "id",
+            "state",
+            "filename",
+            "progress",
+            "current_gain",
+            "completed_gains",
+            "error",
+            "files",
+            "low_hz",
+            "high_hz",
+            "settings",
+            "pulse_report",
+        )
+    }
 
 
 def status(job_id: str) -> dict:
     with _lock:
-        path = job_path(job_id)
+        job_path(job_id)
         return public_status(_jobs[job_id])
 
 
@@ -128,7 +160,7 @@ def _expanded_crop(points: np.ndarray, width: int, height: int, margin: int):
     return x0, y0, crop_w, crop_h
 
 
-def _prepare_stable_crop(job_id: str, crop_path: Path, original_crop_path: Path):
+def _prepare_stable_crop(job_id: str, crop_path: Path, original_crop_path: Path, shifts_path: Path):
     job = _jobs[job_id]
     source = JOBS / job_id / "source" / job["filename"]
     capture = cv2.VideoCapture(str(source))
@@ -153,6 +185,7 @@ def _prepare_stable_crop(job_id: str, crop_path: Path, original_crop_path: Path)
     ], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     reference = None
     warp = np.eye(2, 3, dtype=np.float32)
+    ecc_shifts: list[tuple[float, float]] = []
     frame_index = 0
     try:
         while True:
@@ -163,22 +196,34 @@ def _prepare_stable_crop(job_id: str, crop_path: Path, original_crop_path: Path)
             gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY) if job["settings"]["stabilize"] else None
             if gray is None:
                 aligned = crop
+                ecc_shifts.append((0.0, 0.0))
             elif reference is None:
                 reference = gray.astype(np.float32) / 255
                 aligned = crop
+                ecc_shifts.append((0.0, 0.0))
             else:
                 try:
-                    cv2.findTransformECC(reference, gray.astype(np.float32) / 255, warp,
-                                         cv2.MOTION_TRANSLATION,
-                                         (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 40, 1e-5),
-                                         None, 5)
+                    cv2.findTransformECC(
+                        reference,
+                        gray.astype(np.float32) / 255,
+                        warp,
+                        cv2.MOTION_TRANSLATION,
+                        (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 40, 1e-5),
+                        None,
+                        5,
+                    )
                     limits = np.array([crop_w, crop_h]) * job["settings"]["max_shift"] / 100
                     warp[:, 2] = np.clip(warp[:, 2], -limits, limits)
                 except cv2.error:
                     pass
-                aligned = cv2.warpAffine(crop, warp, (crop_w, crop_h),
-                                         flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
-                                         borderMode=cv2.BORDER_REPLICATE)
+                ecc_shifts.append((float(warp[0, 2]), float(warp[1, 2])))
+                aligned = cv2.warpAffine(
+                    crop,
+                    warp,
+                    (crop_w, crop_h),
+                    flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
+                    borderMode=cv2.BORDER_REPLICATE,
+                )
             encode_crop.stdin.write(aligned.tobytes())
             frame_index += 1
             if frame_index % 15 == 0:
@@ -192,6 +237,8 @@ def _prepare_stable_crop(job_id: str, crop_path: Path, original_crop_path: Path)
     if code or frame_index < 2:
         raise ValueError(f"Could not prepare the stabilized crop: {err[-1200:]}")
 
+    np.save(shifts_path, np.asarray(ecc_shifts, dtype=np.float32))
+
     preview = subprocess.run([
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(crop_path), "-an",
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
@@ -199,9 +246,15 @@ def _prepare_stable_crop(job_id: str, crop_path: Path, original_crop_path: Path)
     ], capture_output=True, text=True, timeout=600)
     if preview.returncode:
         raise ValueError(f"Could not encode the stabilized crop preview: {preview.stderr[-1200:]}")
-    _update(job_id, crop_size=[crop_w, crop_h], fps=round(fps, 4), frame_count=frame_index)
+    _update(
+        job_id,
+        full_size=[width, height],
+        crop_origin=[x0, y0],
+        crop_size=[crop_w, crop_h],
+        fps=round(fps, 4),
+        frame_count=frame_index,
+    )
     return fps
-
 
 
 def _zero_phase_signals(source, processor, count, work):
@@ -216,14 +269,18 @@ def _zero_phase_signals(source, processor, count, work):
                 raise ValueError("Could not read all source frames for zero-phase filtering")
             image = cv2.cvtColor(frame.astype(np.float32) / 255, cv2.COLOR_BGR2GRAY)
             height = min(processor.levels, max(1, int(np.floor(np.log2(min(image.shape)))) - 2))
-            pyramid = processor.pyrtools.pyramids.SteerablePyramidFreq(image, height=height, order=3, is_complex=True)
-            for key, coeff in pyramid.pyr_coeffs.items():
+            pyr = processor.pyrtools.pyramids.SteerablePyramidFreq(image, height=height, order=3, is_complex=True)
+            for key, coeff in pyr.pyr_coeffs.items():
                 if not isinstance(key, tuple):
                     continue
                 phase = np.angle(coeff).astype(np.float32)
                 if key not in stores:
-                    stores[key] = np.memmap(work / f"phase-{key[0]}-{key[1]}.bin", mode="w+",
-                                             dtype="float32", shape=(count, *phase.shape))
+                    stores[key] = np.memmap(
+                        work / f"phase-{key[0]}-{key[1]}.bin",
+                        mode="w+",
+                        dtype="float32",
+                        shape=(count, *phase.shape),
+                    )
                     previous[key] = (phase, np.zeros_like(phase))
                 else:
                     old, unwrapped = previous[key]
@@ -280,17 +337,101 @@ def _encode_amplified(job_id, source, destination, processor, index, total, filt
         capture.release()
 
 
+def _encode_zero_phase_linear_color(job_id, source, destination, filtered_top, fps, gain, levels, index, total):
+    capture = cv2.VideoCapture(str(source))
+    try:
+        width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        count = _jobs[job_id]["frame_count"]
+        if not capture.isOpened():
+            raise ValueError("Could not read the prepared crop")
+        with subprocess.Popen([
+            "ffmpeg", "-nostdin", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
+            "-s:v", f"{width}x{height}", "-r", f"{fps:.9g}", "-i", "-", "-an",
+            "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            "-crf", "16", "-preset", "veryfast", "-movflags", "+faststart", str(destination),
+        ], stdin=subprocess.PIPE) as encoder:
+            frames = 0
+            try:
+                while True:
+                    ok, frame = capture.read()
+                    if not ok:
+                        break
+                    if gain == 0:
+                        output = frame
+                    else:
+                        img = frame.astype(np.float32) / 255.0
+                        gaussian = pyramid(img, levels)
+                        sig = np.asarray(filtered_top[frames], dtype=np.float32)
+                        for target in reversed(gaussian[:-1]):
+                            sig = cv2.pyrUp(sig, dstsize=(target.shape[1], target.shape[0]))
+                        result = np.clip(img + float(gain) * sig, 0.0, 1.0)
+                        output = np.rint(result * 255.0).astype(np.uint8)
+                    encoder.stdin.write(output.tobytes())
+                    frames += 1
+                    if frames % 10 == 0:
+                        progress = 18 + 81 * (index + min(frames / count, 1)) / total
+                        _update(job_id, progress=int(progress))
+            finally:
+                encoder.stdin.close()
+            if encoder.wait() or frames != count:
+                raise ValueError("Could not encode all frames of the zero-phase color crop")
+    finally:
+        capture.release()
+
+
+def _encode_pulse_color(job_id, source, destination, prepared, fps, gain, adaptive_gain, index, total):
+    capture = cv2.VideoCapture(str(source))
+    try:
+        width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        count = _jobs[job_id]["frame_count"]
+        if not capture.isOpened():
+            raise ValueError("Could not read the prepared crop")
+        clipped_vals = []
+        with subprocess.Popen([
+            "ffmpeg", "-nostdin", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
+            "-s:v", f"{width}x{height}", "-r", f"{fps:.9g}", "-i", "-", "-an",
+            "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            "-crf", "16", "-preset", "veryfast", "-movflags", "+faststart", str(destination),
+        ], stdin=subprocess.PIPE) as encoder:
+            frames = 0
+            try:
+                while True:
+                    ok, frame = capture.read()
+                    if not ok:
+                        break
+                    recon_low = np.asarray(prepared["recon"][frames], dtype=np.float32)
+                    output, raw_clip = render_offline_pulse_frame(
+                        frame, recon_low, gain, prepared, frames, adaptive_gain=adaptive_gain
+                    )
+                    clipped_vals.append(raw_clip)
+                    encoder.stdin.write(output.tobytes())
+                    frames += 1
+                    if frames % 10 == 0:
+                        progress = 22 + 77 * (index + min(frames / count, 1)) / total
+                        _update(job_id, progress=int(progress))
+            finally:
+                encoder.stdin.close()
+            if encoder.wait() or frames != count:
+                raise ValueError("Could not encode all frames of the pulse-guided crop")
+        return round(float(np.mean(clipped_vals)) * 100.0, 2) if clipped_vals else 0.0
+    finally:
+        capture.release()
+
+
 def _run_job(job_id: str):
     try:
         job_dir = job_path(job_id)
         work = job_dir / "work"
         work.mkdir(exist_ok=True)
         stable = work / "stabilized_crop.mkv"
+        shifts_path = work / "ecc_shifts.npy"
         result_dir = job_dir / "results"
         result_dir.mkdir(exist_ok=True)
         original = result_dir / "crop_original.mp4"
         _update(job_id, state="preparing", progress=1, error=None)
-        fps = _prepare_stable_crop(job_id, stable, original)
+        fps = _prepare_stable_crop(job_id, stable, original, shifts_path)
         shutil.rmtree(job_dir / "source", ignore_errors=True)
         job = _jobs[job_id]
         options = job["settings"]
@@ -298,25 +439,90 @@ def _run_job(job_id: str):
         completed = []
         files = [original.name]
         _update(job_id, state="magnifying", progress=12, files=files)
-        filtered = None
-        for index, gain in enumerate(gains):
-            _update(job_id, current_gain=gain)
-            if options["method"] == "phase":
-                from .phase import PhaseMagnifier
-                processor_class = PhaseMagnifier
-            else:
-                processor_class = Magnifier
-            processor = processor_class(mode=options["mode"], gain=gain, low=job["low_hz"],
-                                  high=job["high_hz"], fps=fps, levels=options["levels"],
-                                  order=options["order"], min_detail=options["min_detail"])
-            if options["zero_phase"] and options["method"] == "phase" and filtered is None:
-                filtered = _zero_phase_signals(stable, processor, job["frame_count"], work)
-            name = f"evm_{gain}x.mp4"
-            _encode_amplified(job_id, stable, result_dir / name, processor, index, len(gains), filtered)
-            completed.append(gain)
-            files.append(name)
-            _update(job_id, completed_gains=completed.copy(), files=files.copy())
-        filtered = None
+
+        if options["method"] == "pulse" and options["mode"] == "color":
+            ecc_shifts = np.load(shifts_path) if shifts_path.is_file() else None
+            prepared = prepare_offline_pulse_color(
+                source_path=stable,
+                frame_count=job["frame_count"],
+                norm_points=np.asarray(job["points"], dtype=np.float32),
+                full_size=tuple(job["full_size"]),
+                crop_origin=tuple(job["crop_origin"]),
+                crop_size=tuple(job["crop_size"]),
+                low=job["low_hz"],
+                high=job["high_hz"],
+                fps=fps,
+                levels=options["levels"],
+                order=options["order"],
+                zero_phase=bool(options.get("zero_phase", True)),
+                rppg_method=options.get("rppg_method", "auto"),
+                stabilized=bool(options["stabilize"]),
+                motion_shifts=ecc_shifts,
+                work_dir=work,
+            )
+            adaptive_gain = bool(options.get("adaptive_gain", True))
+            q_factor = quality_gain_factor(prepared["report"]["quality"], adaptive=adaptive_gain)
+            report = dict(prepared["report"])
+            report["adaptive_gain"] = adaptive_gain
+            report["gain_scale"] = round(q_factor, 3)
+            report["effective_gains"] = {str(g): round(g * q_factor, 1) for g in gains}
+            report["soft_limited_pct"] = {}
+            _update(job_id, progress=22, pulse_report=report)
+
+            for index, gain in enumerate(gains):
+                _update(job_id, current_gain=gain)
+                name = f"evm_{gain}x.mp4"
+                clip_pct = _encode_pulse_color(
+                    job_id, stable, result_dir / name, prepared, fps, gain, adaptive_gain, index, len(gains)
+                )
+                report["soft_limited_pct"][str(gain)] = clip_pct
+                completed.append(gain)
+                files.append(name)
+                _update(job_id, completed_gains=completed.copy(), files=files.copy(), pulse_report=dict(report))
+            prepared = None
+        elif options["method"] == "linear" and options["mode"] == "color" and options.get("zero_phase"):
+            filtered_top = prepare_zero_phase_linear_color(
+                stable, job["frame_count"], job["low_hz"], job["high_hz"], fps, options["levels"], options["order"], work
+            )
+            _update(job_id, progress=18)
+            for index, gain in enumerate(gains):
+                _update(job_id, current_gain=gain)
+                name = f"evm_{gain}x.mp4"
+                _encode_zero_phase_linear_color(
+                    job_id, stable, result_dir / name, filtered_top, fps, gain, options["levels"], index, len(gains)
+                )
+                completed.append(gain)
+                files.append(name)
+                _update(job_id, completed_gains=completed.copy(), files=files.copy())
+            filtered_top = None
+        else:
+            filtered = None
+            for index, gain in enumerate(gains):
+                _update(job_id, current_gain=gain)
+                if options["method"] == "phase":
+                    from .phase import PhaseMagnifier
+                    processor_class = PhaseMagnifier
+                else:
+                    processor_class = Magnifier
+                processor = processor_class(
+                    mode=options["mode"],
+                    gain=gain,
+                    low=job["low_hz"],
+                    high=job["high_hz"],
+                    fps=fps,
+                    levels=options["levels"],
+                    order=options["order"],
+                    min_detail=options["min_detail"],
+                )
+                if options["zero_phase"] and options["method"] == "phase" and filtered is None:
+                    filtered = _zero_phase_signals(stable, processor, job["frame_count"], work)
+                name = f"evm_{gain}x.mp4"
+                _encode_amplified(job_id, stable, result_dir / name, processor, index, len(gains), filtered)
+                completed.append(gain)
+                files.append(name)
+                _update(job_id, completed_gains=completed.copy(), files=files.copy())
+            filtered = None
+
         shutil.rmtree(work, ignore_errors=True)
         _update(job_id, state="completed", progress=100, current_gain=None)
     except Exception as exc:

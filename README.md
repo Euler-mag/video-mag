@@ -36,10 +36,10 @@
 
 | Capability | What it does |
 | --- | --- |
-| **Live Camera Magnification** | Streams Galaxy S24 rear camera over USB (`scrcpy` → MKV pipe → FFmpeg) up to **60 FPS** with causal **Linear EVM** (CPU/CUDA) and **Riesz phase** (CUDA), plus a built-in synthetic demo source. |
+| **Live Camera Magnification** | Streams Galaxy S24 rear camera over USB (`scrcpy` → MKV pipe → FFmpeg) up to **60 FPS** with causal **Linear EVM** (CPU/CUDA), **Pulse-guided rPPG color** (POS/CHROM, CPU/CUDA), and **Riesz phase** (CUDA), plus a built-in synthetic demo source. |
 | **Method A · Live Band Sweep** | Steps through frequency bands on the live feed, waits for causal filter settling, measures net motion in `(Target ROI − Reference ROI)`, and fills a real-time vibration-vs-frequency bar chart. |
 | **Method B · Vibration Analysis** | Tracks subpixel H/V displacement on **original (non-magnified)** frames using coarse NCC + inverse-compositional Lucas-Kanade with 1D-edge aperture protection, subtracts camera shake via a stationary reference ROI, and computes Welch/FFT spectra, orbit plots, multi-run **RPM-vs-vibration** reports, and CSVs. |
-| **Offline Crop Magnification** | Upload local MP4/MOV/MKV/AVI/M4V clips, mark a 4-point crop, stabilize it via ECC translation, and compare Linear EVM or Steerable-Pyramid Phase (with optional zero-phase `sosfiltfilt`) at up to 3 gains side-by-side. |
+| **Offline Crop Magnification** | Upload local MP4/MOV/MKV/AVI/M4V clips, mark a 4-point crop, stabilize it via ECC translation, and compare **Pulse-guided rPPG color** (multi-patch POS/CHROM, chrominance normalization, quality-gated gain, hue-preserving soft limiter), **Linear EVM** (causal or zero-phase color), or **Steerable-Pyramid Phase** at up to 3 gains side-by-side. |
 | **Locked-Down MCP Copilot** | 4-tool stdio MCP server sharing live state with the browser UI over `127.0.0.1` — enforces backend validation, stale-revision locks (`HTTP 409`), rate limits, bounded image sampling, and zero shell/filesystem exposure. |
 
 ---
@@ -163,7 +163,10 @@ Open **[http://127.0.0.1:5173](http://127.0.0.1:5173)**. Press `Ctrl+C` to stop 
 
 ### 3. Process a Video (Offline Magnified Comparison)
 
-Upload a local video, click 4 points clockwise around the area of interest, optionally enable ECC translation stabilization, and generate synchronized original + up to 3 amplified comparison clips using **Linear EVM** or **Steerable Pyramid Phase** (with optional zero-phase `sosfiltfilt`).
+Upload a local video, click 4 points clockwise around the wrist/skin area of interest, optionally enable ECC translation stabilization, and generate synchronized original + up to 3 amplified comparison clips using:
+- **Color · Pulse-guided (rPPG · POS/CHROM):** Feathered polygon skin mask with anti-glare suppression, multi-patch POS/CHROM extraction, 4-factor reliability scoring (SNR, patch coherence, chromatic purity, motion stability), pixel-wise chrominance normalization to reject lighting flicker, local quadrature reconstruction (preserving local perfusion and phase differences without synthetic overlays), optional zero-phase `sosfiltfilt`, quality-adaptive gain, and hue-preserving soft clipping protection.
+- **Color · Linear EVM:** Causal or zero-phase Gaussian-pyramid Eulerian color magnification.
+- **Motion · Linear EVM / Steerable Pyramid Phase:** Optional zero-phase `sosfiltfilt` for phase motion.
 
 ---
 
@@ -237,12 +240,14 @@ video-mag/
 │   │   ├── analysis.py                     # Method B subpixel tracker, ref subtraction, Welch FFT, CSV reports
 │   │   ├── evm.py                          # CPU causal Gaussian/Laplacian Eulerian magnifier + demo source
 │   │   ├── evm_cuda.py                     # PyTorch CUDA causal EVM magnifier
+│   │   ├── pulse.py                        # Multi-patch POS/CHROM pulse-guided color (offline + live CPU/CUDA)
 │   │   ├── riesz_cuda.py                   # PyTorch CUDA streaming Riesz phase magnifier
 │   │   ├── phase.py                        # Offline complex steerable-pyramid phase magnifier
 │   │   └── video_jobs.py                   # Offline crop stabilization & multi-gain video jobs
 │   └── tests/
 │       ├── test_evm.py                     # Identity, static stability, passband/stopband, subpixel response
 │       ├── test_capture.py                 # Demo capture lifecycle & MJPEG preview checks
+│       ├── test_pulse.py                   # rPPG pulse recovery, flicker rejection, local contrast, live/job E2E
 │       ├── test_session_and_recording.py   # Timestamped recording, HTTP 409 revision locks, sample rate limits
 │       ├── test_analysis.py                # Shake cancellation, 1D-edge aperture fix, 240 FPS slow-mo, RPM CSV
 │       └── test_sweep_and_mcp.py           # Live sweep peak detection, mid-sweep human abort, MCP end-to-end

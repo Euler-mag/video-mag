@@ -30,6 +30,8 @@ DEFAULT_CONFIG = {
     "min_detail": 0,
     "fps": 30,
     "device": "auto",
+    "rppg_method": "auto",
+    "adaptive_gain": True,
 }
 
 MAX_PREVIEW_SAMPLES = 4
@@ -151,6 +153,7 @@ class Session:
         self.preview_ms = 0.0
         self.camera_size = "1280x720"
         self.camera_torch = False
+        self.pulse: dict | None = None
         self._frame_listener = None
         self._sweep_status_provider = None
 
@@ -174,6 +177,10 @@ class Session:
             warnings.append(f"Recording has dropped {self.recording.dropped} frame(s).")
         if self.device_message:
             warnings.append(self.device_message)
+        if self.pulse and self.pulse.get("status") in ("weak", "unreliable"):
+            warnings.append(
+                f"Live pulse signal is {self.pulse['status']} (quality {int(round(self.pulse.get('quality', 0) * 100))}%)."
+            )
         return warnings
 
     def status(self):
@@ -193,6 +200,7 @@ class Session:
                 "rois": {k: (list(v) if v is not None else None) for k, v in self.rois.items()},
                 "change_log": list(self.change_log),
                 "sweep": sweep_status,
+                "pulse": dict(self.pulse) if self.pulse is not None else None,
                 "device": self.device,
                 "device_message": self.device_message,
                 "recording": self.recording is not None,
@@ -211,19 +219,31 @@ class Session:
                     f"Stale settings revision: expected {expected_revision}, current is {self.revision}"
                 )
             merged = {**DEFAULT_CONFIG, **self.config, **values}
-            if merged.get("method") not in ("linear", "riesz"):
-                raise ValueError("Method must be 'linear' or 'riesz'")
+            if merged.get("method") not in ("linear", "riesz", "pulse"):
+                raise ValueError("Method must be 'linear', 'riesz', or 'pulse'")
+            if merged.get("method") == "riesz" and merged.get("mode") != "motion":
+                raise ValueError("Riesz phase processing requires motion mode")
+            if merged.get("method") == "pulse" and merged.get("mode") != "color":
+                raise ValueError("Pulse-guided magnification requires color mode")
+            if merged.get("rppg_method") not in ("auto", "pos", "chrom"):
+                raise ValueError("rppg_method must be 'auto', 'pos', or 'chrom'")
             if merged.get("device") not in ("auto", "cpu", "cuda"):
                 raise ValueError("Device must be 'auto', 'cpu', or 'cuda'")
             if merged.get("fps") not in (15, 20, 24, 30, 60):
                 raise ValueError("FPS must be one of 15, 20, 24, 30, 60")
-            Magnifier(**{key: value for key, value in merged.items() if key not in ("device", "method")})
+            Magnifier(**{
+                key: value
+                for key, value in merged.items()
+                if key not in ("device", "method", "rppg_method", "adaptive_gain")
+            })
             if self.state in ("starting", "running") and merged["fps"] != self.config["fps"]:
                 raise ValueError("Stop capture before changing FPS")
             old_config = dict(self.config)
             if any(merged.get(key) != self.config.get(key)
-                   for key in ("mode", "low", "high", "fps", "levels", "order", "device", "method")):
+                   for key in ("mode", "low", "high", "fps", "levels", "order", "device", "method", "rppg_method")):
                 self.filter_revision += 1
+            if merged.get("method") != "pulse":
+                self.pulse = None
             self.config = dict(merged)
             self.revision += 1
             diff = {k: {"from": old_config.get(k), "to": merged.get(k)}
@@ -467,17 +487,30 @@ class Session:
                     config = dict(self.config)
                     current_revision = self.filter_revision
                     settings_revision = self.revision
+                    target_roi = list(self.rois["target"]) if self.rois.get("target") is not None else None
                     listener = self._frame_listener
                 if revision != current_revision or (previous is not None and now - previous > .25):
                     choice = config.get("device", "auto")
                     method = config.get("method", "linear")
-                    proc_kwargs = {k: v for k, v in config.items() if k not in ("device", "method")}
+                    rppg_method = config.get("rppg_method", "auto")
+                    adaptive_gain = bool(config.get("adaptive_gain", True))
+                    proc_kwargs = {
+                        k: v for k, v in config.items() if k not in ("device", "method", "rppg_method", "adaptive_gain")
+                    }
                     self.device_message = ""
                     if choice != "cpu":
                         try:
                             if method == "riesz" and proc_kwargs["mode"] == "motion":
                                 from .riesz_cuda import RieszMagnifier
                                 processor = RieszMagnifier(**proc_kwargs)
+                            elif method == "pulse" and proc_kwargs["mode"] == "color":
+                                from .pulse import CudaLivePulseMagnifier
+                                processor = CudaLivePulseMagnifier(
+                                    **proc_kwargs,
+                                    rppg_method=rppg_method,
+                                    adaptive_gain=adaptive_gain,
+                                    target_roi=target_roi,
+                                )
                             else:
                                 from .evm_cuda import CudaMagnifier
                                 processor = CudaMagnifier(**proc_kwargs)
@@ -488,22 +521,45 @@ class Session:
                             self.device_message = f"CUDA unavailable, using CPU: {exc}"
                             if method == "riesz" and proc_kwargs["mode"] == "motion":
                                 raise ValueError("Riesz phase processing requires CUDA") from exc
-                            processor = Magnifier(**proc_kwargs)
+                            if method == "pulse" and proc_kwargs["mode"] == "color":
+                                from .pulse import LivePulseMagnifier
+                                processor = LivePulseMagnifier(
+                                    **proc_kwargs,
+                                    rppg_method=rppg_method,
+                                    adaptive_gain=adaptive_gain,
+                                    target_roi=target_roi,
+                                )
+                            else:
+                                processor = Magnifier(**proc_kwargs)
                             self.device = "cpu"
                     else:
                         if method == "riesz" and proc_kwargs["mode"] == "motion":
                             raise ValueError("Riesz phase processing requires CUDA")
-                        processor = Magnifier(**proc_kwargs)
+                        if method == "pulse" and proc_kwargs["mode"] == "color":
+                            from .pulse import LivePulseMagnifier
+                            processor = LivePulseMagnifier(
+                                **proc_kwargs,
+                                rppg_method=rppg_method,
+                                adaptive_gain=adaptive_gain,
+                                target_roi=target_roi,
+                            )
+                        else:
+                            processor = Magnifier(**proc_kwargs)
                         self.device = "cpu"
                     revision = current_revision
                 else:
                     processor.gain = config["gain"]
                     processor.min_detail = config.get("min_detail", 0)
+                    if hasattr(processor, "set_target_roi"):
+                        processor.set_target_roi(target_roi)
+                    if hasattr(processor, "adaptive_gain"):
+                        processor.adaptive_gain = bool(config.get("adaptive_gain", True))
                 previous = now
                 processing_start = time.monotonic()
                 output = processor.process(frame)
                 processing_ms = (time.monotonic() - processing_start) * 1000
                 clipping = processor.clipped
+                pulse_snapshot = dict(processor.pulse_status) if hasattr(processor, "pulse_status") else None
                 if listener is not None:
                     try:
                         listener(now, frame, output, clipping, config, settings_revision)
@@ -520,6 +576,7 @@ class Session:
                     self.state = "running"
                     self.count += 1
                     self.clipping = clipping
+                    self.pulse = pulse_snapshot
                     self.processing_ms = processing_ms
                     if len(times) > 1:
                         self.fps = (len(times) - 1) / (times[-1] - times[0])

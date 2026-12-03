@@ -85,6 +85,7 @@ def get_session_status() -> dict:
         "rois": data.get("rois"),
         "recording": data.get("recording"),
         "sweep": data.get("sweep"),
+        "pulse": data.get("pulse"),
         "recent_changes": (data.get("change_log") or [])[-5:],
     }
 
@@ -126,7 +127,8 @@ def set_preview_settings(
     gain: float | None = None,
     expected_revision: int | None = None,
     mode: Literal["color", "motion"] | None = None,
-    method: Literal["linear", "riesz"] | None = None,
+    method: Literal["linear", "riesz", "pulse"] | None = None,
+    rppg_method: Literal["auto", "pos", "chrom"] | None = None,
     reason: str = "",
     reset: bool = False,
 ) -> dict:
@@ -159,6 +161,8 @@ def set_preview_settings(
         cfg["mode"] = mode
     if method is not None:
         cfg["method"] = method
+    if rppg_method is not None:
+        cfg["rppg_method"] = rppg_method
 
     payload = {
         **cfg,

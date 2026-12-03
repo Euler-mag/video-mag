@@ -18,8 +18,8 @@ export default function VideoWorkflow() {
   const [dragIndex, setDragIndex] = useState(-1)
   const [band, setBand] = useState({ low: 0.7, high: 3 })
   const [settings, setSettings] = useState({
-    mode: 'motion', method: 'linear', zero_phase: false, gains: [5, 10, 20], levels: 4, order: 2,
-    stabilize: true, margin: 20, max_shift: 18,
+    mode: 'motion', method: 'linear', rppg_method: 'auto', adaptive_gain: true, zero_phase: false,
+    gains: [5, 10, 20], levels: 4, order: 2, stabilize: true, margin: 20, max_shift: 18,
   })
   const updateSettings = patch => setSettings(previous => ({ ...previous, ...patch }))
   const [job, setJob] = useState(null)
@@ -56,7 +56,12 @@ export default function VideoWorkflow() {
     return [
       { name: job.settings?.stabilize ? 'Stabilized original crop' : 'Original crop', file: 'crop_original.mp4', gain: null },
       ...(job.completed_gains ?? [])
-        .map(gain => ({ name: `${job.settings?.method === "phase" ? "Phase" : "EVM"} · ${gain}×`, file: `evm_${gain}x.mp4`, gain })),
+        .map(gain => {
+          const tag = job.settings?.method === 'phase' ? 'Phase' : job.settings?.method === 'pulse' ? 'Pulse rPPG' : 'EVM'
+          const eff = job.pulse_report?.effective_gains?.[String(gain)]
+          const suffix = eff !== undefined && eff !== gain ? ` (${eff}× eff)` : ''
+          return { name: `${tag} · ${gain}×${suffix}`, file: `evm_${gain}x.mp4`, gain }
+        }),
     ].filter(item => item.file === 'crop_original.mp4' ? job.files?.includes(item.file) : true)
       .map(item => ({ ...item, url: `${base}/${encodeURIComponent(item.file)}` }))
   }, [job])
@@ -195,7 +200,14 @@ export default function VideoWorkflow() {
           <p>Choose how to process the selected crop.</p>
           <fieldset className="processing-fields" disabled={processing || busy}>
             <label htmlFor="video-mode">Amplification mode</label>
-            <select id="video-mode" value={settings.mode} onChange={event => updateSettings({ mode: event.target.value, method: 'linear', zero_phase: false })}>
+            <select id="video-mode" value={settings.mode} onChange={event => {
+              const nextMode = event.target.value
+              updateSettings({
+                mode: nextMode,
+                method: nextMode === 'color' ? 'pulse' : 'linear',
+                zero_phase: nextMode === 'color',
+              })
+            }}>
               <option value="motion">Motion</option>
               <option value="color">Color</option>
             </select>
@@ -206,7 +218,29 @@ export default function VideoWorkflow() {
                 <option value="phase">Steerable pyramid phase</option>
               </select>
             </>}
-            {settings.mode === 'motion' && settings.method === 'phase' && <label htmlFor="zero-phase">Zero-phase filter
+            {settings.mode === 'color' && <>
+              <label htmlFor="video-color-method">Color method</label>
+              <select id="video-color-method" value={settings.method || 'linear'} onChange={event => {
+                const nextMethod = event.target.value
+                updateSettings({ method: nextMethod, zero_phase: nextMethod === 'pulse' ? true : settings.zero_phase })
+              }}>
+                <option value="pulse">Pulse-guided (rPPG · POS/CHROM)</option>
+                <option value="linear">Linear Color EVM</option>
+              </select>
+              {settings.method === 'pulse' && <>
+                <label htmlFor="video-rppg-method">rPPG extractor</label>
+                <select id="video-rppg-method" value={settings.rppg_method || 'auto'} onChange={event => updateSettings({ rppg_method: event.target.value })}>
+                  <option value="auto">Auto (best of POS / CHROM)</option>
+                  <option value="pos">POS (Plane-Orthogonal-to-Skin)</option>
+                  <option value="chrom">CHROM (Chrominance)</option>
+                </select>
+                <label htmlFor="video-adaptive-gain">Quality-adaptive gain
+                  <input id="video-adaptive-gain" type="checkbox" checked={settings.adaptive_gain ?? true}
+                    onChange={event => updateSettings({ adaptive_gain: event.target.checked })} />
+                </label>
+              </>}
+            </>}
+            {((settings.mode === 'motion' && settings.method === 'phase') || settings.mode === 'color') && <label htmlFor="zero-phase">Zero-phase filter
               <input id="zero-phase" type="checkbox" checked={settings.zero_phase}
                 onChange={event => updateSettings({ zero_phase: event.target.checked })} />
             </label>}
@@ -252,6 +286,33 @@ export default function VideoWorkflow() {
         <div className="comparison-heading"><div><strong>Crop comparison</strong><p>All clips share the same crop, frame rate, and playback time.</p>
           {processing && <p className="workflow-running">{job.state === 'magnifying' ? `Processing ${job.current_gain}× · ${job.progress}%` : `Preparing stabilized crop · ${job.progress}%`} · finished gains: {job.completed_gains?.join('×, ') || 'none yet'}</p>}</div>
           <div className="comparison-actions"><button className="secondary" onClick={togglePlayback}>{playing ? 'Pause all' : 'Play all'}</button><button className="secondary" disabled={processing} onClick={clearResults}>Clear results</button></div></div>
+        {job?.pulse_report && (
+          <div className={`pulse-report-card status-${job.pulse_report.status}`}>
+            <div className="pulse-report-top">
+              <div>
+                <strong>Pulse-guided signal quality</strong>
+                <span className={`pulse-pill ${job.pulse_report.status}`}>
+                  {job.pulse_report.status === 'good' ? 'Clear coherent chromatic signal' : job.pulse_report.status === 'weak' ? 'Weak signal — gain attenuated' : 'Unreliable — amplification suppressed'}
+                </span>
+              </div>
+              <span className="pulse-meta">
+                {`${(job.pulse_report.chosen_method || 'pos').toUpperCase()} · ${job.pulse_report.patch_count} patches · quality ${Math.round(job.pulse_report.quality * 100)}%`}
+                {job.pulse_report.estimated_bpm != null ? ` · est. ${job.pulse_report.estimated_bpm} BPM (${job.pulse_report.peak_hz} Hz)` : ''}
+              </span>
+            </div>
+            <div className="pulse-subscores">
+              <span>SNR: <strong>{Math.round((job.pulse_report.scores?.snr ?? 0) * 100)}%</strong></span>
+              <span>Patch coherence: <strong>{Math.round((job.pulse_report.scores?.coherence ?? 0) * 100)}%</strong></span>
+              <span>Chromatic purity: <strong>{Math.round((job.pulse_report.scores?.chrom_purity ?? 0) * 100)}%</strong></span>
+              <span>Motion stability: <strong>{Math.round((job.pulse_report.scores?.motion_stability ?? 1) * 100)}%</strong></span>
+              <span>Gain scale: <strong>{Math.round((job.pulse_report.gain_scale ?? 1) * 100)}%</strong></span>
+            </div>
+            {!!job.pulse_report.warnings?.length && (
+              <p className="pulse-warn-text">{job.pulse_report.warnings.join(' ')}</p>
+            )}
+            <p className="pulse-disclaimer">{job.pulse_report.note}</p>
+          </div>
+        )}
         <div className="comparison-grid">
           {resultFiles.map((item, index) => <article className="comparison-card" key={item.file}>
             <div className="workflow-panel-title"><strong>{item.name}</strong>{item.gain !== null && <a href={item.url} download={item.file}>Download</a>}</div>
