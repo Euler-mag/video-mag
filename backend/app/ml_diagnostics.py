@@ -17,13 +17,18 @@ captured video features (no synthetic training data or giant checkpoints):
 from __future__ import annotations
 
 import csv
+import json
 import math
+import time
+import uuid
 from pathlib import Path
 
 import numpy as np
 from scipy.signal import stft, welch
 
 from . import analysis
+
+MODELS_DIR = Path(__file__).resolve().parents[2] / ".runtime" / "ml_models"
 
 FEATURE_NAMES = [
     "rms_x",
@@ -248,7 +253,8 @@ def _fit_autoencoder_torch(x_train: np.ndarray, epochs: int, prefer_cuda: bool):
             return model(ten).cpu().numpy().astype(np.float64)
 
     backend_name = f"PyTorch ({'CUDA' if device.type == 'cuda' else 'CPU'})"
-    return reconstruct, losses, backend_name
+    state_cpu = {k: v.detach().cpu() for k, v in model.state_dict().items()}
+    return reconstruct, losses, backend_name, ("torch", state_cpu)
 
 
 def _fit_autoencoder_numpy(x_train: np.ndarray, epochs: int):
@@ -306,7 +312,8 @@ def _fit_autoencoder_numpy(x_train: np.ndarray, epochs: int):
     def reconstruct(arr: np.ndarray) -> np.ndarray:
         return forward(arr)[-1]
 
-    return reconstruct, losses, "NumPy CPU (Autoencoder)"
+    np_weights = [(w.copy(), b.copy()) for w, b in params]
+    return reconstruct, losses, "NumPy CPU (Autoencoder)", ("numpy", np_weights)
 
 
 def _fit_mlp_classifier(x_train: np.ndarray, y_train: np.ndarray, n_classes: int, epochs: int, prefer_cuda: bool):
@@ -341,7 +348,13 @@ def _fit_mlp_classifier(x_train: np.ndarray, y_train: np.ndarray, n_classes: int
                 probs = torch.softmax(model(ten), dim=1)
                 return probs.cpu().numpy().astype(np.float64)
 
-        return predict_proba, losses, f"PyTorch ({'CUDA' if device.type == 'cuda' else 'CPU'})"
+        state_cpu = {k: v.detach().cpu() for k, v in model.state_dict().items()}
+        return (
+            predict_proba,
+            losses,
+            f"PyTorch ({'CUDA' if device.type == 'cuda' else 'CPU'})",
+            ("torch", state_cpu),
+        )
 
     # Pure-NumPy 14 -> 16 -> C Softmax MLP with Adam
     rng = np.random.default_rng(42)
@@ -389,7 +402,8 @@ def _fit_mlp_classifier(x_train: np.ndarray, y_train: np.ndarray, n_classes: int
         h = np.tanh(arr @ params[0][0] + params[0][1])
         return softmax(h @ params[1][0] + params[1][1])
 
-    return predict_proba, losses, "NumPy CPU (MLP)"
+    np_weights = [(w.copy(), b.copy()) for w, b in params]
+    return predict_proba, losses, "NumPy CPU (MLP)", ("numpy", np_weights)
 
 
 # ---------------------------------------------------------------------------
@@ -403,6 +417,7 @@ def run_anomaly_detection(
     epochs: int = 80,
     threshold_pct: float = 95.0,
     prefer_cuda: bool = True,
+    save_model_name: str | None = None,
 ) -> dict:
     if not baseline_run_ids:
         raise ValueError("Select at least one healthy baseline run")
@@ -439,9 +454,13 @@ def run_anomaly_detection(
 
     torch_mod, _ = _try_import_torch()
     if torch_mod is not None:
-        reconstruct, loss_curve, backend_name = _fit_autoencoder_torch(xb_norm, epochs=epochs, prefer_cuda=prefer_cuda)
+        reconstruct, loss_curve, backend_name, weights_payload = _fit_autoencoder_torch(
+            xb_norm, epochs=epochs, prefer_cuda=prefer_cuda
+        )
     else:
-        reconstruct, loss_curve, backend_name = _fit_autoencoder_numpy(xb_norm, epochs=epochs)
+        reconstruct, loss_curve, backend_name, weights_payload = _fit_autoencoder_numpy(
+            xb_norm, epochs=epochs
+        )
 
     base_rec = reconstruct(xb_norm)
     test_rec = reconstruct(xt_norm)
@@ -489,6 +508,32 @@ def run_anomaly_detection(
         })
     contributions.sort(key=lambda item: item["recon_error"], reverse=True)
 
+    saved_model = None
+    clean_save_name = (save_model_name or "").strip()
+    if clean_save_name:
+        saved_model = _save_checkpoint(
+            kind="autoencoder",
+            name=clean_save_name,
+            weights_payload=weights_payload,
+            architecture="Autoencoder (14 → 8 → 3 → 8 → 14)",
+            backend=backend_name,
+            window_s=actual_win_s,
+            mean=mean,
+            std=std,
+            extra_ckpt={
+                "threshold": float(threshold),
+                "threshold_pct": float(threshold_pct),
+                "baseline_mean_score": float(np.mean(base_scores)),
+                "baseline_labels": base_labels,
+                "baseline_norm": xb_norm.astype(np.float32),
+            },
+            extra_meta={
+                "threshold": round(float(threshold), 4),
+                "baseline_labels": base_labels,
+                "baseline_windows": n_base,
+            },
+        )
+
     return {
         "backend": backend_name,
         "architecture": "Autoencoder (14 → 8 → 3 → 8 → 14)",
@@ -519,6 +564,7 @@ def run_anomaly_detection(
             "test": test_pts,
         },
         "top_features": contributions[:8],
+        "saved_model": saved_model,
         "note": "Per-machine unsupervised autoencoder trained solely on the selected healthy baseline video features.",
     }
 
@@ -533,6 +579,7 @@ def run_state_classifier(
     window_s: float = 2.0,
     epochs: int = 120,
     prefer_cuda: bool = True,
+    save_model_name: str | None = None,
 ) -> dict:
     if len(labeled_runs) < 2:
         raise ValueError("Provide at least 2 labeled runs across >= 2 distinct classes")
@@ -580,7 +627,7 @@ def run_state_classifier(
     x_tr_n = np.clip((x_tr - mean) / std, -10.0, 10.0)
     x_te_n = np.clip((x_te - mean) / std, -10.0, 10.0)
 
-    predict_proba, loss_curve, backend_name = _fit_mlp_classifier(
+    predict_proba, loss_curve, backend_name, weights_payload = _fit_mlp_classifier(
         x_tr_n, y_tr, len(classes), epochs=epochs, prefer_cuda=prefer_cuda
     )
 
@@ -664,6 +711,33 @@ def run_state_classifier(
             ],
         }
 
+    saved_model = None
+    clean_save_name = (save_model_name or "").strip()
+    if clean_save_name:
+        saved_model = _save_checkpoint(
+            kind="classifier",
+            name=clean_save_name,
+            weights_payload=weights_payload,
+            architecture=f"Softmax MLP (14 → 16 → {n_c})",
+            backend=backend_name,
+            window_s=actual_win_s,
+            mean=mean,
+            std=std,
+            extra_ckpt={
+                "classes": classes,
+                "train_accuracy_pct": train_acc,
+                "test_accuracy_pct": test_acc,
+                "macro_f1_pct": macro_f1,
+                "feature_importance": importances[:8],
+            },
+            extra_meta={
+                "classes": classes,
+                "train_accuracy_pct": train_acc,
+                "test_accuracy_pct": test_acc,
+                "macro_f1_pct": macro_f1,
+            },
+        )
+
     return {
         "backend": backend_name,
         "architecture": f"Softmax MLP (14 → 16 → {n_c})",
@@ -679,6 +753,7 @@ def run_state_classifier(
         "loss_curve": loss_curve,
         "feature_importance": importances[:8],
         "prediction": prediction,
+        "saved_model": saved_model,
     }
 
 
@@ -826,5 +901,368 @@ def run_spectrogram_regimes(
                 for i in range(len(labels))
             ],
             "summary": summary,
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Persistent Model Checkpoints (.pt via PyTorch, .npz fallback on NumPy-only)
+# ---------------------------------------------------------------------------
+
+def _safe_model_id(model_id: str) -> str:
+    clean = str(model_id).strip()
+    if not clean or not all(ch.isalnum() or ch in ("-", "_") for ch in clean):
+        raise ValueError("Invalid model ID")
+    return clean
+
+
+def _save_checkpoint(
+    kind: str,
+    name: str,
+    weights_payload: tuple[str, object],
+    architecture: str,
+    backend: str,
+    window_s: float,
+    mean: np.ndarray,
+    std: np.ndarray,
+    extra_ckpt: dict,
+    extra_meta: dict,
+) -> dict:
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    model_id = uuid.uuid4().hex[:12]
+    clean_name = name.strip()[:60] or f"{kind}-{model_id[:6]}"
+    created_at = round(time.time(), 2)
+    weight_kind, weight_data = weights_payload
+
+    torch, _ = _try_import_torch()
+    if weight_kind == "torch" and torch is not None:
+        fmt = "pt"
+        weight_path = MODELS_DIR / f"{model_id}.pt"
+        ckpt = {
+            "id": model_id,
+            "kind": kind,
+            "name": clean_name,
+            "created_at": created_at,
+            "architecture": architecture,
+            "backend": backend,
+            "window_s": float(window_s),
+            "feature_names": list(FEATURE_NAMES),
+            "mean": mean.astype(np.float64),
+            "std": std.astype(np.float64),
+            "state_dict": weight_data,
+            **extra_ckpt,
+        }
+        torch.save(ckpt, weight_path)
+    else:
+        fmt = "npz"
+        weight_path = MODELS_DIR / f"{model_id}.npz"
+        arrays: dict[str, np.ndarray] = {
+            "mean": mean.astype(np.float64),
+            "std": std.astype(np.float64),
+        }
+        if weight_kind == "numpy":
+            for idx, (w, b) in enumerate(weight_data):  # type: ignore[arg-type]
+                arrays[f"w_{idx}"] = np.asarray(w, dtype=np.float64)
+                arrays[f"b_{idx}"] = np.asarray(b, dtype=np.float64)
+            arrays["n_layers"] = np.array([len(weight_data)], dtype=np.int64)  # type: ignore[arg-type]
+        if "baseline_norm" in extra_ckpt:
+            arrays["baseline_norm"] = np.asarray(extra_ckpt["baseline_norm"], dtype=np.float32)
+        np.savez(weight_path, **arrays)
+
+    # Sidecar JSON holds lightweight summary & non-array fields for instant listing and NPZ loading
+    meta_sidecar = {
+        "id": model_id,
+        "name": clean_name,
+        "kind": kind,
+        "format": fmt,
+        "file_name": weight_path.name,
+        "file_size_bytes": int(weight_path.stat().st_size),
+        "architecture": architecture,
+        "backend": backend,
+        "created_at": created_at,
+        "window_s": float(window_s),
+        **extra_meta,
+    }
+    if fmt == "npz":
+        meta_sidecar["ckpt_extras"] = {
+            k: v for k, v in extra_ckpt.items() if k != "baseline_norm"
+        }
+
+    meta_path = MODELS_DIR / f"{model_id}.json"
+    meta_path.write_text(json.dumps(meta_sidecar, indent=2), encoding="utf-8")
+    return _public_model_summary(meta_sidecar)
+
+
+def _public_model_summary(meta: dict) -> dict:
+    return {k: v for k, v in meta.items() if k != "ckpt_extras"}
+
+
+def list_saved_models() -> list[dict]:
+    if not MODELS_DIR.is_dir():
+        return []
+    out: list[dict] = []
+    for meta_path in MODELS_DIR.glob("*.json"):
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        w_file = MODELS_DIR / str(meta.get("file_name", ""))
+        if not w_file.is_file():
+            continue
+        meta["file_size_bytes"] = int(w_file.stat().st_size)
+        out.append(_public_model_summary(meta))
+    out.sort(key=lambda item: float(item.get("created_at", 0.0)), reverse=True)
+    return out
+
+
+def delete_saved_model(model_id: str) -> None:
+    mid = _safe_model_id(model_id)
+    removed = False
+    for ext in (".pt", ".npz", ".json"):
+        p = MODELS_DIR / f"{mid}{ext}"
+        if p.is_file():
+            p.unlink()
+            removed = True
+    if not removed:
+        raise ValueError(f"Saved model {mid} not found")
+
+
+def _load_model_callable(model_id: str, prefer_cuda: bool = True) -> tuple[dict, callable]:
+    mid = _safe_model_id(model_id)
+    meta_path = MODELS_DIR / f"{mid}.json"
+    if not meta_path.is_file():
+        raise ValueError(f"Saved model {mid} not found")
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    fmt = meta.get("format", "pt")
+    kind = meta.get("kind", "")
+    weight_path = MODELS_DIR / str(meta.get("file_name", f"{mid}.{fmt}"))
+    if not weight_path.is_file():
+        raise ValueError(f"Checkpoint file missing for model {mid}")
+
+    if fmt == "pt":
+        torch, nn = _try_import_torch()
+        if torch is None:
+            raise ValueError(
+                "This .pt checkpoint requires PyTorch (start backend with backend/.venv-gpu/bin/python)"
+            )
+        ckpt = torch.load(weight_path, map_location="cpu", weights_only=False)
+        device = torch.device("cuda" if (prefer_cuda and torch.cuda.is_available()) else "cpu")
+        d_in = len(FEATURE_NAMES)
+        if kind == "autoencoder":
+            model = nn.Sequential(
+                nn.Linear(d_in, 8),
+                nn.Tanh(),
+                nn.Linear(8, 3),
+                nn.Tanh(),
+                nn.Linear(3, 8),
+                nn.Tanh(),
+                nn.Linear(8, d_in),
+            )
+            model.load_state_dict(ckpt["state_dict"])
+            model.to(device).eval()
+
+            def run_fn(arr: np.ndarray) -> np.ndarray:
+                with torch.inference_mode():
+                    ten = torch.tensor(arr, dtype=torch.float32, device=device)
+                    return model(ten).cpu().numpy().astype(np.float64)
+
+            ckpt["infer_backend"] = f"PyTorch ({'CUDA' if device.type == 'cuda' else 'CPU'}) · {weight_path.name}"
+            return ckpt, run_fn
+
+        if kind == "classifier":
+            classes = ckpt["classes"]
+            model = nn.Sequential(
+                nn.Linear(d_in, 16),
+                nn.Tanh(),
+                nn.Linear(16, len(classes)),
+            )
+            model.load_state_dict(ckpt["state_dict"])
+            model.to(device).eval()
+
+            def run_fn(arr: np.ndarray) -> np.ndarray:
+                with torch.inference_mode():
+                    ten = torch.tensor(arr, dtype=torch.float32, device=device)
+                    return torch.softmax(model(ten), dim=1).cpu().numpy().astype(np.float64)
+
+            ckpt["infer_backend"] = f"PyTorch ({'CUDA' if device.type == 'cuda' else 'CPU'}) · {weight_path.name}"
+            return ckpt, run_fn
+
+        raise ValueError(f"Unsupported saved model kind: {kind}")
+
+    # NumPy .npz fallback checkpoint
+    data = np.load(weight_path)
+    n_layers = int(data["n_layers"][0])
+    params = [(data[f"w_{i}"], data[f"b_{i}"]) for i in range(n_layers)]
+    ckpt = {
+        **meta,
+        **meta.get("ckpt_extras", {}),
+        "mean": data["mean"],
+        "std": data["std"],
+    }
+    if "baseline_norm" in data:
+        ckpt["baseline_norm"] = data["baseline_norm"]
+
+    if kind == "autoencoder":
+        def run_fn(arr: np.ndarray) -> np.ndarray:
+            cur = arr
+            for idx, (w, b) in enumerate(params):
+                z = cur @ w + b
+                cur = np.tanh(z) if idx < len(params) - 1 else z
+            return cur
+
+        ckpt["infer_backend"] = f"NumPy CPU · {weight_path.name}"
+        return ckpt, run_fn
+
+    if kind == "classifier":
+        def run_fn(arr: np.ndarray) -> np.ndarray:
+            h = np.tanh(arr @ params[0][0] + params[0][1])
+            z = h @ params[1][0] + params[1][1]
+            z = z - np.max(z, axis=1, keepdims=True)
+            e = np.exp(z)
+            return e / np.sum(e, axis=1, keepdims=True)
+
+        ckpt["infer_backend"] = f"NumPy CPU · {weight_path.name}"
+        return ckpt, run_fn
+
+    raise ValueError(f"Unsupported saved model kind: {kind}")
+
+
+def predict_with_saved_model(model_id: str, run_id: str, prefer_cuda: bool = True) -> dict:
+    """Run inference-only prediction on a saved Method B run using a persisted .pt/.npz checkpoint."""
+    ckpt, run_fn = _load_model_callable(model_id, prefer_cuda=prefer_cuda)
+    kind = ckpt["kind"]
+    window_s = float(ckpt["window_s"])
+    mean = np.asarray(ckpt["mean"], dtype=np.float64)
+    std = np.asarray(ckpt["std"], dtype=np.float64)
+
+    t_test, x_test_sig, y_test_sig, fs_test, test_meta = load_run_trace(run_id)
+    x_test, test_centers, _ = extract_window_features(
+        t_test, x_test_sig, y_test_sig, fs_test, window_s=window_s
+    )
+
+    if kind == "autoencoder":
+        xt_norm = np.clip((x_test - mean) / std, -12.0, 12.0)
+        test_rec = run_fn(xt_norm)
+        test_err_per_feat = (xt_norm - test_rec) ** 2
+        test_scores = np.mean(test_err_per_feat, axis=1)
+        threshold = float(ckpt["threshold"])
+        anomalies = test_scores > threshold
+        anomaly_pct = round(float(np.mean(anomalies) * 100.0), 1)
+        verdict = (
+            "anomaly_detected"
+            if anomaly_pct >= 25.0
+            else ("borderline" if anomaly_pct >= 10.0 else "normal")
+        )
+
+        xb_norm = np.asarray(ckpt.get("baseline_norm", np.zeros((0, len(FEATURE_NAMES)))), dtype=np.float64)
+        combined = np.vstack([xb_norm, xt_norm]) if len(xb_norm) > 0 else xt_norm
+        comb_centered = combined - np.mean(combined, axis=0, keepdims=True)
+        _, s_vals, vt = np.linalg.svd(comb_centered, full_matrices=False)
+        proj = comb_centered @ vt[:2].T
+        var_tot = float(np.sum(s_vals ** 2)) + 1e-12
+        exp_var = [round(float((s_vals[i] ** 2) / var_tot * 100.0), 1) for i in range(min(2, len(s_vals)))]
+        n_base = len(xb_norm)
+        base_pts = [[round(float(p[0]), 3), round(float(p[1]), 3)] for p in proj[:n_base]]
+        test_pts = [
+            [round(float(p[0]), 3), round(float(p[1]), 3), bool(anomalies[i]), round(float(test_centers[i]), 2)]
+            for i, p in enumerate(proj[n_base:])
+        ]
+
+        feat_err = np.mean(test_err_per_feat, axis=0)
+        feat_z = np.mean(np.abs(xt_norm), axis=0)
+        contributions = [
+            {
+                "feature": name,
+                "label": FEATURE_LABELS[name],
+                "recon_error": round(float(feat_err[idx]), 4),
+                "mean_z_shift": round(float(feat_z[idx]), 2),
+                "baseline_mean": round(float(mean[idx]), 4),
+                "test_mean": round(float(np.mean(x_test[:, idx])), 4),
+            }
+            for idx, name in enumerate(FEATURE_NAMES)
+        ]
+        contributions.sort(key=lambda item: item["recon_error"], reverse=True)
+
+        return {
+            "kind": "autoencoder",
+            "model_id": ckpt["id"],
+            "model_name": ckpt["name"],
+            "result": {
+                "backend": ckpt["infer_backend"],
+                "architecture": ckpt["architecture"],
+                "baseline_labels": ckpt.get("baseline_labels", [ckpt["name"]]),
+                "test_label": test_meta.get("label", run_id[:8]),
+                "window_s": window_s,
+                "baseline_windows": n_base,
+                "test_windows": len(xt_norm),
+                "threshold": round(threshold, 4),
+                "threshold_pct": float(ckpt.get("threshold_pct", 95.0)),
+                "baseline_mean_score": round(float(ckpt.get("baseline_mean_score", 0.0)), 4),
+                "test_mean_score": round(float(np.mean(test_scores)), 4),
+                "test_max_score": round(float(np.max(test_scores)), 4),
+                "anomaly_pct": anomaly_pct,
+                "verdict": verdict,
+                "loss_curve": [],
+                "timeline": [
+                    {
+                        "time_s": round(float(test_centers[i]), 2),
+                        "score": round(float(test_scores[i]), 4),
+                        "is_anomaly": bool(anomalies[i]),
+                    }
+                    for i in range(len(test_scores))
+                ],
+                "pca": {
+                    "explained_var_pct": exp_var,
+                    "baseline": base_pts,
+                    "test": test_pts,
+                },
+                "top_features": contributions[:8],
+                "note": f"Inference using saved checkpoint '{ckpt['name']}' (no retraining).",
+            },
+        }
+
+    # Classifier inference
+    classes = list(ckpt["classes"])
+    n_c = len(classes)
+    fp_n = np.clip((x_test - mean) / std, -10.0, 10.0)
+    p_probs = run_fn(fp_n)
+    p_preds = np.argmax(p_probs, axis=1)
+    mean_probs = np.mean(p_probs, axis=0)
+    top_idx = int(np.argmax(mean_probs))
+    prediction = {
+        "run_id": run_id,
+        "run_label": test_meta.get("label", run_id[:8]),
+        "predicted_class": classes[top_idx],
+        "confidence_pct": round(float(mean_probs[top_idx] * 100.0), 1),
+        "mean_probabilities": {classes[i]: round(float(mean_probs[i] * 100.0), 1) for i in range(n_c)},
+        "timeline": [
+            {
+                "time_s": round(float(test_centers[i]), 2),
+                "predicted": classes[int(p_preds[i])],
+                "probs": {classes[c]: round(float(p_probs[i, c]), 3) for c in range(n_c)},
+            }
+            for i in range(len(test_centers))
+        ],
+    }
+
+    return {
+        "kind": "classifier",
+        "model_id": ckpt["id"],
+        "model_name": ckpt["name"],
+        "result": {
+            "backend": ckpt["infer_backend"],
+            "architecture": ckpt["architecture"],
+            "split_method": f"Loaded saved checkpoint '{ckpt['name']}' (inference only)",
+            "classes": classes,
+            "train_windows": 0,
+            "test_windows": len(x_test),
+            "train_accuracy_pct": float(ckpt.get("train_accuracy_pct", 0.0)),
+            "test_accuracy_pct": float(ckpt.get("test_accuracy_pct", 0.0)),
+            "macro_f1_pct": float(ckpt.get("macro_f1_pct", 0.0)),
+            "confusion_matrix": [],
+            "per_class": [],
+            "loss_curve": [],
+            "feature_importance": ckpt.get("feature_importance", []),
+            "prediction": prediction,
         },
     }

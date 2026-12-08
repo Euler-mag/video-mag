@@ -46,7 +46,7 @@ pub fn render(app: &mut VideoMagApp, ctx: &Context) {
 
                     // Sub-tab switcher
                     well_frame().inner_margin(Margin::same(4)).show(ui, |ui| {
-                        ui.columns(3, |cols| {
+                        ui.columns(4, |cols| {
                             if segmented_option(
                                 &mut cols[0],
                                 "1. Anomaly Autoencoder",
@@ -71,7 +71,7 @@ pub fn render(app: &mut VideoMagApp, ctx: &Context) {
                             }
                             if segmented_option(
                                 &mut cols[2],
-                                "3. STFT Spectrogram & Regimes",
+                                "3. STFT Spectrogram",
                                 app.ml.sub_tab == MlSubTab::Spectrogram,
                                 true,
                                 None,
@@ -80,12 +80,29 @@ pub fn render(app: &mut VideoMagApp, ctx: &Context) {
                             {
                                 app.ml.sub_tab = MlSubTab::Spectrogram;
                             }
+                            let saved_lbl = format!(
+                                "4. Saved .pt Models ({})",
+                                app.ml.saved_models.len()
+                            );
+                            if segmented_option(
+                                &mut cols[3],
+                                &saved_lbl,
+                                app.ml.sub_tab == MlSubTab::SavedModels,
+                                true,
+                                None,
+                            )
+                            .clicked()
+                            {
+                                app.ml.sub_tab = MlSubTab::SavedModels;
+                            }
                         });
                     });
 
                     ui.add_space(12.0);
 
-                    if app.analysis.runs.is_empty() {
+                    if app.ml.sub_tab == MlSubTab::SavedModels {
+                        render_saved_models_tab(app, ctx, ui);
+                    } else if app.analysis.runs.is_empty() {
                         card_frame().inner_margin(Margin::same(32)).show(ui, |ui| {
                             ui.set_min_width(ui.available_width());
                             ui.vertical_centered(|ui| {
@@ -104,6 +121,7 @@ pub fn render(app: &mut VideoMagApp, ctx: &Context) {
                             MlSubTab::Anomaly => render_anomaly_tab(app, ctx, ui),
                             MlSubTab::Classify => render_classify_tab(app, ctx, ui),
                             MlSubTab::Spectrogram => render_spectrogram_tab(app, ctx, ui),
+                            MlSubTab::SavedModels => render_saved_models_tab(app, ctx, ui),
                         }
                     }
 
@@ -185,21 +203,37 @@ fn render_anomaly_tab(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                     );
                 });
 
+                ui.add_space(8.0);
+                field_label(ui, "Save .pt checkpoint (optional)");
+                ui.add(
+                    egui::TextEdit::singleline(&mut app.ml.ae_save_name)
+                        .hint_text("e.g. Motor Healthy Baseline")
+                        .desired_width(ui.available_width()),
+                );
+
                 ui.add_space(10.0);
                 let ready =
                     !app.ml.busy && !app.ml.baseline_ids.is_empty() && !app.ml.test_run_id.is_empty();
                 let btn_lbl = if app.ml.busy {
                     "Training autoencoder…"
+                } else if !app.ml.ae_save_name.trim().is_empty() {
+                    "▶ Train, save .pt & detect anomalies"
                 } else {
                     "▶ Train baseline & detect anomalies"
                 };
                 if primary_button(ui, btn_lbl, ready).clicked() {
                     app.ml.busy = true;
+                    let save_name = app.ml.ae_save_name.trim().to_string();
                     let payload = MLAnomalyPayload {
                         baseline_run_ids: app.ml.baseline_ids.iter().cloned().collect(),
                         test_run_id: app.ml.test_run_id.clone(),
                         epochs: app.ml.ae_epochs,
                         threshold_pct: app.ml.threshold_pct,
+                        save_model_name: if save_name.is_empty() {
+                            None
+                        } else {
+                            Some(save_name)
+                        },
                     };
                     app.spawn_bg(ctx, move |api, tx| {
                         let _ = tx.send(AppEvent::MlAnomalyDone(api.run_ml_anomaly(&payload)));
@@ -378,6 +412,14 @@ fn render_classify_tab(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                 field_label(ui, "Training epochs");
                 ui.add(egui::DragValue::new(&mut app.ml.clf_epochs).range(20..=400).speed(5));
 
+                ui.add_space(8.0);
+                field_label(ui, "Save .pt checkpoint (optional)");
+                ui.add(
+                    egui::TextEdit::singleline(&mut app.ml.clf_save_name)
+                        .hint_text("e.g. Fan 3-State Classifier")
+                        .desired_width(ui.available_width()),
+                );
+
                 ui.add_space(10.0);
                 let labeled_preview: Vec<MLLabeledRunPayload> = runs
                     .iter()
@@ -415,10 +457,13 @@ fn render_classify_tab(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                 let ready = !app.ml.busy && has_enough_classes;
                 let btn_lbl = if app.ml.busy {
                     "Training classifier…"
+                } else if !app.ml.clf_save_name.trim().is_empty() {
+                    "▶ Train, save .pt & evaluate"
                 } else {
                     "▶ Train & evaluate state classifier"
                 };
                 if primary_button(ui, btn_lbl, ready).clicked() {
+                    let save_name = app.ml.clf_save_name.trim().to_string();
                     let payload = MLClassifyPayload {
                         labeled_runs: labeled_preview,
                         predict_run_id: if app.ml.predict_run_id.is_empty() {
@@ -427,6 +472,11 @@ fn render_classify_tab(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                             Some(app.ml.predict_run_id.clone())
                         },
                         epochs: app.ml.clf_epochs,
+                        save_model_name: if save_name.is_empty() {
+                            None
+                        } else {
+                            Some(save_name)
+                        },
                     };
                     app.ml.busy = true;
                     app.spawn_bg(ctx, move |api, tx| {
@@ -683,5 +733,157 @@ fn render_spectrogram_tab(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                     }
                 });
         });
+    }
+}
+
+
+fn render_saved_models_tab(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
+    let runs = app.analysis.runs.clone();
+    let models = app.ml.saved_models.clone();
+
+    card_frame().show(ui, |ui| {
+        ui.set_min_width(ui.available_width());
+        ui.horizontal_wrapped(|ui| {
+            section_title(ui, "Saved PyTorch (.pt) model checkpoints");
+            pill_badge(
+                ui,
+                &format!("{} saved", models.len()),
+                ACCENT_SOLID,
+                BG_SELECTED,
+                ACCENT,
+            );
+        });
+        ui.add_space(4.0);
+        muted_note(
+            ui,
+            "Models saved from Anomaly Autoencoder or State Classifier persist on disk (.runtime/ml_models/*.pt). Pick any vibration run below to run instant inference without retraining.",
+        );
+
+        ui.add_space(10.0);
+        ui.horizontal_wrapped(|ui| {
+            field_label(ui, "Target run for inference:");
+            if runs.is_empty() {
+                ui.label(
+                    RichText::new("Run Method B Vibration Analysis on a video first")
+                        .size(12.0)
+                        .color(WARNING),
+                );
+            } else {
+                let sel_txt = runs
+                    .iter()
+                    .find(|r| r.id == app.ml.infer_run_id)
+                    .map(|r| format!("{} ({:.4} px)", r.label, r.metrics.rms_total_px))
+                    .unwrap_or_else(|| "Select run".into());
+                egui::ComboBox::from_id_salt("ml_saved_infer_run")
+                    .width(290.0)
+                    .selected_text(sel_txt)
+                    .show_ui(ui, |ui| {
+                        for r in &runs {
+                            let lbl = format!("{} ({:.4} px)", r.label, r.metrics.rms_total_px);
+                            ui.selectable_value(&mut app.ml.infer_run_id, r.id.clone(), lbl);
+                        }
+                    });
+            }
+        });
+    });
+
+    ui.add_space(12.0);
+
+    if models.is_empty() {
+        card_frame().inner_margin(Margin::same(28)).show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            ui.vertical_centered(|ui| {
+                ui.label(RichText::new("◎").size(30.0).color(BORDER_STRONG));
+                ui.add_space(6.0);
+                section_title(ui, "No saved .pt checkpoints yet");
+                ui.add_space(4.0);
+                muted_note(
+                    ui,
+                    "Enter a checkpoint name in Tab 1 (Anomaly Autoencoder) or Tab 2 (State Classifier) and click Train to persist weights as a .pt file.",
+                );
+            });
+        });
+        return;
+    }
+
+    for m in &models {
+        card_frame().show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            ui.horizontal_wrapped(|ui| {
+                section_title(ui, &m.name);
+                let kind_lbl = if m.kind == "autoencoder" {
+                    "Autoencoder"
+                } else {
+                    "State Classifier"
+                };
+                pill_badge(ui, kind_lbl, ACCENT_SOLID, BG_SELECTED, ACCENT);
+                pill_badge(
+                    ui,
+                    &format!(".{}", m.format),
+                    SUCCESS,
+                    SUCCESS_BG,
+                    SUCCESS_BORDER,
+                );
+                ui.label(
+                    RichText::new(format!(
+                        "{} · {:.1} KB · window {:.1}s",
+                        m.file_name,
+                        m.file_size_bytes as f64 / 1024.0,
+                        m.window_s
+                    ))
+                    .size(11.5)
+                    .monospace()
+                    .color(TEXT_MUTED),
+                );
+            });
+            ui.add_space(4.0);
+
+            let detail = if m.kind == "autoencoder" {
+                format!(
+                    "{} · {} · threshold {:.4}",
+                    m.architecture,
+                    m.backend,
+                    m.threshold.unwrap_or(0.0)
+                )
+            } else {
+                format!(
+                    "{} · {} · classes: {} · holdout acc {:.1}% · macro-F1 {:.1}%",
+                    m.architecture,
+                    m.backend,
+                    m.classes.join(", "),
+                    m.test_accuracy_pct.unwrap_or(0.0),
+                    m.macro_f1_pct.unwrap_or(0.0),
+                )
+            };
+            muted_note(ui, &detail);
+
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                let can_infer = !app.ml.busy && !app.ml.infer_run_id.is_empty();
+                let infer_lbl = if app.ml.busy {
+                    "Running inference…"
+                } else {
+                    "▶ Run inference on selected run"
+                };
+                if primary_button(ui, infer_lbl, can_infer).clicked() {
+                    app.ml.busy = true;
+                    let mid = m.id.clone();
+                    let rid = app.ml.infer_run_id.clone();
+                    app.spawn_bg(ctx, move |api, tx| {
+                        let _ = tx.send(AppEvent::MlModelPredicted(
+                            api.predict_saved_ml_model(&mid, &rid),
+                        ));
+                    });
+                }
+                if danger_button(ui, "Delete", false, !app.ml.busy).clicked() {
+                    let mid = m.id.clone();
+                    app.spawn_bg(ctx, move |api, tx| {
+                        let res = api.delete_ml_model(&mid);
+                        let _ = tx.send(AppEvent::MlModelDeleted { model_id: mid, res });
+                    });
+                }
+            });
+        });
+        ui.add_space(8.0);
     }
 }

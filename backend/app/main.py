@@ -111,6 +111,7 @@ class MLAnomalyRequest(BaseModel):
     window_s: float = Field(default=2.0, ge=0.5, le=8.0, allow_inf_nan=False)
     epochs: int = Field(default=80, ge=20, le=300)
     threshold_pct: float = Field(default=95.0, ge=80.0, le=99.5, allow_inf_nan=False)
+    save_model_name: str | None = None
 
 
 class MLLabeledRun(BaseModel):
@@ -123,6 +124,11 @@ class MLClassifyRequest(BaseModel):
     predict_run_id: str | None = None
     window_s: float = Field(default=2.0, ge=0.5, le=8.0, allow_inf_nan=False)
     epochs: int = Field(default=120, ge=20, le=400)
+    save_model_name: str | None = None
+
+
+class MLModelPredictRequest(BaseModel):
+    run_id: str
 
 
 class MLSpectrogramRequest(BaseModel):
@@ -408,6 +414,28 @@ async def ml_spectrogram(values: MLSpectrogramRequest):
         return await asyncio.to_thread(ml_diagnostics.run_spectrogram_regimes, **values.model_dump())
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
+
+
+@app.get("/api/ml/models")
+def ml_list_models():
+    return {"models": ml_diagnostics.list_saved_models()}
+
+
+@app.post("/api/ml/models/{model_id}/predict")
+async def ml_predict_saved_model(model_id: str, values: MLModelPredictRequest):
+    try:
+        return await asyncio.to_thread(ml_diagnostics.predict_with_saved_model, model_id, values.run_id)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.delete("/api/ml/models/{model_id}")
+def ml_delete_model(model_id: str):
+    try:
+        ml_diagnostics.delete_saved_model(model_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return {"deleted": True}
 
 
 @app.post("/api/video-jobs")

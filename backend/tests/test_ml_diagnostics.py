@@ -207,3 +207,84 @@ def test_ml_rest_endpoints(tmp_path, monkeypatch):
 
     bad = client.post("/api/ml/spectrogram", json={"run_id": "0" * 32, "n_clusters": 2})
     assert bad.status_code == 400
+
+
+
+def test_persistent_model_save_load_predict_and_delete(tmp_path, monkeypatch):
+    runs_dir = tmp_path / "runs"
+    models_dir = tmp_path / "models"
+    runs_dir.mkdir()
+    monkeypatch.setattr(ana_mod, "RUNS_DIR", runs_dir)
+    monkeypatch.setattr(ml_mod, "MODELS_DIR", models_dir)
+
+    r_healthy = _save_synthetic_run(
+        runs_dir, label="Healthy Base", seed=51, duration_s=8.0,
+        fn=lambda t, rng: (0.20 * np.sin(2 * np.pi * 4.0 * t) + rng.normal(0, 0.02, len(t)), rng.normal(0, 0.02, len(t))),
+    )
+    r_healthy_new = _save_synthetic_run(
+        runs_dir, label="Healthy New", seed=52, duration_s=8.0,
+        fn=lambda t, rng: (0.21 * np.sin(2 * np.pi * 4.0 * t) + rng.normal(0, 0.02, len(t)), rng.normal(0, 0.02, len(t))),
+    )
+    r_fault = _save_synthetic_run(
+        runs_dir, label="Imbalanced Fault", seed=53, duration_s=8.0,
+        fn=lambda t, rng: (1.25 * np.sin(2 * np.pi * 8.5 * t) + rng.normal(0, 0.05, len(t)), 0.7 * np.cos(2 * np.pi * 8.5 * t)),
+    )
+
+    client = TestClient(app_main.app)
+
+    # 1. Train & save Autoencoder checkpoint
+    ae_resp = client.post("/api/ml/anomaly", json={
+        "baseline_run_ids": [r_healthy],
+        "test_run_id": r_fault,
+        "epochs": 50,
+        "save_model_name": "Motor Healthy AE",
+    })
+    assert ae_resp.status_code == 200
+    ae_saved = ae_resp.json()["saved_model"]
+    assert ae_saved is not None
+    assert ae_saved["kind"] == "autoencoder"
+    assert ae_saved["name"] == "Motor Healthy AE"
+    assert (models_dir / ae_saved["file_name"]).is_file()
+
+    # 2. Train & save Classifier checkpoint
+    clf_resp = client.post("/api/ml/classify", json={
+        "labeled_runs": [
+            {"run_id": r_healthy, "label": "Healthy"},
+            {"run_id": r_fault, "label": "Faulty"},
+        ],
+        "epochs": 60,
+        "save_model_name": "Motor 2-State MLP",
+    })
+    assert clf_resp.status_code == 200
+    clf_saved = clf_resp.json()["saved_model"]
+    assert clf_saved is not None
+    assert clf_saved["kind"] == "classifier"
+    assert (models_dir / clf_saved["file_name"]).is_file()
+
+    # 3. List saved models
+    listed = client.get("/api/ml/models")
+    assert listed.status_code == 200
+    models = listed.json()["models"]
+    assert len(models) == 2
+
+    # 4. Inference-only with saved Autoencoder on new healthy & faulty runs (no retraining!)
+    pred_ok = client.post(f"/api/ml/models/{ae_saved['id']}/predict", json={"run_id": r_healthy_new})
+    assert pred_ok.status_code == 200
+    assert pred_ok.json()["kind"] == "autoencoder"
+    assert pred_ok.json()["result"]["verdict"] == "normal"
+
+    pred_bad = client.post(f"/api/ml/models/{ae_saved['id']}/predict", json={"run_id": r_fault})
+    assert pred_bad.status_code == 200
+    assert pred_bad.json()["result"]["verdict"] == "anomaly_detected"
+
+    # 5. Inference-only with saved Classifier
+    pred_clf = client.post(f"/api/ml/models/{clf_saved['id']}/predict", json={"run_id": r_fault})
+    assert pred_clf.status_code == 200
+    assert pred_clf.json()["kind"] == "classifier"
+    assert pred_clf.json()["result"]["prediction"]["predicted_class"] == "Faulty"
+
+    # 6. Delete saved model
+    del_resp = client.delete(f"/api/ml/models/{ae_saved['id']}")
+    assert del_resp.status_code == 200
+    assert not (models_dir / ae_saved["file_name"]).is_file()
+    assert len(client.get("/api/ml/models").json()["models"]) == 1

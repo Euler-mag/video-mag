@@ -662,6 +662,56 @@ pub struct MLAnomalyPayload {
     pub test_run_id: String,
     pub epochs: u32,
     pub threshold_pct: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub save_model_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct SavedModelSummary {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    #[serde(default)]
+    pub format: String,
+    #[serde(default)]
+    pub file_name: String,
+    #[serde(default)]
+    pub file_size_bytes: u64,
+    #[serde(default)]
+    pub architecture: String,
+    #[serde(default)]
+    pub backend: String,
+    #[serde(default)]
+    pub created_at: f64,
+    #[serde(default)]
+    pub window_s: f64,
+    #[serde(default)]
+    pub classes: Vec<String>,
+    #[serde(default)]
+    pub threshold: Option<f64>,
+    #[serde(default)]
+    pub test_accuracy_pct: Option<f64>,
+    #[serde(default)]
+    pub macro_f1_pct: Option<f64>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct SavedModelsList {
+    #[serde(default)]
+    pub models: Vec<SavedModelSummary>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct MLModelPredictPayload {
+    pub run_id: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SavedModelPredictResponse {
+    pub kind: String,
+    pub model_id: String,
+    pub model_name: String,
+    pub result: serde_json::Value,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -732,6 +782,8 @@ pub struct MLAnomalyResult {
     pub pca: PcaProjection,
     #[serde(default)]
     pub top_features: Vec<FeatureContribution>,
+    #[serde(default)]
+    pub saved_model: Option<SavedModelSummary>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -745,6 +797,8 @@ pub struct MLClassifyPayload {
     pub labeled_runs: Vec<MLLabeledRunPayload>,
     pub predict_run_id: Option<String>,
     pub epochs: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub save_model_name: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -821,6 +875,8 @@ pub struct MLClassifyResult {
     pub feature_importance: Vec<FeatureImportanceItem>,
     #[serde(default)]
     pub prediction: Option<ClassPrediction>,
+    #[serde(default)]
+    pub saved_model: Option<SavedModelSummary>,
 }
 
 #[derive(Debug, Clone, Serialize)]

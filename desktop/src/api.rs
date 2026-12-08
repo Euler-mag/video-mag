@@ -296,6 +296,29 @@ impl ApiClient {
         self.post_json("/api/ml/spectrogram", Some(payload), true)
     }
 
+    pub fn list_ml_models(&self) -> Result<Vec<SavedModelSummary>, String> {
+        let list: SavedModelsList = self.get_json("/api/ml/models")?;
+        Ok(list.models)
+    }
+
+    pub fn predict_saved_ml_model(
+        &self,
+        model_id: &str,
+        run_id: &str,
+    ) -> Result<SavedModelPredictResponse, String> {
+        self.post_json(
+            &format!("/api/ml/models/{}/predict", urlencoding::encode(model_id)),
+            Some(&MLModelPredictPayload {
+                run_id: run_id.to_string(),
+            }),
+            true,
+        )
+    }
+
+    pub fn delete_ml_model(&self, model_id: &str) -> Result<(), String> {
+        self.delete_json(&format!("/api/ml/models/{}", urlencoding::encode(model_id)))
+    }
+
     // ---- Generic file download to local destination ----
 
     pub fn download_to_file(&self, path: &str, dest: &PathBuf) -> Result<PathBuf, String> {
@@ -551,10 +574,21 @@ mod e2e_tests {
                 test_run_id: ana.id.clone(),
                 epochs: 20,
                 threshold_pct: 95.0,
+                save_model_name: Some("E2E Saved AE".into()),
             })
             .expect("ml anomaly");
         assert!(!anom.loss_curve.is_empty());
         assert!(!anom.top_features.is_empty());
+        let saved_ae = anom.saved_model.expect("saved ae checkpoint");
+        assert_eq!(saved_ae.kind, "autoencoder");
+        let models = api.list_ml_models().expect("list ml models");
+        assert!(models.iter().any(|m| m.id == saved_ae.id));
+        let pred_ae = api
+            .predict_saved_ml_model(&saved_ae.id, &ana.id)
+            .expect("predict with saved ae");
+        assert_eq!(pred_ae.kind, "autoencoder");
+        api.delete_ml_model(&saved_ae.id)
+            .expect("delete saved ae");
 
         // Second analysis run on stationary/color region so we can verify /api/ml/classify E2E
         let ana2 = api
@@ -587,6 +621,7 @@ mod e2e_tests {
                 ],
                 predict_run_id: Some(ana.id.clone()),
                 epochs: 25,
+                save_model_name: None,
             })
             .expect("ml classify with prediction");
         assert_eq!(clf_pred.classes.len(), 2);
@@ -609,6 +644,7 @@ mod e2e_tests {
                 ],
                 predict_run_id: None,
                 epochs: 25,
+                save_model_name: None,
             })
             .expect("ml classify holdout-only");
         assert!(clf_holdout.prediction.is_none());

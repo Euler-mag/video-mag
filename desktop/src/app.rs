@@ -47,6 +47,7 @@ pub enum MlSubTab {
     Anomaly,
     Classify,
     Spectrogram,
+    SavedModels,
 }
 
 pub enum AppEvent {
@@ -83,6 +84,12 @@ pub enum AppEvent {
     MlAnomalyDone(Result<MLAnomalyResult, String>),
     MlClassifyDone(Result<MLClassifyResult, String>),
     MlSpectrogramDone(Result<MLSpectrogramResult, String>),
+    MlModelsLoaded(Result<Vec<SavedModelSummary>, String>),
+    MlModelPredicted(Result<SavedModelPredictResponse, String>),
+    MlModelDeleted {
+        model_id: String,
+        res: Result<(), String>,
+    },
     FileSaved(Result<PathBuf, String>),
 }
 
@@ -279,17 +286,22 @@ pub struct MlState {
     pub test_run_id: String,
     pub ae_epochs: u32,
     pub threshold_pct: f64,
+    pub ae_save_name: String,
     pub anomaly_result: Option<MLAnomalyResult>,
     // Module 2: State Classifier
     pub run_labels: HashMap<String, String>,
     pub predict_run_id: String,
     pub predict_run_initialized: bool,
     pub clf_epochs: u32,
+    pub clf_save_name: String,
     pub clf_result: Option<MLClassifyResult>,
     // Module 3: STFT Spectrogram + K-Means
     pub spec_run_id: String,
     pub spec_clusters: u32,
     pub spec_result: Option<MLSpectrogramResult>,
+    // Module 4: Persistent Saved .pt Models
+    pub saved_models: Vec<SavedModelSummary>,
+    pub infer_run_id: String,
 }
 
 impl Default for MlState {
@@ -301,15 +313,19 @@ impl Default for MlState {
             test_run_id: String::new(),
             ae_epochs: 80,
             threshold_pct: 95.0,
+            ae_save_name: String::new(),
             anomaly_result: None,
             run_labels: HashMap::new(),
             predict_run_id: String::new(),
             predict_run_initialized: false,
             clf_epochs: 120,
+            clf_save_name: String::new(),
             clf_result: None,
             spec_run_id: String::new(),
             spec_clusters: 3,
             spec_result: None,
+            saved_models: Vec::new(),
+            infer_run_id: String::new(),
         }
     }
 }
@@ -399,6 +415,7 @@ impl VideoMagApp {
         self.spawn_bg(ctx, |api, tx| {
             let _ = tx.send(AppEvent::RecordingsLoaded(api.list_recordings()));
             let _ = tx.send(AppEvent::AnalysesLoaded(api.list_analyses()));
+            let _ = tx.send(AppEvent::MlModelsLoaded(api.list_ml_models()));
         });
     }
 
@@ -698,14 +715,34 @@ impl VideoMagApp {
                 AppEvent::MlAnomalyDone(res) => {
                     self.ml.busy = false;
                     match res {
-                        Ok(r) => self.ml.anomaly_result = Some(r),
+                        Ok(r) => {
+                            if let Some(ref saved) = r.saved_model {
+                                self.set_info(format!(
+                                    "Saved checkpoint '{}' ({}).",
+                                    saved.name, saved.file_name
+                                ));
+                                self.ml.ae_save_name.clear();
+                                self.refresh_analysis_and_recordings(ctx);
+                            }
+                            self.ml.anomaly_result = Some(r);
+                        }
                         Err(e) => self.error_banner = Some(e),
                     }
                 }
                 AppEvent::MlClassifyDone(res) => {
                     self.ml.busy = false;
                     match res {
-                        Ok(r) => self.ml.clf_result = Some(r),
+                        Ok(r) => {
+                            if let Some(ref saved) = r.saved_model {
+                                self.set_info(format!(
+                                    "Saved checkpoint '{}' ({}).",
+                                    saved.name, saved.file_name
+                                ));
+                                self.ml.clf_save_name.clear();
+                                self.refresh_analysis_and_recordings(ctx);
+                            }
+                            self.ml.clf_result = Some(r);
+                        }
                         Err(e) => self.error_banner = Some(e),
                     }
                 }
@@ -716,6 +753,57 @@ impl VideoMagApp {
                         Err(e) => self.error_banner = Some(e),
                     }
                 }
+                AppEvent::MlModelsLoaded(res) => {
+                    if let Ok(list) = res {
+                        self.ml.saved_models = list;
+                    }
+                }
+                AppEvent::MlModelPredicted(res) => {
+                    self.ml.busy = false;
+                    match res {
+                        Ok(resp) => {
+                            let label = resp.model_name.clone();
+                            if resp.kind == "autoencoder" {
+                                match serde_json::from_value::<MLAnomalyResult>(resp.result) {
+                                    Ok(r) => {
+                                        self.ml.anomaly_result = Some(r);
+                                        self.ml.sub_tab = MlSubTab::Anomaly;
+                                        self.set_info(format!(
+                                            "Ran saved checkpoint '{label}' (inference only)."
+                                        ));
+                                    }
+                                    Err(e) => {
+                                        self.error_banner =
+                                            Some(format!("Invalid anomaly inference payload: {e}"))
+                                    }
+                                }
+                            } else {
+                                match serde_json::from_value::<MLClassifyResult>(resp.result) {
+                                    Ok(r) => {
+                                        self.ml.clf_result = Some(r);
+                                        self.ml.sub_tab = MlSubTab::Classify;
+                                        self.set_info(format!(
+                                            "Ran saved checkpoint '{label}' (inference only)."
+                                        ));
+                                    }
+                                    Err(e) => {
+                                        self.error_banner = Some(format!(
+                                            "Invalid classifier inference payload: {e}"
+                                        ))
+                                    }
+                                }
+                            }
+                        }
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
+                AppEvent::MlModelDeleted { model_id, res } => match res {
+                    Ok(()) => {
+                        self.ml.saved_models.retain(|m| m.id != model_id);
+                        self.set_info("Deleted saved checkpoint.");
+                    }
+                    Err(e) => self.error_banner = Some(e),
+                },
                 AppEvent::FileSaved(res) => match res {
                     Ok(p) => self.set_info(format!("Saved to {}", p.display())),
                     Err(e) => self.error_banner = Some(e),
@@ -846,6 +934,9 @@ impl VideoMagApp {
         }
         if self.ml.spec_run_id.is_empty() || !valid_ids.contains(self.ml.spec_run_id.as_str()) {
             self.ml.spec_run_id = list[0].id.clone();
+        }
+        if self.ml.infer_run_id.is_empty() || !valid_ids.contains(self.ml.infer_run_id.as_str()) {
+            self.ml.infer_run_id = list[0].id.clone();
         }
         for r in list {
             self.ml.run_labels.entry(r.id.clone()).or_insert_with(|| {
