@@ -1,0 +1,1242 @@
+use crate::api::ApiClient;
+use crate::mjpeg::MjpegStream;
+use crate::models::*;
+use crate::theme::*;
+use crate::video_player::{SyncVideoGroup, VideoFirstFrame};
+use crate::views;
+use egui::{
+    ColorImage, Context, CornerRadius, Frame, Margin, RichText, Stroke, TextureHandle,
+    TextureOptions,
+};
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
+use std::sync::mpsc::{self, Receiver, Sender};
+use std::thread;
+use std::time::{Duration, Instant};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WorkspaceTab {
+    Video,
+    Live,
+    Analysis,
+    Ml,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RoiBrush {
+    Target,
+    Reference,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LiveFullscreen {
+    None,
+    Original,
+    Amplified,
+    Split,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AnalysisSourceMode {
+    Recording,
+    Upload,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MlSubTab {
+    Anomaly,
+    Classify,
+    Spectrogram,
+}
+
+pub enum AppEvent {
+    StatusPolled(Result<SessionStatus, String>),
+    DevicesLoaded(Result<DeviceInventory, String>),
+    CamerasLoaded(Result<CamerasResponse, String>),
+    ActionStatus {
+        res: Result<SessionStatus, String>,
+        bump_stream: bool,
+        toast: Option<String>,
+    },
+    RecordingStopped(Result<RecordingInfo, String>),
+    VideoPickCancelled,
+    VideoFirstFrameLoaded {
+        path: PathBuf,
+        res: Result<VideoFirstFrame, String>,
+    },
+    VideoJobUpdated(Result<VideoJobStatus, String>),
+    VideoJobCleared(Result<(), String>),
+    RecordingsLoaded(Result<Vec<RecordingInfo>, String>),
+    AnalysesLoaded(Result<Vec<AnalysisSummary>, String>),
+    AnalysisPickCancelled,
+    AnalysisUploaded(Result<UploadMeta, String>),
+    AnalysisPreviewLoaded {
+        key: String,
+        res: Result<ColorImage, String>,
+    },
+    AnalysisRunDone(Result<AnalysisDetail, String>),
+    AnalysisDetailLoaded(Result<AnalysisDetail, String>),
+    AnalysisDeleted {
+        run_id: String,
+        res: Result<(), String>,
+    },
+    MlAnomalyDone(Result<MLAnomalyResult, String>),
+    MlClassifyDone(Result<MLClassifyResult, String>),
+    MlSpectrogramDone(Result<MLSpectrogramResult, String>),
+    FileSaved(Result<PathBuf, String>),
+}
+
+pub struct SweepForm {
+    pub low_hz: f64,
+    pub high_hz: f64,
+    pub step_hz: f64,
+    pub settle_s: f64,
+    pub measure_s: f64,
+    pub gain: f64,
+}
+
+impl Default for SweepForm {
+    fn default() -> Self {
+        Self {
+            low_hz: 1.0,
+            high_hz: 14.0,
+            step_hz: 1.0,
+            settle_s: 3.0,
+            measure_s: 1.5,
+            gain: 15.0,
+        }
+    }
+}
+
+pub struct LiveState {
+    pub status: SessionStatus,
+    pub inventory: DeviceInventory,
+    pub source: String,
+    pub serial: String,
+    pub cameras: Vec<CameraInfo>,
+    pub camera_id: String,
+    pub camera_size: String,
+    pub camera_torch: bool,
+    pub camera_details: String,
+    pub settings: LiveConfig,
+    pub last_synced_revision: i64,
+    pub recording_mode: String,
+    pub last_recording: Option<RecordingInfo>,
+    pub brush: RoiBrush,
+    pub drag_start: Option<[f64; 2]>,
+    pub drag_current: Option<[f64; 2]>,
+    pub sweep: SweepForm,
+    pub busy: bool,
+    pub stream_gen: u64,
+    pub original_stream: MjpegStream,
+    pub amplified_stream: MjpegStream,
+    pub fullscreen: LiveFullscreen,
+}
+
+impl Default for LiveState {
+    fn default() -> Self {
+        Self {
+            status: SessionStatus::default(),
+            inventory: DeviceInventory::default(),
+            source: "phone".into(),
+            serial: String::new(),
+            cameras: Vec::new(),
+            camera_id: String::new(),
+            camera_size: "1280x720".into(),
+            camera_torch: false,
+            camera_details: String::new(),
+            settings: LiveConfig::default(),
+            last_synced_revision: -1,
+            recording_mode: "original".into(),
+            last_recording: None,
+            brush: RoiBrush::Target,
+            drag_start: None,
+            drag_current: None,
+            sweep: SweepForm::default(),
+            busy: false,
+            stream_gen: 0,
+            original_stream: MjpegStream::new(),
+            amplified_stream: MjpegStream::new(),
+            fullscreen: LiveFullscreen::None,
+        }
+    }
+}
+
+impl Drop for LiveState {
+    fn drop(&mut self) {
+        // Trigger both streams' stop signals before either MjpegStream::drop blocks in join(),
+        // so both worker threads wind down in parallel on window close.
+        self.original_stream.stop_stream();
+        self.amplified_stream.stop_stream();
+    }
+}
+
+pub struct VideoState {
+    pub selected_path: Option<PathBuf>,
+    pub preview_texture: Option<TextureHandle>,
+    pub preview_size: [u32; 2],
+    pub preview_fps: f64,
+    pub preview_duration: f64,
+    pub loading_preview: bool,
+    pub points: Vec<[f64; 2]>,
+    pub drag_vertex: Option<usize>,
+    pub low_hz: f64,
+    pub high_hz: f64,
+    pub settings: VideoSettings,
+    pub job: Option<VideoJobStatus>,
+    pub uploading: bool,
+    pub players: SyncVideoGroup,
+    pub fullscreen_clip: Option<usize>,
+    pub last_job_poll: Instant,
+    pub job_poll_inflight: bool,
+}
+
+impl Default for VideoState {
+    fn default() -> Self {
+        Self {
+            selected_path: None,
+            preview_texture: None,
+            preview_size: [1280, 720],
+            preview_fps: 30.0,
+            preview_duration: 0.0,
+            loading_preview: false,
+            points: Vec::new(),
+            drag_vertex: None,
+            low_hz: 0.7,
+            high_hz: 3.0,
+            settings: VideoSettings::default(),
+            job: None,
+            uploading: false,
+            players: SyncVideoGroup::new(),
+            fullscreen_clip: None,
+            last_job_poll: Instant::now() - Duration::from_secs(5),
+            job_poll_inflight: false,
+        }
+    }
+}
+
+pub struct AnalysisState {
+    pub source_mode: AnalysisSourceMode,
+    pub recordings: Vec<RecordingInfo>,
+    pub selected_recording: String,
+    pub upload_meta: Option<UploadMeta>,
+    pub uploading: bool,
+    pub preview_key: String,
+    pub preview_texture: Option<TextureHandle>,
+    pub preview_size: [usize; 2],
+    pub loading_preview: bool,
+    pub brush: RoiBrush,
+    pub target_roi: Option<[f64; 4]>,
+    pub ref_roi: Option<[f64; 4]>,
+    pub drag_start: Option<[f64; 2]>,
+    pub drag_current: Option<[f64; 2]>,
+    pub part: String,
+    pub rpm_text: String,
+    pub label: String,
+    pub capture_fps_text: String,
+    pub start_s_text: String,
+    pub end_s_text: String,
+    pub running: bool,
+    pub runs: Vec<AnalysisSummary>,
+    pub active_run: Option<AnalysisDetail>,
+}
+
+impl Default for AnalysisState {
+    fn default() -> Self {
+        Self {
+            source_mode: AnalysisSourceMode::Recording,
+            recordings: Vec::new(),
+            selected_recording: String::new(),
+            upload_meta: None,
+            uploading: false,
+            preview_key: String::new(),
+            preview_texture: None,
+            preview_size: [16, 9],
+            loading_preview: false,
+            brush: RoiBrush::Target,
+            target_roi: None,
+            ref_roi: None,
+            drag_start: None,
+            drag_current: None,
+            part: "Motor Housing".into(),
+            rpm_text: String::new(),
+            label: String::new(),
+            capture_fps_text: String::new(),
+            start_s_text: String::new(),
+            end_s_text: String::new(),
+            running: false,
+            runs: Vec::new(),
+            active_run: None,
+        }
+    }
+}
+
+pub struct MlState {
+    pub sub_tab: MlSubTab,
+    pub busy: bool,
+    // Module 1: Anomaly Autoencoder
+    pub baseline_ids: HashSet<String>,
+    pub test_run_id: String,
+    pub ae_epochs: u32,
+    pub threshold_pct: f64,
+    pub anomaly_result: Option<MLAnomalyResult>,
+    // Module 2: State Classifier
+    pub run_labels: HashMap<String, String>,
+    pub predict_run_id: String,
+    pub predict_run_initialized: bool,
+    pub clf_epochs: u32,
+    pub clf_result: Option<MLClassifyResult>,
+    // Module 3: STFT Spectrogram + K-Means
+    pub spec_run_id: String,
+    pub spec_clusters: u32,
+    pub spec_result: Option<MLSpectrogramResult>,
+}
+
+impl Default for MlState {
+    fn default() -> Self {
+        Self {
+            sub_tab: MlSubTab::Anomaly,
+            busy: false,
+            baseline_ids: HashSet::new(),
+            test_run_id: String::new(),
+            ae_epochs: 80,
+            threshold_pct: 95.0,
+            anomaly_result: None,
+            run_labels: HashMap::new(),
+            predict_run_id: String::new(),
+            predict_run_initialized: false,
+            clf_epochs: 120,
+            clf_result: None,
+            spec_run_id: String::new(),
+            spec_clusters: 3,
+            spec_result: None,
+        }
+    }
+}
+
+pub struct VideoMagApp {
+    pub api: ApiClient,
+    pub tab: WorkspaceTab,
+    pub backend_online: bool,
+    pub error_banner: Option<String>,
+    pub info_banner: Option<(String, Instant)>,
+    pub tx: Sender<AppEvent>,
+    pub rx: Receiver<AppEvent>,
+    pub last_status_poll: Instant,
+    pub status_poll_inflight: bool,
+    pub live: LiveState,
+    pub video: VideoState,
+    pub analysis: AnalysisState,
+    pub ml: MlState,
+}
+
+impl VideoMagApp {
+    pub fn new(cc: &eframe::CreationContext<'_>, backend_url: String) -> Self {
+        apply_theme(&cc.egui_ctx);
+        let (tx, rx) = mpsc::channel();
+        let api = ApiClient::new(backend_url);
+
+        let mut app = Self {
+            api,
+            tab: WorkspaceTab::Live,
+            backend_online: false,
+            error_banner: None,
+            info_banner: None,
+            tx,
+            rx,
+            last_status_poll: Instant::now() - Duration::from_secs(5),
+            status_poll_inflight: false,
+            live: LiveState::default(),
+            video: VideoState::default(),
+            analysis: AnalysisState::default(),
+            ml: MlState::default(),
+        };
+
+        // Initial bootstrap fetches
+        app.poll_status(&cc.egui_ctx);
+        app.fetch_devices(&cc.egui_ctx);
+        app.refresh_analysis_and_recordings(&cc.egui_ctx);
+
+        // Restore persisted video job if any
+        if let Some(saved_id) = load_saved_job_id() {
+            app.poll_video_job(&saved_id, &cc.egui_ctx);
+        }
+
+        app
+    }
+
+    pub fn spawn_bg<F>(&self, ctx: &Context, task: F)
+    where
+        F: FnOnce(ApiClient, Sender<AppEvent>) + Send + 'static,
+    {
+        let api = self.api.clone();
+        let tx = self.tx.clone();
+        let ctx = ctx.clone();
+        thread::spawn(move || {
+            task(api, tx);
+            ctx.request_repaint();
+        });
+    }
+
+    pub fn poll_status(&mut self, ctx: &Context) {
+        if self.status_poll_inflight {
+            return;
+        }
+        self.status_poll_inflight = true;
+        self.last_status_poll = Instant::now();
+        self.spawn_bg(ctx, |api, tx| {
+            let _ = tx.send(AppEvent::StatusPolled(api.get_status()));
+        });
+    }
+
+    pub fn fetch_devices(&self, ctx: &Context) {
+        self.spawn_bg(ctx, |api, tx| {
+            let _ = tx.send(AppEvent::DevicesLoaded(api.get_devices()));
+        });
+    }
+
+    pub fn refresh_analysis_and_recordings(&self, ctx: &Context) {
+        self.spawn_bg(ctx, |api, tx| {
+            let _ = tx.send(AppEvent::RecordingsLoaded(api.list_recordings()));
+            let _ = tx.send(AppEvent::AnalysesLoaded(api.list_analyses()));
+        });
+    }
+
+    pub fn poll_video_job(&mut self, job_id: &str, ctx: &Context) {
+        if self.video.job_poll_inflight {
+            return;
+        }
+        self.video.job_poll_inflight = true;
+        self.video.last_job_poll = Instant::now();
+        let id = job_id.to_string();
+        self.spawn_bg(ctx, move |api, tx| {
+            let _ = tx.send(AppEvent::VideoJobUpdated(api.get_video_job(&id)));
+        });
+    }
+
+    pub fn fetch_analysis_preview(&mut self, key: String, path: String, ctx: &Context) {
+        if self.analysis.preview_key == key && self.analysis.preview_texture.is_some() {
+            return;
+        }
+        self.analysis.preview_key = key.clone();
+        self.analysis.preview_texture = None;
+        self.analysis.loading_preview = true;
+        self.spawn_bg(ctx, move |api, tx| {
+            let res = api.fetch_jpeg_bytes(&path).and_then(|bytes| {
+                let img = image::load_from_memory(&bytes)
+                    .map_err(|e| format!("Failed decoding preview image: {e}"))?;
+                let rgba = img.to_rgba8();
+                let (w, h) = rgba.dimensions();
+                Ok(ColorImage::from_rgba_unmultiplied(
+                    [w as usize, h as usize],
+                    rgba.as_raw(),
+                ))
+            });
+            let _ = tx.send(AppEvent::AnalysisPreviewLoaded { key, res });
+        });
+    }
+
+    pub fn trigger_save_download(&self, api_path: String, suggested_name: String, ctx: &Context) {
+        self.spawn_bg(ctx, move |api, tx| {
+            if let Some(dest) = rfd::FileDialog::new()
+                .set_file_name(&suggested_name)
+                .save_file()
+            {
+                let _ = tx.send(AppEvent::FileSaved(api.download_to_file(&api_path, &dest)));
+            }
+        });
+    }
+
+    pub fn set_info(&mut self, msg: impl Into<String>) {
+        self.info_banner = Some((msg.into(), Instant::now()));
+    }
+
+    fn process_events(&mut self, ctx: &Context) {
+        while let Ok(ev) = self.rx.try_recv() {
+            match ev {
+                AppEvent::StatusPolled(res) => {
+                    self.status_poll_inflight = false;
+                    match res {
+                        Ok(st) => {
+                            self.backend_online = true;
+                            if self
+                                .error_banner
+                                .as_deref()
+                                .map(|e| e.starts_with("Backend unavailable"))
+                                .unwrap_or(false)
+                            {
+                                self.error_banner = None;
+                            }
+                            self.apply_incoming_status(st, false, ctx);
+                        }
+                        Err(e) => {
+                            self.backend_online = false;
+                            self.error_banner = Some(format!(
+                                "Backend unavailable ({}). Start the local server on {}.",
+                                e,
+                                self.api.base_url()
+                            ));
+                        }
+                    }
+                }
+                AppEvent::DevicesLoaded(res) => match res {
+                    Ok(inv) => {
+                        let keep = inv
+                            .devices
+                            .iter()
+                            .any(|d| d.serial == self.live.serial);
+                        let next_serial = if keep {
+                            self.live.serial.clone()
+                        } else {
+                            inv.devices
+                                .iter()
+                                .find(|d| d.state == "device")
+                                .map(|d| d.serial.clone())
+                                .unwrap_or_default()
+                        };
+                        if next_serial != self.live.serial {
+                            self.live.cameras.clear();
+                            self.live.camera_id.clear();
+                            self.live.camera_details.clear();
+                        }
+                        self.live.serial = next_serial;
+                        self.live.inventory = inv;
+                    }
+                    Err(e) => self.error_banner = Some(e),
+                },
+                AppEvent::CamerasLoaded(res) => {
+                    self.live.busy = false;
+                    match res {
+                        Ok(resp) => {
+                            self.live.cameras = resp.cameras;
+                            self.live.camera_details = resp.details;
+                            self.set_info(format!(
+                                "Found {} camera lens(es).",
+                                self.live.cameras.len()
+                            ));
+                        }
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
+                AppEvent::ActionStatus {
+                    res,
+                    bump_stream,
+                    toast,
+                } => {
+                    self.live.busy = false;
+                    match res {
+                        Ok(st) => {
+                            self.backend_online = true;
+                            self.error_banner = None;
+                            self.apply_incoming_status(st, bump_stream, ctx);
+                            if let Some(msg) = toast {
+                                self.set_info(msg);
+                            }
+                        }
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
+                AppEvent::RecordingStopped(res) => {
+                    self.live.busy = false;
+                    match res {
+                        Ok(rec) => {
+                            self.live.status.recording = false;
+                            self.live.last_recording = Some(rec.clone());
+                            self.set_info(format!(
+                                "Saved recording {} ({} frames, {:.1}s).",
+                                &rec.id[..8.min(rec.id.len())],
+                                rec.frames,
+                                rec.elapsed
+                            ));
+                            self.refresh_analysis_and_recordings(ctx);
+                        }
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
+                AppEvent::VideoPickCancelled => {
+                    self.video.loading_preview = false;
+                }
+                AppEvent::VideoFirstFrameLoaded { path, res } => {
+                    self.video.loading_preview = false;
+                    match res {
+                        Ok(first) => {
+                            self.video.selected_path = Some(path);
+                            self.video.preview_size = [first.width, first.height];
+                            self.video.preview_fps = first.fps;
+                            self.video.preview_duration = first.duration_s;
+                            self.video.preview_texture = Some(ctx.load_texture(
+                                "video_first_frame",
+                                first.image,
+                                TextureOptions::LINEAR,
+                            ));
+                            self.video.points.clear();
+                            self.video.drag_vertex = None;
+                            self.video.job = None;
+                            self.video.players.clear();
+                            clear_saved_job_id();
+                            self.error_banner = None;
+                        }
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
+                AppEvent::VideoJobUpdated(res) => {
+                    self.video.uploading = false;
+                    self.video.job_poll_inflight = false;
+                    match res {
+                        Ok(job) => {
+                            save_job_id(&job.id);
+                            self.sync_video_players(&job, ctx);
+                            self.video.job = Some(job);
+                        }
+                        Err(e) => {
+                            if self.video.job.is_none() {
+                                clear_saved_job_id();
+                            } else {
+                                self.error_banner = Some(e);
+                            }
+                        }
+                    }
+                }
+                AppEvent::VideoJobCleared(res) => {
+                    self.video.players.clear();
+                    self.video.job = None;
+                    self.video.fullscreen_clip = None;
+                    clear_saved_job_id();
+                    if let Err(e) = res {
+                        if !e.to_lowercase().contains("not found") {
+                            self.error_banner = Some(e);
+                        }
+                    }
+                }
+                AppEvent::RecordingsLoaded(res) => {
+                    if let Ok(list) = res {
+                        if self.analysis.selected_recording.is_empty() {
+                            if let Some(first) = list.first() {
+                                self.analysis.selected_recording = first.id.clone();
+                            } else if self.analysis.upload_meta.is_none() {
+                                self.analysis.source_mode = AnalysisSourceMode::Upload;
+                            }
+                        }
+                        self.analysis.recordings = list;
+                    }
+                }
+                AppEvent::AnalysesLoaded(res) => match res {
+                    Ok(list) => {
+                        self.sync_ml_defaults(&list);
+                        self.analysis.runs = list;
+                    }
+                    Err(e) => self.error_banner = Some(e),
+                },
+                AppEvent::AnalysisPickCancelled => {
+                    self.analysis.uploading = false;
+                }
+                AppEvent::AnalysisUploaded(res) => {
+                    self.analysis.uploading = false;
+                    match res {
+                        Ok(meta) => {
+                            self.analysis.source_mode = AnalysisSourceMode::Upload;
+                            self.analysis.target_roi = None;
+                            self.analysis.ref_roi = None;
+                            self.analysis.preview_key.clear();
+                            self.analysis.preview_texture = None;
+                            self.set_info(format!(
+                                "Uploaded {} ({:.1} FPS, {}×{}).",
+                                meta.filename, meta.fps, meta.width, meta.height
+                            ));
+                            self.analysis.upload_meta = Some(meta);
+                        }
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
+                AppEvent::AnalysisPreviewLoaded { key, res } => {
+                    if self.analysis.preview_key == key {
+                        self.analysis.loading_preview = false;
+                        match res {
+                            Ok(img) => {
+                                self.analysis.preview_size = img.size;
+                                self.analysis.preview_texture = Some(ctx.load_texture(
+                                    format!("ana-preview-{key}"),
+                                    img,
+                                    TextureOptions::LINEAR,
+                                ));
+                            }
+                            Err(e) => self.error_banner = Some(e),
+                        }
+                    }
+                }
+                AppEvent::AnalysisRunDone(res) => {
+                    self.analysis.running = false;
+                    match res {
+                        Ok(detail) => {
+                            self.set_info(format!("Vibration analysis completed: {}", detail.label));
+                            self.analysis.active_run = Some(detail);
+                            self.refresh_analysis_and_recordings(ctx);
+                        }
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
+                AppEvent::AnalysisDetailLoaded(res) => match res {
+                    Ok(detail) => self.analysis.active_run = Some(detail),
+                    Err(e) => self.error_banner = Some(e),
+                },
+                AppEvent::AnalysisDeleted { run_id, res } => match res {
+                    Ok(()) => {
+                        if self
+                            .analysis
+                            .active_run
+                            .as_ref()
+                            .map(|r| r.id == run_id)
+                            .unwrap_or(false)
+                        {
+                            self.analysis.active_run = None;
+                        }
+                        self.set_info("Deleted analysis run.");
+                        self.refresh_analysis_and_recordings(ctx);
+                    }
+                    Err(e) => self.error_banner = Some(e),
+                },
+                AppEvent::MlAnomalyDone(res) => {
+                    self.ml.busy = false;
+                    match res {
+                        Ok(r) => self.ml.anomaly_result = Some(r),
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
+                AppEvent::MlClassifyDone(res) => {
+                    self.ml.busy = false;
+                    match res {
+                        Ok(r) => self.ml.clf_result = Some(r),
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
+                AppEvent::MlSpectrogramDone(res) => {
+                    self.ml.busy = false;
+                    match res {
+                        Ok(r) => self.ml.spec_result = Some(r),
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
+                AppEvent::FileSaved(res) => match res {
+                    Ok(p) => self.set_info(format!("Saved to {}", p.display())),
+                    Err(e) => self.error_banner = Some(e),
+                },
+            }
+        }
+    }
+
+    fn apply_incoming_status(&mut self, st: SessionStatus, bump_stream: bool, ctx: &Context) {
+        if let Some(ref rec) = st.last_recording {
+            self.live.last_recording = Some(rec.clone());
+        }
+        if st.revision != self.live.last_synced_revision {
+            self.live.settings = st.config.clone();
+            if self.live.last_synced_revision == -1 {
+                if let Some(ref src) = st.source {
+                    self.live.source = src.clone();
+                }
+            }
+            self.live.last_synced_revision = st.revision;
+        }
+
+        let active = st.state == "starting" || st.state == "running";
+        if bump_stream {
+            self.live.stream_gen += 1;
+            self.live.original_stream.stop_stream();
+            self.live.amplified_stream.stop_stream();
+        }
+
+        if active {
+            let orig_url = format!(
+                "{}/api/stream/original?session={}",
+                self.api.base_url(),
+                self.live.stream_gen
+            );
+            let amp_url = format!(
+                "{}/api/stream/amplified?session={}",
+                self.api.base_url(),
+                self.live.stream_gen
+            );
+            self.live.original_stream.start(orig_url, ctx.clone());
+            self.live.amplified_stream.start(amp_url, ctx.clone());
+        } else {
+            self.live.original_stream.stop_stream();
+            self.live.amplified_stream.stop_stream();
+            if st.frames == 0 {
+                self.live.original_stream.clear_texture();
+                self.live.amplified_stream.clear_texture();
+            }
+        }
+
+        self.live.status = st;
+    }
+
+    fn sync_video_players(&mut self, job: &VideoJobStatus, ctx: &Context) {
+        if job.completed_gains.is_empty() {
+            return;
+        }
+        let base = format!(
+            "{}/api/video-jobs/{}/files",
+            self.api.base_url(),
+            urlencoding::encode(&job.id)
+        );
+        let mut desired: Vec<(String, String, String, Option<u32>)> = Vec::new();
+        if job.files.iter().any(|f| f == "crop_original.mp4") {
+            let title = if job.settings.as_ref().map(|s| s.stabilize).unwrap_or(true) {
+                "Stabilized original crop".to_string()
+            } else {
+                "Original crop".to_string()
+            };
+            desired.push((
+                title,
+                "crop_original.mp4".into(),
+                format!("{base}/crop_original.mp4"),
+                None,
+            ));
+        }
+
+        let method = job
+            .settings
+            .as_ref()
+            .map(|s| s.method.as_str())
+            .unwrap_or("linear");
+        let tag = match method {
+            "phase" => "Phase",
+            "pulse" => "Pulse rPPG",
+            _ => "EVM",
+        };
+        for &gain in &job.completed_gains {
+            let file = format!("evm_{gain}x.mp4");
+            let eff_suffix = job
+                .pulse_report
+                .as_ref()
+                .and_then(|pr| pr.effective_gains.get(&gain.to_string()))
+                .filter(|&&eff| (eff - gain as f64).abs() > 0.05)
+                .map(|eff| format!(" ({eff:.1}× eff)"))
+                .unwrap_or_default();
+            desired.push((
+                format!("{tag} · {gain}×{eff_suffix}"),
+                file.clone(),
+                format!("{base}/{}", urlencoding::encode(&file)),
+                Some(gain),
+            ));
+        }
+        self.video.players.sync_clips(&job.id, &desired, ctx);
+    }
+
+    fn sync_ml_defaults(&mut self, list: &[AnalysisSummary]) {
+        if list.is_empty() {
+            return;
+        }
+        let valid_ids: HashSet<&str> = list.iter().map(|r| r.id.as_str()).collect();
+        self.ml.baseline_ids.retain(|id| valid_ids.contains(id.as_str()));
+        if self.ml.baseline_ids.is_empty() {
+            if let Some(last) = list.last() {
+                self.ml.baseline_ids.insert(last.id.clone());
+            }
+        }
+        if self.ml.test_run_id.is_empty() || !valid_ids.contains(self.ml.test_run_id.as_str()) {
+            self.ml.test_run_id = list[0].id.clone();
+        }
+        if !self.ml.predict_run_initialized
+            || (!self.ml.predict_run_id.is_empty()
+                && !valid_ids.contains(self.ml.predict_run_id.as_str()))
+        {
+            self.ml.predict_run_id = list[0].id.clone();
+            self.ml.predict_run_initialized = true;
+        }
+        if self.ml.spec_run_id.is_empty() || !valid_ids.contains(self.ml.spec_run_id.as_str()) {
+            self.ml.spec_run_id = list[0].id.clone();
+        }
+        for r in list {
+            self.ml.run_labels.entry(r.id.clone()).or_insert_with(|| {
+                if let Some(rpm) = r.rpm {
+                    format!("{} {} RPM", r.part, rpm.round() as i64)
+                } else {
+                    r.part.clone()
+                }
+            });
+        }
+    }
+
+    fn render_top_bar(&mut self, ctx: &Context) {
+        egui::TopBottomPanel::top("top_nav_bar")
+            .exact_height(56.0)
+            .frame(
+                Frame::new()
+                    .fill(BG_SIDEBAR)
+                    .stroke(Stroke::new(1.0, BORDER_SUBTLE))
+                    .inner_margin(Margin::symmetric(16, 8)),
+            )
+            .show(ctx, |ui| {
+                ui.horizontal_centered(|ui| {
+                    // Brand monogram
+                    Frame::new()
+                        .fill(BG_SELECTED)
+                        .stroke(Stroke::new(1.0, ACCENT))
+                        .corner_radius(CornerRadius::same(8))
+                        .inner_margin(Margin::symmetric(8, 4))
+                        .show(ui, |ui| {
+                            ui.label(RichText::new("VM").size(13.0).strong().color(ACCENT_SOLID));
+                        });
+                    ui.add_space(4.0);
+                    ui.vertical(|ui| {
+                        ui.spacing_mut().item_spacing.y = 0.0;
+                        ui.label(RichText::new("VideoMag").size(14.5).strong().color(TEXT_PRIMARY));
+                        ui.label(RichText::new("Native Lab").size(10.0).color(TEXT_MUTED));
+                    });
+
+                    ui.add_space(20.0);
+
+                    // Workspace switcher pills
+                    Frame::new()
+                        .fill(BG_WELL)
+                        .stroke(Stroke::new(1.0, BORDER_SUBTLE))
+                        .corner_radius(CornerRadius::same(9))
+                        .inner_margin(Margin::same(3))
+                        .show(ui, |ui| {
+                            ui.horizontal(|ui| {
+                                ui.spacing_mut().item_spacing.x = 4.0;
+                                let live_label = if self.live.status.recording {
+                                    "• Live Camera (REC)"
+                                } else if self.live.status.state == "running" {
+                                    "• Live Camera"
+                                } else {
+                                    "Live Camera"
+                                };
+                                let video_label = if let Some(ref j) = self.video.job {
+                                    if matches!(
+                                        j.state.as_str(),
+                                        "uploading" | "queued" | "preparing" | "magnifying"
+                                    ) {
+                                        format!("Process Video ({:.0}%)", j.progress)
+                                    } else {
+                                        "Process Video".into()
+                                    }
+                                } else {
+                                    "Process Video".into()
+                                };
+
+                                for (tab, label) in [
+                                    (WorkspaceTab::Live, live_label.to_string()),
+                                    (WorkspaceTab::Video, video_label),
+                                    (WorkspaceTab::Analysis, "Vibration Analysis".into()),
+                                    (WorkspaceTab::Ml, "ML Diagnostics".into()),
+                                ] {
+                                    let selected = self.tab == tab;
+                                    if segmented_option(ui, &label, selected, true, None).clicked() {
+                                        self.tab = tab;
+                                        if matches!(tab, WorkspaceTab::Analysis | WorkspaceTab::Ml) {
+                                            self.refresh_analysis_and_recordings(ctx);
+                                        }
+                                    }
+                                }
+                            });
+                        });
+
+                    // Right-aligned live status badges
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if self.backend_online {
+                            let dev = if self.live.status.device.is_empty() {
+                                "CPU".to_string()
+                            } else {
+                                self.live.status.device.to_uppercase()
+                            };
+                            pill_badge(
+                                ui,
+                                &format!("• Connected · {dev}"),
+                                SUCCESS,
+                                SUCCESS_BG,
+                                SUCCESS_BORDER,
+                            );
+                        } else {
+                            pill_badge(
+                                ui,
+                                "○ Backend Offline",
+                                DANGER,
+                                DANGER_BG,
+                                DANGER_BORDER,
+                            );
+                        }
+
+                        if self.live.status.state == "running" {
+                            pill_badge(
+                                ui,
+                                &format!("{:.1} FPS", self.live.status.fps),
+                                ACCENT_SOLID,
+                                BG_SELECTED,
+                                ACCENT,
+                            );
+                        }
+                    });
+                });
+            });
+    }
+}
+
+impl eframe::App for VideoMagApp {
+    fn update(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
+        // 1. Drain background events
+        self.process_events(ctx);
+
+        // 2. Periodic status poll (every 750ms)
+        if self.last_status_poll.elapsed() >= Duration::from_millis(750) {
+            self.poll_status(ctx);
+        }
+
+        // 3. Periodic video job poll when active
+        if let Some(ref job) = self.video.job {
+            let active = matches!(
+                job.state.as_str(),
+                "uploading" | "queued" | "preparing" | "magnifying"
+            );
+            if active && self.video.last_job_poll.elapsed() >= Duration::from_millis(900) {
+                let id = job.id.clone();
+                self.poll_video_job(&id, ctx);
+            }
+        }
+
+        // 4. Advance GStreamer video players
+        self.video.players.tick(ctx);
+
+        // 5. Auto-expire info toast after 5s
+        if let Some((_, ts)) = &self.info_banner {
+            if ts.elapsed() >= Duration::from_secs(5) {
+                self.info_banner = None;
+            }
+        }
+
+        // 6. Global keyboard shortcuts
+        if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            self.live.fullscreen = LiveFullscreen::None;
+            self.video.fullscreen_clip = None;
+        }
+        if self.tab == WorkspaceTab::Video
+            && !self.video.players.clips.is_empty()
+            && !ctx.wants_keyboard_input()
+            && ctx.input(|i| i.key_pressed(egui::Key::Space))
+        {
+            let next = !self.video.players.playing;
+            self.video.players.set_playing(next);
+        }
+
+        // 7. Fullscreen takeover modes (Live or Comparison clip)
+        if self.tab == WorkspaceTab::Live && self.live.fullscreen != LiveFullscreen::None {
+            views::live::render_fullscreen(self, ctx);
+            ctx.request_repaint_after(Duration::from_millis(200));
+            return;
+        }
+        if self.tab == WorkspaceTab::Video && self.video.fullscreen_clip.is_some() {
+            views::video::render_fullscreen(self, ctx);
+            ctx.request_repaint_after(Duration::from_millis(50));
+            return;
+        }
+
+        // 8. Standard Studio Chrome
+        self.render_top_bar(ctx);
+
+        // Global notification strip
+        if self.error_banner.is_some() || self.info_banner.is_some() {
+            egui::TopBottomPanel::top("notification_strip")
+                .frame(Frame::new().fill(BG_APP).inner_margin(Margin::symmetric(16, 6)))
+                .show(ctx, |ui| {
+                    if let Some(err) = self.error_banner.clone() {
+                        if banner_box(ui, &err, DANGER, DANGER_BG, DANGER_BORDER, true) {
+                            self.error_banner = None;
+                        }
+                    }
+                    if let Some((info, _)) = self.info_banner.clone() {
+                        if banner_box(ui, &info, SUCCESS, SUCCESS_BG, SUCCESS_BORDER, true) {
+                            self.info_banner = None;
+                        }
+                    }
+                });
+        }
+
+        // 9. Active Workspace View
+        match self.tab {
+            WorkspaceTab::Live => views::live::render(self, ctx),
+            WorkspaceTab::Video => views::video::render(self, ctx),
+            WorkspaceTab::Analysis => views::analysis::render(self, ctx),
+            WorkspaceTab::Ml => views::ml::render(self, ctx),
+        }
+
+        // Ensure smooth background polling cadence even when idle
+        ctx.request_repaint_after(Duration::from_millis(350));
+    }
+}
+
+fn saved_job_path() -> PathBuf {
+    let local = PathBuf::from(".runtime/rust_ui_job.txt");
+    if local.parent().map(|p| p.exists()).unwrap_or(false) {
+        local
+    } else {
+        std::env::temp_dir().join("videomag_last_job.txt")
+    }
+}
+
+fn load_saved_job_id() -> Option<String> {
+    let s = std::fs::read_to_string(saved_job_path()).ok()?;
+    let trimmed = s.trim();
+    if trimmed.len() == 32 && trimmed.chars().all(|c| c.is_ascii_hexdigit()) {
+        Some(trimmed.to_string())
+    } else {
+        None
+    }
+}
+
+fn save_job_id(id: &str) {
+    let _ = std::fs::write(saved_job_path(), id);
+}
+
+fn clear_saved_job_id() {
+    let _ = std::fs::remove_file(saved_job_path());
+}
+
+#[cfg(test)]
+mod ui_smoke_tests {
+    use super::*;
+
+    fn dummy_app() -> VideoMagApp {
+        let (tx, rx) = mpsc::channel();
+        let mut app = VideoMagApp {
+            api: ApiClient::new("http://127.0.0.1:1"),
+            tab: WorkspaceTab::Live,
+            backend_online: true,
+            error_banner: Some("Sample error banner text that wraps cleanly".into()),
+            info_banner: Some(("Sample info toast".into(), Instant::now())),
+            tx,
+            rx,
+            last_status_poll: Instant::now(),
+            status_poll_inflight: true,
+            live: LiveState::default(),
+            video: VideoState::default(),
+            analysis: AnalysisState::default(),
+            ml: MlState::default(),
+        };
+        app.live.status.state = "running".into();
+        app.live.status.fps = 29.8;
+        app.live.status.frames = 120;
+        app.live.status.device = "cuda".into();
+        app.live.status.pulse = Some(LivePulseStatus {
+            status: "good".into(),
+            chosen_method: Some("pos".into()),
+            quality: 0.86,
+            effective_gain: 18.0,
+            estimated_bpm: Some(72.0),
+            peak_hz: Some(1.2),
+            scores: PulseScores::default(),
+            used_roi: true,
+            warnings: vec![],
+        });
+        app.analysis.runs = vec![
+            AnalysisSummary {
+                id: "aaa11111bbbb2222".into(),
+                label: "Motor Housing 1200 RPM".into(),
+                part: "Motor Housing".into(),
+                rpm: Some(1200.0),
+                metrics: AnalysisMetrics {
+                    frames: 180,
+                    duration_s: 6.0,
+                    fs_hz: 30.0,
+                    rms_total_px: 0.25,
+                    peak_hz: Some(20.0),
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+            AnalysisSummary {
+                id: "ccc33333dddd4444".into(),
+                label: "Motor Housing 2500 RPM".into(),
+                part: "Motor Housing".into(),
+                rpm: Some(2500.0),
+                metrics: AnalysisMetrics {
+                    frames: 180,
+                    duration_s: 6.0,
+                    fs_hz: 30.0,
+                    rms_total_px: 0.82,
+                    peak_hz: Some(41.7),
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+        ];
+        app.sync_ml_defaults(&app.analysis.runs.clone());
+        app
+    }
+
+    #[test]
+    fn headless_renders_all_tabs_at_default_and_min_window_sizes() {
+        for (w, h) in [(1460.0_f32, 920.0_f32), (1024.0_f32, 680.0_f32)] {
+            let ctx = Context::default();
+            apply_theme(&ctx);
+            let mut app = dummy_app();
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::Vec2::new(w, h),
+                )),
+                ..Default::default()
+            };
+
+            for tab in [
+                WorkspaceTab::Live,
+                WorkspaceTab::Video,
+                WorkspaceTab::Analysis,
+                WorkspaceTab::Ml,
+            ] {
+                app.tab = tab;
+                let out = ctx.run(raw.clone(), |ctx| {
+                    app.render_top_bar(ctx);
+                    match app.tab {
+                        WorkspaceTab::Live => views::live::render(&mut app, ctx),
+                        WorkspaceTab::Video => views::video::render(&mut app, ctx),
+                        WorkspaceTab::Analysis => views::analysis::render(&mut app, ctx),
+                        WorkspaceTab::Ml => views::ml::render(&mut app, ctx),
+                    }
+                });
+                assert!(
+                    !out.shapes.is_empty(),
+                    "Expected rendered shapes for tab {:?} at {}x{}",
+                    tab,
+                    w,
+                    h
+                );
+            }
+
+            // Exercise all 3 ML sub-tabs too
+            app.tab = WorkspaceTab::Ml;
+            for sub in [MlSubTab::Anomaly, MlSubTab::Classify, MlSubTab::Spectrogram] {
+                app.ml.sub_tab = sub;
+                let out = ctx.run(raw.clone(), |ctx| {
+                    app.render_top_bar(ctx);
+                    views::ml::render(&mut app, ctx);
+                });
+                assert!(!out.shapes.is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn sync_ml_defaults_preserves_explicit_holdout_only_selection() {
+        let mut app = dummy_app();
+        let runs = app.analysis.runs.clone();
+        assert_eq!(app.ml.predict_run_id, runs[0].id);
+
+        // User explicitly chooses "None (evaluate holdout only)" before training
+        app.ml.predict_run_id.clear();
+        assert!(app.ml.clf_result.is_none());
+
+        // Subsequent refreshes must preserve the empty holdout-only choice
+        app.sync_ml_defaults(&runs);
+        assert!(
+            app.ml.predict_run_id.is_empty(),
+            "Expected holdout-only selection to persist across refreshes, got {:?}",
+            app.ml.predict_run_id
+        );
+
+        // Selecting a run that later gets deleted should fall back to the first available run
+        app.ml.predict_run_id = runs[1].id.clone();
+        app.sync_ml_defaults(&runs[..1]);
+        assert_eq!(app.ml.predict_run_id, runs[0].id);
+    }
+}

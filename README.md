@@ -4,9 +4,9 @@
 
 **Make the subtle visible — real-time Eulerian & phase-based video magnification, camera-based vibration analysis, and AI-assisted live tuning.**
 
+[![Rust Desktop UI](https://img.shields.io/badge/Rust-egui%20%2B%20GStreamer-CE422B?logo=rust&logoColor=white)](desktop/)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.116-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React 19 + Vite 8](https://img.shields.io/badge/React%2019-Vite%208-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![CUDA](https://img.shields.io/badge/GPU-PyTorch%20CUDA-76B900?logo=nvidia&logoColor=white)](https://pytorch.org/)
 [![MCP](https://img.shields.io/badge/MCP-2.3%20stdio-11161E)](https://modelcontextprotocol.io/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
@@ -15,14 +15,14 @@
 
 ---
 
-**Video Mag** turns an ordinary phone camera (or recorded video) into a local, sensor-free visual vibration lab. Stream live video over USB from an Android phone, amplify invisible micro-motions on GPU or CPU, sweep frequency bands live, track subpixel displacements on original frames, and let an MCP-connected AI assistant tune preview settings safely alongside you.
+**Video Mag** turns an ordinary phone camera (or recorded video) into a local, sensor-free visual vibration lab with a native Rust desktop interface (`eframe`/`egui` + GStreamer GPU-textured playback). Stream live video over USB from an Android phone, amplify invisible micro-motions on GPU or CPU, sweep frequency bands live, track subpixel displacements on original frames, run per-machine ML diagnostics, and let an MCP-connected AI assistant tune preview settings safely alongside you.
 
 ### Contents
 
 - [Highlights](#highlights)
 - [Architecture](#architecture)
 - [Quick Start](#quick-start)
-- [Using the Three Workspaces](#using-the-three-workspaces)
+- [Using the Four Workspaces](#using-the-four-workspaces)
 - [AI-Assisted Tuning (MCP Server)](#ai-assisted-tuning-mcp-server)
 - [Algorithms, Units & Honest Limits](#algorithms-units--honest-limits)
 - [Project Structure](#project-structure)
@@ -36,11 +36,13 @@
 
 | Capability | What it does |
 | --- | --- |
+| **Native Rust Desktop UI** | Default interface (`desktop/`) built with `eframe`/`egui`, `egui_plot` interactive charts, bounded-shutdown live MJPEG streaming, and **GStreamer** GPU-textured synchronized playback (with `./run.sh --web` preserved for the legacy React + Vite browser UI). |
 | **Live Camera Magnification** | Streams Galaxy S24 rear camera over USB (`scrcpy` → MKV pipe → FFmpeg) up to **60 FPS** with causal **Linear EVM** (CPU/CUDA), **Pulse-guided rPPG color** (POS/CHROM, CPU/CUDA), and **Riesz phase** (CUDA), plus a built-in synthetic demo source. |
 | **Method A · Live Band Sweep** | Steps through frequency bands on the live feed, waits for causal filter settling, measures net motion in `(Target ROI − Reference ROI)`, and fills a real-time vibration-vs-frequency bar chart. |
 | **Method B · Vibration Analysis** | Tracks subpixel H/V displacement on **original (non-magnified)** frames using coarse NCC + inverse-compositional Lucas-Kanade with 1D-edge aperture protection, subtracts camera shake via a stationary reference ROI, and computes Welch/FFT spectra, orbit plots, multi-run **RPM-vs-vibration** reports, and CSVs. |
 | **Offline Crop Magnification** | Upload local MP4/MOV/MKV/AVI/M4V clips, mark a 4-point crop, stabilize it via ECC translation, and compare **Pulse-guided rPPG color** (multi-patch POS/CHROM, chrominance normalization, quality-gated gain, hue-preserving soft limiter), **Linear EVM** (causal or zero-phase color), or **Steerable-Pyramid Phase** at up to 3 gains side-by-side. |
-| **Locked-Down MCP Copilot** | 4-tool stdio MCP server sharing live state with the browser UI over `127.0.0.1` — enforces backend validation, stale-revision locks (`HTTP 409`), rate limits, bounded image sampling, and zero shell/filesystem exposure. |
+| **ML Diagnostics** | Trains lightweight per-machine ML models (PyTorch CUDA on GPU, NumPy Adam fallback on CPU) on 14 windowed vibration features from saved Method B runs: **Denoising Autoencoder** anomaly detection (loss curve, anomaly timeline, 2D PCA cluster plot, explainable feature contributions), **Softmax MLP State Classifier** (chronological time-blocked holdout, confusion matrix, macro-F1, permutation importance, probability timeline), and **2D STFT Spectrogram + K-Means++** regime discovery. |
+| **Locked-Down MCP Copilot** | 4-tool stdio MCP server sharing live state with the desktop/web UI over `127.0.0.1` — enforces backend validation, stale-revision locks (`HTTP 409`), rate limits, bounded image sampling, and zero shell/filesystem exposure. |
 
 ---
 
@@ -58,11 +60,12 @@ flowchart LR
         SESS["Live Session\nCUDA/CPU EVM · Riesz · Revision Lock"]
         REC["Async Recorder\nOriginal MP4 + Timestamps CSV"]
         SWP["Method A\nLive Band Sweep Engine"]
-        ANA["Method B\nSubpixel Tracker · Welch FFT · CSV"]
+        ANA["Method B & ML\nSubpixel Tracker · Welch FFT · PyTorch/NumPy ML"]
     end
 
     subgraph Clients["Local Interfaces"]
-        UI["React + Vite UI\n(127.0.0.1:5173)"]
+        DESKTOP["Rust Desktop UI (default)\neframe/egui · GStreamer · egui_plot"]
+        WEB["Legacy Web UI (--web)\nReact + Vite (127.0.0.1:5173)"]
         MCP["MCP Server (stdio)\n4 Locked-Down Tools"]
     end
 
@@ -72,14 +75,17 @@ flowchart LR
     SESS --> SWP
     REC --> ANA
     CLIP --> ANA
-    SESS <-->|HTTP & MJPEG| UI
-    SWP <-->|HTTP| UI
-    ANA <-->|HTTP & CSV| UI
+    SESS <-->|HTTP & MJPEG| DESKTOP
+    SWP <-->|HTTP| DESKTOP
+    ANA <-->|HTTP, MP4 & CSV| DESKTOP
+    SESS <-->|HTTP & MJPEG| WEB
+    SWP <-->|HTTP| WEB
+    ANA <-->|HTTP & CSV| WEB
     MCP <-->|Localhost HTTP| SESS
     MCP <-->|Localhost HTTP| SWP
 ```
 
-All services bind exclusively to **`127.0.0.1`**. Because the MCP server talks to the same FastAPI process as the browser UI, every AI-driven setting update immediately syncs into the live UI sliders and audit log.
+All services bind exclusively to **`127.0.0.1`**. Because the MCP server talks to the same FastAPI process as the native desktop UI (or optional `--web` browser UI), every AI-driven setting update immediately syncs into the live sliders and audit log.
 
 ---
 
@@ -88,8 +94,9 @@ All services bind exclusively to **`127.0.0.1`**. Because the MCP server talks t
 ### Prerequisites
 
 - **Python 3.12+** (tested on 3.12 CUDA and 3.15 CPU)
-- **Node.js** compatible with **Vite 8**
+- **Rust toolchain (`cargo` / `rustc`)** and **GStreamer 1.x** development libraries & playback plugins (`gstreamer`, `gst-plugins-base`, `gst-plugins-good`, `gst-plugins-bad` / `gst-libav`) for the default native Rust desktop UI
 - **System binaries** (for live phone capture and video encoding): `ffmpeg`, plus `adb` and `scrcpy` (with `--video-source=camera` support)
+- **Node.js** *(optional)* — only required if running the legacy React + Vite browser UI via `./run.sh --web`
 
 ### 1. Install Dependencies
 
@@ -98,10 +105,11 @@ All services bind exclusively to **`127.0.0.1`**. Because the MCP server talks t
 python -m venv backend/.venv
 backend/.venv/bin/python -m pip install -r backend/requirements.txt
 
-# Frontend
-cd frontend
-npm ci
-cd ..
+# Native Rust Desktop UI (also built automatically by ./run.sh)
+cargo build --release --manifest-path desktop/Cargo.toml
+
+# Optional: Legacy Browser UI (--web fallback)
+cd frontend && npm ci && cd ..
 ```
 
 <details>
@@ -115,21 +123,25 @@ backend/.venv-gpu/bin/python -m pip install -r backend/requirements.txt
 backend/.venv-gpu/bin/python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
 ```
 
-`./run.sh` automatically detects and prefers `backend/.venv-gpu/bin/python` when present. No ML weights are downloaded or used — CUDA accelerates the classical Gaussian/Laplacian/Riesz tensor math directly.
+`./run.sh` automatically detects and prefers `backend/.venv-gpu/bin/python` when present. CUDA accelerates both the classical Gaussian/Laplacian/Riesz tensor math and ML Diagnostics training.
 
 </details>
 
 ### 2. Launch the App
 
 ```bash
+# Default: FastAPI backend + Native Rust Desktop UI
 ./run.sh
+
+# Legacy fallback: FastAPI backend + React/Vite browser UI (http://127.0.0.1:5173)
+./run.sh --web
 ```
 
-Open **[http://127.0.0.1:5173](http://127.0.0.1:5173)**. Press `Ctrl+C` to stop both servers cleanly. Runtime logs are written to `.runtime/backend.log` and `.runtime/frontend.log`.
+`./run.sh` builds `desktop/target/release/videomag-desktop` (when `cargo` is installed), starts the FastAPI backend on `http://127.0.0.1:8000`, waits for readiness, and opens the native Rust window. Closing the desktop window or pressing `Ctrl+C` stops the backend cleanly. Runtime logs are written to `.runtime/backend.log` (and `.runtime/frontend.log` in `--web` mode).
 
 ---
 
-## Using the Three Workspaces
+## Using the Four Workspaces
 
 ### 1. Live Camera & Method A Band Sweep
 
@@ -167,6 +179,15 @@ Upload a local video, click 4 points clockwise around the wrist/skin area of int
 - **Color · Pulse-guided (rPPG · POS/CHROM):** Feathered polygon skin mask with anti-glare suppression, multi-patch POS/CHROM extraction, 4-factor reliability scoring (SNR, patch coherence, chromatic purity, motion stability), pixel-wise chrominance normalization to reject lighting flicker, local quadrature reconstruction (preserving local perfusion and phase differences without synthetic overlays), optional zero-phase `sosfiltfilt`, quality-adaptive gain, and hue-preserving soft clipping protection.
 - **Color · Linear EVM:** Causal or zero-phase Gaussian-pyramid Eulerian color magnification.
 - **Motion · Linear EVM / Steerable Pyramid Phase:** Optional zero-phase `sosfiltfilt` for phase motion.
+
+In the native Rust UI, completed clips play back synchronized side-by-side via **GStreamer** GPU textures with play/pause, frame stepping, loop, playback speed, and scrub controls.
+
+### 4. ML Diagnostics
+
+Run per-machine diagnostics directly on saved Method B vibration analyses:
+- **Anomaly Detection (Denoising Autoencoder):** Train on one or more healthy baseline runs, evaluate a test run, and inspect the training loss curve, anomaly timeline, 2D PCA cluster scatter, and top contributing features.
+- **State Classifier (Softmax MLP):** Assign labels to saved runs, train with chronological time-blocked holdout, and inspect macro-F1, confusion matrix, permutation feature importance, and optional prediction probability timelines.
+- **Spectrogram & Regimes (STFT + K-Means++):** Visualize the 2D time-frequency spectrogram alongside discovered operating regimes.
 
 ---
 
@@ -226,8 +247,24 @@ With `./run.sh` running, connect any stdio-compatible MCP client (Antigravity, C
 
 ```text
 video-mag/
-├── run.sh                                  # Launches FastAPI (:8000) & Vite (:5173) with health checks
+├── run.sh                                  # Launches FastAPI (:8000) & native Rust UI by default (or Vite :5173 with --web)
 ├── README.md
+├── desktop/                                # Default Native Rust Desktop UI (eframe/egui + GStreamer + egui_plot)
+│   ├── Cargo.toml                          # eframe 0.31, egui_plot, gstreamer 0.23, reqwest, rfd, image
+│   └── src/
+│       ├── main.rs                         # GStreamer init & eframe native window entry point
+│       ├── app.rs                          # App state, background polling, top navigation, workspace routing
+│       ├── api.rs                          # Typed FastAPI HTTP client, multipart uploads, E2E live-backend tests
+│       ├── models.rs                       # Serde request/response DTOs shared across all workspaces
+│       ├── mjpeg.rs                        # Bounded-shutdown MJPEG stream reader & GPU texture uploader
+│       ├── video_player.rs                 # GStreamer appsink GPU-textured multi-clip synchronized player
+│       ├── charts.rs                       # Interactive egui_plot charts, confusion matrix & STFT spectrogram
+│       ├── theme.rs                        # Deep Obsidian Lab palette, reusable UI widgets & fallback fonts
+│       └── views/
+│           ├── live.rs                     # Live Camera, ROI drag overlay, Method A band sweep & recording
+│           ├── video.rs                    # Offline 4-point crop picker, processing & synchronized playback
+│           ├── analysis.rs                 # Method B ROI picker, spectra, traces, orbit & multi-RPM report
+│           └── ml.rs                       # ML Diagnostics (Autoencoder, State Classifier, STFT Regimes)
 ├── backend/
 │   ├── requirements.txt                    # FastAPI, NumPy, SciPy, OpenCV, pyrtools, MCP 2.3
 │   ├── requirements-dev.txt                # pytest, httpx
@@ -238,6 +275,7 @@ video-mag/
 │   │   ├── recording.py                    # Async original/side-by-side MP4 + timestamps CSV writer
 │   │   ├── sweep.py                        # Method A cancellable live band sweep engine
 │   │   ├── analysis.py                     # Method B subpixel tracker, ref subtraction, Welch FFT, CSV reports
+│   │   ├── ml_diagnostics.py               # Autoencoder anomaly, MLP state classifier & STFT K-Means++ regimes
 │   │   ├── evm.py                          # CPU causal Gaussian/Laplacian Eulerian magnifier + demo source
 │   │   ├── evm_cuda.py                     # PyTorch CUDA causal EVM magnifier
 │   │   ├── pulse.py                        # Multi-patch POS/CHROM pulse-guided color (offline + live CPU/CUDA)
@@ -250,12 +288,14 @@ video-mag/
 │       ├── test_pulse.py                   # rPPG pulse recovery, flicker rejection, local contrast, live/job E2E
 │       ├── test_session_and_recording.py   # Timestamped recording, HTTP 409 revision locks, sample rate limits
 │       ├── test_analysis.py                # Shake cancellation, 1D-edge aperture fix, 240 FPS slow-mo, RPM CSV
+│       ├── test_ml_diagnostics.py          # Anomaly detection, state classifier & spectrogram regime checks
 │       └── test_sweep_and_mcp.py           # Live sweep peak detection, mid-sweep human abort, MCP end-to-end
-├── frontend/
+├── frontend/                               # Legacy Browser UI (optional, launched via ./run.sh --web)
 │   ├── package.json                        # React 19, Vite 8, oxlint
 │   └── src/
 │       ├── App.jsx / App.css               # Workspace shell, live camera, ROI overlay, Method A sweep, AI sync
 │       ├── VibrationAnalysis.jsx / .css    # Method B ROI picker, spectra, traces, trajectory, RPM report
+│       ├── MLDiagnostics.jsx / .css        # ML Diagnostics web view (Autoencoder, Classifier, STFT Regimes)
 │       ├── Charts.jsx                      # Zero-dependency SVG charts (bars, spectrum, trace, orbit, RPM)
 │       ├── VideoWorkflow.jsx / .css        # Offline crop selection, stabilization & side-by-side comparison
 │       └── FilterSettings.jsx              # Shared pyramid / Butterworth filter controls
@@ -276,6 +316,7 @@ video-mag/
 | **Live Recording** | `POST /api/recording/start`, `POST /api/recording/stop`, `GET /api/recordings`, `GET /api/recording/{id}`, `GET /api/recording/{id}/timestamps`, `GET /api/recording/{id}/preview` |
 | **Method A · Band Sweep** | `POST /api/sweep/start`, `POST /api/sweep/stop`, `GET /api/sweep/status` |
 | **Method B · Analysis** | `POST /api/analyses/upload`, `GET /api/analyses/uploads/{id}/preview`, `POST /api/analyses/run`, `GET /api/analyses`, `GET /api/analyses/{id}`, `DELETE /api/analyses/{id}`, `GET /api/analyses/{id}/csv/{trace\|spectrum}`, `GET /api/analyses/rpm-report.csv` |
+| **ML Diagnostics** | `POST /api/ml/anomaly`, `POST /api/ml/classify`, `POST /api/ml/spectrogram` |
 | **Offline Video Jobs** | `POST /api/video-jobs`, `GET /api/video-jobs/{id}`, `GET /api/video-jobs/{id}/files/{name}`, `DELETE /api/video-jobs/{id}` |
 
 Interactive OpenAPI docs are available while running at `http://127.0.0.1:8000/docs`.
@@ -287,14 +328,16 @@ Interactive OpenAPI docs are available while running at `http://127.0.0.1:8000/d
 ## Verification & Tests
 
 ```bash
-# Backend automated suite (22 tests: EVM, capture, recording, Method B tracker/FFT, Method A sweep, MCP)
-cd backend
-PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q
+# Rust desktop UI: strict lint, full unit + live-backend E2E tests, and release build
+cargo clippy --manifest-path desktop/Cargo.toml --all-targets -- -D warnings
+cargo test --manifest-path desktop/Cargo.toml -- --include-ignored
+cargo build --release --manifest-path desktop/Cargo.toml
 
-# Frontend lint & production bundle
-cd ../frontend
-npm run lint
-npm run build
+# Backend automated suite (36 tests: EVM, capture, pulse, recording, Method B, ML diagnostics, sweep, MCP)
+PYTHONPATH=backend PYTHONDONTWRITEBYTECODE=1 backend/.venv/bin/python -m pytest backend/tests -q
+
+# Optional: Legacy browser UI lint & production bundle
+cd frontend && npm run lint && npm run build
 ```
 
 All automated checks run offline against deterministic synthetic signals and the built-in `demo` source — no connected phone or hardware required.

@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field, model_validator
 
-from . import analysis, video_jobs
+from . import analysis, ml_diagnostics, video_jobs
 from .capture import RateLimitError, RevisionConflictError, Session, cameras, devices, loopbacks
 from .recording import list_recordings, recording_paths
 from .sweep import BandSweepManager
@@ -103,6 +103,32 @@ class AnalysisRunRequest(BaseModel):
     label: str = ""
     start_s: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     end_s: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+
+
+class MLAnomalyRequest(BaseModel):
+    baseline_run_ids: list[str] = Field(..., min_length=1)
+    test_run_id: str
+    window_s: float = Field(default=2.0, ge=0.5, le=8.0, allow_inf_nan=False)
+    epochs: int = Field(default=80, ge=20, le=300)
+    threshold_pct: float = Field(default=95.0, ge=80.0, le=99.5, allow_inf_nan=False)
+
+
+class MLLabeledRun(BaseModel):
+    run_id: str
+    label: str
+
+
+class MLClassifyRequest(BaseModel):
+    labeled_runs: list[MLLabeledRun] = Field(..., min_length=2)
+    predict_run_id: str | None = None
+    window_s: float = Field(default=2.0, ge=0.5, le=8.0, allow_inf_nan=False)
+    epochs: int = Field(default=120, ge=20, le=400)
+
+
+class MLSpectrogramRequest(BaseModel):
+    run_id: str
+    n_clusters: int = Field(default=3, ge=2, le=5)
+    window_s: float = Field(default=1.5, ge=0.4, le=6.0, allow_inf_nan=False)
 
 
 class VideoSettings(BaseModel):
@@ -357,6 +383,31 @@ def download_analysis_csv(run_id: str, kind: Literal["trace", "spectrum"]):
     except ValueError as exc:
         raise HTTPException(404, str(exc)) from exc
     return FileResponse(path, media_type="text/csv", filename=f"video-mag-{run_id[:8]}-{kind}.csv")
+
+
+@app.post("/api/ml/anomaly")
+async def ml_anomaly(values: MLAnomalyRequest):
+    try:
+        return await asyncio.to_thread(ml_diagnostics.run_anomaly_detection, **values.model_dump())
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.post("/api/ml/classify")
+async def ml_classify(values: MLClassifyRequest):
+    try:
+        payload = values.model_dump()
+        return await asyncio.to_thread(ml_diagnostics.run_state_classifier, **payload)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.post("/api/ml/spectrogram")
+async def ml_spectrogram(values: MLSpectrogramRequest):
+    try:
+        return await asyncio.to_thread(ml_diagnostics.run_spectrogram_regimes, **values.model_dump())
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
 
 
 @app.post("/api/video-jobs")

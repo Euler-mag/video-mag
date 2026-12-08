@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import { BandSweepChart } from './Charts.jsx'
 import FilterSettings from './FilterSettings.jsx'
+import MLDiagnostics from './MLDiagnostics.jsx'
 import VibrationAnalysis from './VibrationAnalysis.jsx'
 import VideoWorkflow from './VideoWorkflow.jsx'
 
@@ -189,11 +190,12 @@ export default function App() {
           <button className={workspaceMode === 'video' ? 'selected' : ''} onClick={() => setWorkspaceMode('video')}>Process a video</button>
           <button className={workspaceMode === 'camera' ? 'selected' : ''} onClick={() => setWorkspaceMode('camera')}>Live camera</button>
           <button className={workspaceMode === 'analysis' ? 'selected' : ''} onClick={() => setWorkspaceMode('analysis')}>Vibration analysis</button>
+          <button className={workspaceMode === 'ml' ? 'selected' : ''} onClick={() => setWorkspaceMode('ml')}>ML diagnostics</button>
           {workspaceMode === 'camera' && <span className={`status ${status.state}`}><i />{status.state === 'running' ? 'Live' : status.state}</span>}
         </div>
       </header>
 
-      {workspaceMode === 'video' ? <VideoWorkflow /> : workspaceMode === 'analysis' ? <VibrationAnalysis initialRecordingId={analysisRecId} /> : (
+      {workspaceMode === 'video' ? <VideoWorkflow /> : workspaceMode === 'analysis' ? <VibrationAnalysis initialRecordingId={analysisRecId} /> : workspaceMode === 'ml' ? <MLDiagnostics /> : (
         <div className="workspace">
           <aside className="controls">
             <section>

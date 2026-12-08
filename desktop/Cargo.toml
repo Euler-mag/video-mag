@@ -1,0 +1,33 @@
+[package]
+name = "videomag-desktop"
+version = "0.1.0"
+edition = "2021"
+description = "Native Rust desktop UI for Video Mag (Live EVM/Riesz/rPPG, Offline Crop Magnification, Vibration Analysis & ML Diagnostics)"
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = [
+    "default_fonts",
+    "glow",
+    "wayland",
+    "x11",
+    "persistence",
+] }
+egui = "0.31"
+egui_plot = "0.31"
+gstreamer = "0.23"
+gstreamer-app = "0.23"
+gstreamer-video = "0.23"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+reqwest = { version = "0.12", default-features = false, features = [
+    "blocking",
+    "json",
+    "rustls-tls",
+] }
+rfd = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+urlencoding = "2"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
