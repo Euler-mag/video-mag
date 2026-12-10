@@ -940,17 +940,29 @@ fn render_action_toolbar(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                 .clicked()
                 {
                     let mut next = app.live.settings.clone();
-                    next.device = "cuda".into();
-                    next.mode = "motion".into();
-                    next.method = "riesz".into();
-                    if app.live.status.state == "idle" {
-                        next.fps = 60;
-                        next.low = 1.0;
-                        next.high = 25.0;
+                    if turbo_active {
+                        next.device = "auto".into();
+                        next.method = "linear".into();
+                        if app.live.status.state == "idle" {
+                            next.fps = 30;
+                            next.low = 0.7;
+                            next.high = 3.0;
+                        }
+                        app.live.settings = next.clone();
+                        apply_live_settings(app, ctx, next, "Disabled Turbo Mode");
+                    } else {
+                        next.device = "cuda".into();
+                        next.mode = "motion".into();
+                        next.method = "riesz".into();
+                        if app.live.status.state == "idle" {
+                            next.fps = 60;
+                            next.low = 1.0;
+                            next.high = 25.0;
+                        }
+                        next.gain = next.gain.max(12.0);
+                        app.live.settings = next.clone();
+                        apply_live_settings(app, ctx, next, "Enabled Turbo Mode (CUDA + Riesz)");
                     }
-                    next.gain = next.gain.max(12.0);
-                    app.live.settings = next.clone();
-                    apply_live_settings(app, ctx, next, "Enabled Turbo Mode (CUDA + Riesz)");
                 }
 
                 ui.separator();
