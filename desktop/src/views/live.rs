@@ -36,8 +36,11 @@ pub fn render(app: &mut VideoMagApp, ctx: &Context) {
     egui::CentralPanel::default()
         .frame(Frame::new().fill(BG_APP).inner_margin(Margin::same(16)))
         .show(ctx, |ui| {
+            let scroll_enabled = !crate::charts::is_pointer_over_interactive_plot(ctx);
             egui::ScrollArea::vertical()
+                .id_salt("live_main_scroll")
                 .auto_shrink([false, false])
+                .enable_scrolling(scroll_enabled)
                 .show(ui, |ui| {
                     if let Some(ref err) = app.live.status.error {
                         if !err.is_empty() {
@@ -87,6 +90,13 @@ pub fn render(app: &mut VideoMagApp, ctx: &Context) {
                         render_live_pulse_banner(ui, &pulse);
                     }
 
+                    if let Some(tach) = app.live.status.rpm_tach.clone() {
+                        if tach.active || app.live.status.rois.white_marker.is_some() {
+                            ui.add_space(10.0);
+                            render_live_rpm_banner(ui, &tach);
+                        }
+                    }
+
                     ui.add_space(12.0);
                     render_sweep_panel(app, ctx, ui);
 
@@ -128,7 +138,7 @@ fn render_source_card(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
         // Source segmented toggle
         well_frame().inner_margin(Margin::same(4)).show(ui, |ui| {
             ui.columns(2, |cols| {
-                if segmented_option(
+                if segmented_option_fill(
                     &mut cols[0],
                     "Phone · USB",
                     app.live.source == "phone",
@@ -139,7 +149,7 @@ fn render_source_card(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                 {
                     app.live.source = "phone".into();
                 }
-                if segmented_option(
+                if segmented_option_fill(
                     &mut cols[1],
                     "Synthetic Demo",
                     app.live.source == "demo",
@@ -510,7 +520,7 @@ fn render_processing_card(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
         ui.add_space(8.0);
         well_frame().inner_margin(Margin::same(4)).show(ui, |ui| {
             ui.columns(2, |cols| {
-                if segmented_option(
+                if segmented_option_fill(
                     &mut cols[0],
                     "Color Amp",
                     app.live.settings.mode == "color",
@@ -527,7 +537,7 @@ fn render_processing_card(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                     next.gain = 20.0;
                     apply_live_settings(app, ctx, next, "Switched mode to color");
                 }
-                if segmented_option(
+                if segmented_option_fill(
                     &mut cols[1],
                     "Motion Amp",
                     app.live.settings.mode == "motion",
@@ -668,6 +678,7 @@ fn render_processing_card(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                 );
             });
         });
+        ui.spacing_mut().slider_width = ui.available_width();
         ui.add_enabled(
             !sweep_running,
             egui::Slider::new(&mut app.live.settings.gain, 0.0..=100.0)
@@ -871,19 +882,34 @@ fn render_action_toolbar(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                         {
                             app.live.brush = RoiBrush::Reference;
                         }
+                        if segmented_option(
+                            ui,
+                            "Mark White Strip",
+                            app.live.brush == RoiBrush::WhiteMarker,
+                            true,
+                            Some(Color32::from_rgb(38, 102, 118)),
+                        )
+                        .on_hover_text("Draw a small box over the rotating white/black paper strip to measure live optical RPM.")
+                        .clicked()
+                        {
+                            app.live.brush = RoiBrush::WhiteMarker;
+                        }
                     });
                 });
 
                 if (app.live.status.rois.target.is_some()
-                    || app.live.status.rois.reference.is_some())
+                    || app.live.status.rois.reference.is_some()
+                    || app.live.status.rois.white_marker.is_some())
                     && secondary_button(ui, "Clear ROIs", !app.live.busy).clicked()
                 {
                     app.live.busy = true;
                     let payload = RoiUpdatePayload {
                         target: None,
                         reference: None,
+                        white_marker: None,
                         clear_target: true,
                         clear_reference: true,
+                        clear_white_marker: true,
                     };
                     app.spawn_bg(ctx, move |api, tx| {
                         let _ = tx.send(AppEvent::ActionStatus {
@@ -894,111 +920,174 @@ fn render_action_toolbar(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                     });
                 }
 
-                ui.separator();
-
-                // Recording Controls
-                ui.add_enabled_ui(!app.live.status.recording && !app.live.busy, |ui| {
-                    let rec_lbl = if app.live.recording_mode == "side_by_side" {
-                        "Side-by-side backup"
-                    } else {
-                        "Original + timestamps"
-                    };
-                    egui::ComboBox::from_id_salt("rec_mode_combo")
-                        .width(168.0)
-                        .selected_text(rec_lbl)
-                        .show_ui(ui, |ui| {
-                            ui.selectable_value(
-                                &mut app.live.recording_mode,
-                                "original".into(),
-                                "Original + timestamps",
-                            );
-                            ui.selectable_value(
-                                &mut app.live.recording_mode,
-                                "side_by_side".into(),
-                                "Side-by-side backup",
-                            );
-                        });
-                });
-
-                let rec_active = app.live.status.recording;
-                let rec_enabled =
-                    !app.live.busy && (rec_active || app.live.status.state == "running");
-                let rec_btn_label = if rec_active {
-                    "■ Stop Recording"
+                // Turbo Mode (NVIDIA CUDA + Riesz Phase + 60 FPS target)
+                let turbo_active = app.live.settings.device == "cuda"
+                    && app.live.settings.mode == "motion"
+                    && app.live.settings.method == "riesz";
+                let turbo_lbl = if turbo_active {
+                    "Turbo Mode (CUDA ON)"
                 } else {
-                    "• Record"
+                    "Turbo Mode (CUDA)"
                 };
-                if danger_button(ui, rec_btn_label, rec_active, rec_enabled).clicked() {
-                    app.live.busy = true;
-                    if rec_active {
-                        app.spawn_bg(ctx, |api, tx| {
-                            let _ = tx.send(AppEvent::RecordingStopped(api.stop_recording()));
-                        });
-                    } else {
-                        app.live.last_recording = None;
-                        let mode = app.live.recording_mode.clone();
-                        app.spawn_bg(ctx, move |api, tx| {
-                            let _ = tx.send(AppEvent::ActionStatus {
-                                res: api.start_recording(&mode),
-                                bump_stream: false,
-                                toast: Some("Recording started.".into()),
-                            });
-                        });
+                if segmented_option(
+                    ui,
+                    turbo_lbl,
+                    turbo_active,
+                    !app.live.busy,
+                    Some(SUCCESS_BG),
+                )
+                .on_hover_text(
+                    "One-click CUDA GPU acceleration (NVIDIA CUDA + Riesz Phase Motion + 60 FPS when idle) for fast live magnification & optical RPM.",
+                )
+                .clicked()
+                {
+                    let mut next = app.live.settings.clone();
+                    next.device = "cuda".into();
+                    next.mode = "motion".into();
+                    next.method = "riesz".into();
+                    if app.live.status.state == "idle" {
+                        next.fps = 60;
+                        next.low = 1.0;
+                        next.high = 25.0;
                     }
-                }
-
-                // Post-recording actions
-                if let Some(rec) = app.live.last_recording.clone() {
-                    let short = &rec.id[..8.min(rec.id.len())];
-                    if secondary_button(ui, "Save MP4…", true).clicked() {
-                        app.trigger_save_download(
-                            format!("/api/recording/{}", rec.id),
-                            format!("video-mag-{short}.mp4"),
-                            ctx,
-                        );
-                    }
-                    if rec.has_timestamps
-                        && secondary_button(ui, "Save Timestamps…", true).clicked()
-                    {
-                        app.trigger_save_download(
-                            format!("/api/recording/{}/timestamps", rec.id),
-                            format!("video-mag-{short}-timestamps.csv"),
-                            ctx,
-                        );
-                    }
-                    if secondary_button(ui, "Analyze ->", true).clicked() {
-                        let changed = app.analysis.selected_recording != rec.id
-                            || app.analysis.source_mode != AnalysisSourceMode::Recording;
-                        app.analysis.source_mode = AnalysisSourceMode::Recording;
-                        app.analysis.selected_recording = rec.id.clone();
-                        app.analysis.preview_key.clear();
-                        app.analysis.preview_texture = None;
-                        if changed {
-                            app.analysis.target_roi = None;
-                            app.analysis.ref_roi = None;
-                        }
-                        app.tab = WorkspaceTab::Analysis;
-                        app.refresh_analysis_and_recordings(ctx);
-                    }
-                    if rec.dropped > 0
-                        || (rec.fps > 0.0
-                            && rec.elapsed > 0.0
-                            && (rec.frames as f64 / rec.fps) < rec.elapsed * 0.9)
-                    {
-                        pill_badge(
-                            ui,
-                            "Frames dropped",
-                            WARNING,
-                            WARNING_BG,
-                            WARNING_BORDER,
-                        );
-                    }
+                    next.gain = next.gain.max(12.0);
+                    app.live.settings = next.clone();
+                    apply_live_settings(app, ctx, next, "Enabled Turbo Mode (CUDA + Riesz)");
                 }
 
                 ui.separator();
                 if secondary_button(ui, "⛶ Split Fullscreen", true).clicked() {
                     app.live.fullscreen = LiveFullscreen::Split;
                 }
+
+                // Right-aligned Recording & Post-Recording Flow Controls
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let rec_active = app.live.status.recording;
+                    let rec_enabled =
+                        !app.live.busy && (rec_active || app.live.status.state == "running");
+                    let rec_btn_label = if rec_active {
+                        "■ Stop Recording"
+                    } else {
+                        "● Record"
+                    };
+                    if danger_button(ui, rec_btn_label, rec_active, rec_enabled).clicked() {
+                        app.live.busy = true;
+                        if rec_active {
+                            app.spawn_bg(ctx, |api, tx| {
+                                let _ = tx.send(AppEvent::RecordingStopped(api.stop_recording()));
+                            });
+                        } else {
+                            app.live.last_recording = None;
+                            let mode = app.live.recording_mode.clone();
+                            app.spawn_bg(ctx, move |api, tx| {
+                                let _ = tx.send(AppEvent::ActionStatus {
+                                    res: api.start_recording(&mode),
+                                    bump_stream: false,
+                                    toast: Some("Recording started.".into()),
+                                });
+                            });
+                        }
+                    }
+
+                    ui.add_enabled_ui(!app.live.status.recording && !app.live.busy, |ui| {
+                        let rec_lbl = if app.live.recording_mode == "side_by_side" {
+                            "Side-by-side backup"
+                        } else {
+                            "Original + timestamps"
+                        };
+                        egui::ComboBox::from_id_salt("rec_mode_combo")
+                            .width(164.0)
+                            .selected_text(rec_lbl)
+                            .show_ui(ui, |ui| {
+                                ui.selectable_value(
+                                    &mut app.live.recording_mode,
+                                    "original".into(),
+                                    "Original + timestamps",
+                                );
+                                ui.selectable_value(
+                                    &mut app.live.recording_mode,
+                                    "side_by_side".into(),
+                                    "Side-by-side backup",
+                                );
+                            });
+                    });
+
+                    // Post-recording actions
+                    if let Some(rec) = app.live.last_recording.clone() {
+                        let short = &rec.id[..8.min(rec.id.len())];
+                        if primary_button(ui, "📊 Vibration Analysis ->", !app.analysis.running)
+                            .on_hover_text("Send this recording straight to Vibration Analysis (and then ML Analysis)")
+                            .clicked()
+                        {
+                            let target_roi = app
+                                .live
+                                .status
+                                .rois
+                                .target
+                                .unwrap_or([0.2, 0.2, 0.6, 0.6]);
+                            let ref_roi = app.live.status.rois.reference;
+                            app.analysis.source_mode = AnalysisSourceMode::Recording;
+                            app.analysis.selected_recording = rec.id.clone();
+                            app.analysis.preview_key.clear();
+                            app.analysis.preview_texture = None;
+                            app.analysis.target_roi = Some(target_roi);
+                            app.analysis.ref_roi = ref_roi;
+                            app.tab = WorkspaceTab::Analysis;
+                            app.refresh_analysis_and_recordings(ctx);
+
+                            // Auto-run vibration analysis immediately so results appear right away
+                            let payload = AnalysisRunPayload {
+                                source_type: "recording".into(),
+                                source_id: rec.id.clone(),
+                                target_roi,
+                                reference_roi: ref_roi,
+                                capture_fps: None,
+                                rpm: None,
+                                part: if app.analysis.part.trim().is_empty() {
+                                    "Motor".into()
+                                } else {
+                                    app.analysis.part.trim().to_string()
+                                },
+                                label: format!("Live {short}"),
+                                start_s: None,
+                                end_s: None,
+                            };
+                            app.analysis.running = true;
+                            app.spawn_bg(ctx, move |api, tx| {
+                                let _ = tx.send(AppEvent::AnalysisRunDone(api.run_analysis(&payload)));
+                            });
+                        }
+                        if secondary_button(ui, "Save MP4…", true).clicked() {
+                            app.trigger_save_download(
+                                format!("/api/recording/{}", rec.id),
+                                format!("video-mag-{short}.mp4"),
+                                ctx,
+                            );
+                        }
+                        if rec.has_timestamps
+                            && secondary_button(ui, "Save CSV…", true).clicked()
+                        {
+                            app.trigger_save_download(
+                                format!("/api/recording/{}/timestamps", rec.id),
+                                format!("video-mag-{short}-timestamps.csv"),
+                                ctx,
+                            );
+                        }
+                        if rec.dropped > 0
+                            || (rec.fps > 0.0
+                                && rec.elapsed > 0.0
+                                && (rec.frames as f64 / rec.fps) < rec.elapsed * 0.9)
+                        {
+                            pill_badge(
+                                ui,
+                                "Frames dropped",
+                                WARNING,
+                                WARNING_BG,
+                                WARNING_BORDER,
+                            );
+                        }
+                    }
+                });
             });
         });
 }
@@ -1081,7 +1170,7 @@ fn render_single_live_card(
         });
         ui.add_space(6.0);
 
-        let w = ui.available_width().max(200.0);
+        let w = ui.available_width().max(160.0);
         let sense = if is_original {
             Sense::click_and_drag()
         } else {
@@ -1131,6 +1220,9 @@ fn render_single_live_card(
                     draft_box_from_drag(app.live.drag_start, app.live.drag_current),
                     app.live.brush,
                 );
+                if let Some(wm) = app.live.status.rois.white_marker {
+                    draw_white_marker_box(&painter, img_rect, wm, false);
+                }
             }
         } else {
             let msg = if app.live.status.state == "starting" {
@@ -1198,14 +1290,26 @@ fn handle_live_roi_interaction(
                     RoiBrush::Target => RoiUpdatePayload {
                         target: Some(rounded),
                         reference: None,
+                        white_marker: None,
                         clear_target: false,
                         clear_reference: false,
+                        clear_white_marker: false,
                     },
                     RoiBrush::Reference => RoiUpdatePayload {
                         target: None,
                         reference: Some(rounded),
+                        white_marker: None,
                         clear_target: false,
                         clear_reference: false,
+                        clear_white_marker: false,
+                    },
+                    RoiBrush::WhiteMarker => RoiUpdatePayload {
+                        target: None,
+                        reference: None,
+                        white_marker: Some(rounded),
+                        clear_target: false,
+                        clear_reference: false,
+                        clear_white_marker: false,
                     },
                 };
                 app.live.busy = true;
@@ -1386,29 +1490,28 @@ fn render_live_pulse_banner(ui: &mut Ui, pulse: &LivePulseStatus) {
         .stroke(Stroke::new(1.0, border))
         .show(ui, |ui| {
             ui.set_min_width(ui.available_width());
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 section_title(ui, "Live pulse-guided color");
                 pill_badge(ui, pill_text, fg, bg, border);
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let bpm_part = match (pulse.estimated_bpm, pulse.peak_hz) {
-                        (Some(bpm), Some(hz)) => format!(" · est. {bpm:.1} BPM ({hz:.2} Hz)"),
-                        (Some(bpm), None) => format!(" · est. {bpm:.1} BPM"),
-                        _ => String::new(),
-                    };
-                    let meta = format!(
-                        "{} · quality {}% · eff. gain {:.1}×{}",
-                        pulse
-                            .chosen_method
-                            .as_deref()
-                            .unwrap_or("auto")
-                            .to_uppercase(),
-                        (pulse.quality * 100.0).round() as i64,
-                        pulse.effective_gain,
-                        bpm_part
-                    );
-                    ui.label(RichText::new(meta).size(12.0).color(TEXT_SECONDARY));
-                });
             });
+            ui.add_space(2.0);
+            let bpm_part = match (pulse.estimated_bpm, pulse.peak_hz) {
+                (Some(bpm), Some(hz)) => format!(" · est. {bpm:.1} BPM ({hz:.2} Hz)"),
+                (Some(bpm), None) => format!(" · est. {bpm:.1} BPM"),
+                _ => String::new(),
+            };
+            let meta = format!(
+                "{} · quality {}% · eff. gain {:.1}×{}",
+                pulse
+                    .chosen_method
+                    .as_deref()
+                    .unwrap_or("auto")
+                    .to_uppercase(),
+                (pulse.quality * 100.0).round() as i64,
+                pulse.effective_gain,
+                bpm_part
+            );
+            muted_note(ui, &meta);
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {
                 let items = [
@@ -1461,83 +1564,79 @@ fn render_sweep_panel(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
 
     card_frame().show(ui, |ui| {
         ui.set_min_width(ui.available_width());
-        ui.horizontal(|ui| {
-            ui.vertical(|ui| {
-                section_eyebrow(ui, "METHOD A · LIVE FREQUENCY PROFILING");
-                section_title(ui, "Live band sweep");
-                let sub = if sweep_running {
-                    if let Some(ref s) = sweep {
-                        if let Some(ref b) = s.current_band {
-                            format!(
-                                "Band {}/{}: {:.1}–{:.1} Hz ({}) · {:.0}%",
-                                s.completed_bands + 1,
-                                s.total_bands,
-                                b.low_hz,
-                                b.high_hz,
-                                s.phase,
-                                s.progress_pct
-                            )
-                        } else {
-                            format!("Running… {:.0}%", s.progress_pct)
-                        }
-                    } else {
-                        String::new()
-                    }
-                } else if let Some(peak) = sweep.as_ref().and_then(|s| s.peak_band.as_ref()) {
-                    format!(
-                        "Peak band: {:.1}–{:.1} Hz (~{:.0} RPM) · status: {}",
-                        peak.low_hz,
-                        peak.high_hz,
-                        peak.rpm_equiv,
-                        sweep.as_ref().map(|s| s.state.as_str()).unwrap_or("idle")
-                    )
-                } else {
-                    "Draw a Target ROI on the Original preview, then sweep across bands while keeping speed steady.".into()
-                };
-                ui.label(RichText::new(sub).size(12.0).color(TEXT_SECONDARY));
-            });
-
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if !sweep_running {
-                    let sweep_band_ok = app.live.sweep.low_hz > 0.0
-                        && app.live.sweep.low_hz < app.live.sweep.high_hz
-                        && app.live.sweep.high_hz < app.live.settings.fps as f64 / 2.0;
-                    let can_sweep = !app.live.busy
-                        && app.live.status.state == "running"
-                        && app.live.status.rois.target.is_some()
-                        && sweep_band_ok;
-                    if primary_button(ui, "▶ Run band sweep", can_sweep).clicked() {
-                        app.live.busy = true;
-                        let payload = SweepStartPayload {
-                            low_hz: app.live.sweep.low_hz,
-                            high_hz: app.live.sweep.high_hz,
-                            step_hz: app.live.sweep.step_hz,
-                            settle_s: app.live.sweep.settle_s,
-                            measure_s: app.live.sweep.measure_s,
-                            gain: app.live.sweep.gain,
-                            expected_revision: Some(app.live.status.revision),
-                            actor: "user".into(),
-                        };
-                        app.spawn_bg(ctx, move |api, tx| {
-                            let _ = tx.send(AppEvent::ActionStatus {
-                                res: api.start_sweep(&payload),
-                                bump_stream: false,
-                                toast: Some("Band sweep started.".into()),
-                            });
-                        });
-                    }
-                } else if danger_button(ui, "■ Stop sweep", true, !app.live.busy).clicked() {
+        section_eyebrow(ui, "METHOD A · LIVE FREQUENCY PROFILING");
+        ui.add_space(2.0);
+        card_header(ui, "Live band sweep", |ui| {
+            if !sweep_running {
+                let sweep_band_ok = app.live.sweep.low_hz > 0.0
+                    && app.live.sweep.low_hz < app.live.sweep.high_hz
+                    && app.live.sweep.high_hz < app.live.settings.fps as f64 / 2.0;
+                let can_sweep = !app.live.busy
+                    && app.live.status.state == "running"
+                    && app.live.status.rois.target.is_some()
+                    && sweep_band_ok;
+                if primary_button(ui, "▶ Run band sweep", can_sweep).clicked() {
                     app.live.busy = true;
-                    app.spawn_bg(ctx, |api, tx| {
+                    let payload = SweepStartPayload {
+                        low_hz: app.live.sweep.low_hz,
+                        high_hz: app.live.sweep.high_hz,
+                        step_hz: app.live.sweep.step_hz,
+                        settle_s: app.live.sweep.settle_s,
+                        measure_s: app.live.sweep.measure_s,
+                        gain: app.live.sweep.gain,
+                        expected_revision: Some(app.live.status.revision),
+                        actor: "user".into(),
+                    };
+                    app.spawn_bg(ctx, move |api, tx| {
                         let _ = tx.send(AppEvent::ActionStatus {
-                            res: api.stop_sweep(),
+                            res: api.start_sweep(&payload),
                             bump_stream: false,
-                            toast: Some("Band sweep stopped.".into()),
+                            toast: Some("Band sweep started.".into()),
                         });
                     });
                 }
-            });
+            } else if danger_button(ui, "■ Stop sweep", true, !app.live.busy).clicked() {
+                app.live.busy = true;
+                app.spawn_bg(ctx, |api, tx| {
+                    let _ = tx.send(AppEvent::ActionStatus {
+                        res: api.stop_sweep(),
+                        bump_stream: false,
+                        toast: Some("Band sweep stopped.".into()),
+                    });
+                });
+            }
         });
+        ui.add_space(2.0);
+        let sub = if sweep_running {
+            if let Some(ref s) = sweep {
+                if let Some(ref b) = s.current_band {
+                    format!(
+                        "Band {}/{}: {:.1}–{:.1} Hz ({}) · {:.0}%",
+                        s.completed_bands + 1,
+                        s.total_bands,
+                        b.low_hz,
+                        b.high_hz,
+                        s.phase,
+                        s.progress_pct
+                    )
+                } else {
+                    format!("Running… {:.0}%", s.progress_pct)
+                }
+            } else {
+                String::new()
+            }
+        } else if let Some(peak) = sweep.as_ref().and_then(|s| s.peak_band.as_ref()) {
+            format!(
+                "Peak band: {:.1}–{:.1} Hz (~{:.0} RPM) · status: {}",
+                peak.low_hz,
+                peak.high_hz,
+                peak.rpm_equiv,
+                sweep.as_ref().map(|s| s.state.as_str()).unwrap_or("idle")
+            )
+        } else {
+            "Draw a Target ROI on the Original preview, then sweep across bands while keeping speed steady.".into()
+        };
+        muted_note(ui, &sub);
 
         if let Some(ref err) = sweep.as_ref().and_then(|s| s.error.clone()) {
             if !err.is_empty() {
@@ -1699,9 +1798,93 @@ pub fn draw_roi_overlays(
         let col = match draft_brush {
             RoiBrush::Target => ROI_TARGET_COLOR,
             RoiBrush::Reference => ROI_REF_COLOR,
+            RoiBrush::WhiteMarker => Color32::from_rgb(160, 245, 255),
         };
         draw_box(d, col, None, true);
     }
+}
+
+pub fn draw_white_marker_box(
+    painter: &egui::Painter,
+    img_rect: Rect,
+    box_roi: [f64; 4],
+    dashed: bool,
+) {
+    let color = Color32::from_rgb(160, 245, 255);
+    let r = Rect::from_min_size(
+        Pos2::new(
+            img_rect.left() + box_roi[0] as f32 * img_rect.width(),
+            img_rect.top() + box_roi[1] as f32 * img_rect.height(),
+        ),
+        Vec2::new(
+            box_roi[2] as f32 * img_rect.width(),
+            box_roi[3] as f32 * img_rect.height(),
+        ),
+    );
+    painter.rect(
+        r,
+        CornerRadius::same(3),
+        Color32::from_rgba_unmultiplied(160, 245, 255, if dashed { 38 } else { 24 }),
+        Stroke::new(2.0, color),
+        egui::StrokeKind::Inside,
+    );
+    let label = "WHITE STRIP (RPM)";
+    let pill = Rect::from_min_size(
+        Pos2::new(r.left() + 4.0, r.top() + 4.0),
+        Vec2::new(label.len() as f32 * 6.5 + 10.0, 17.0),
+    );
+    painter.rect_filled(pill, CornerRadius::same(4), color);
+    painter.text(
+        pill.center(),
+        Align2::CENTER_CENTER,
+        label,
+        FontId::proportional(10.0),
+        Color32::from_rgb(12, 16, 24),
+    );
+}
+
+fn render_live_rpm_banner(ui: &mut Ui, tach: &RpmTachReport) {
+    let (pill_txt, fg, bg, border) = match tach.status.as_str() {
+        "locked" => ("Optical RPM Locked", SUCCESS, SUCCESS_BG, SUCCESS_BORDER),
+        "tracking" => ("Tracking White Strip", ACCENT_SOLID, BG_SELECTED, ACCENT),
+        "warming_up" => ("Warming up…", WARNING, WARNING_BG, WARNING_BORDER),
+        _ => ("No Rotation Signal", TEXT_SECONDARY, BG_WELL, BORDER_SUBTLE),
+    };
+
+    card_frame().stroke(Stroke::new(1.0, border)).show(ui, |ui| {
+        ui.set_min_width(ui.available_width());
+        ui.horizontal_wrapped(|ui| {
+            section_title(ui, "Live Optical Tachometer (White Strip)");
+            pill_badge(ui, pill_txt, fg, bg, border);
+            if let (Some(rpm), Some(hz)) = (tach.rpm, tach.freq_hz) {
+                ui.add_space(6.0);
+                ui.label(
+                    RichText::new(format!("{rpm:.1} RPM"))
+                        .size(18.0)
+                        .strong()
+                        .color(SUCCESS),
+                );
+                ui.label(
+                    RichText::new(format!(
+                        "({hz:.2} Hz · conf {:.0}% · max {:.0} RPM at current FPS)",
+                        tach.confidence * 100.0,
+                        tach.max_detectable_rpm
+                    ))
+                    .size(12.0)
+                    .color(TEXT_SECONDARY),
+                );
+            } else {
+                ui.label(
+                    RichText::new(format!(
+                        "Spin the white/black paper strip inside the cyan box (max {:.0} RPM at current FPS).",
+                        tach.max_detectable_rpm.max(900.0)
+                    ))
+                    .size(12.0)
+                    .color(TEXT_MUTED),
+                );
+            }
+        });
+    });
 }
 
 fn parse_aspect(size_str: &str, actual: Option<[usize; 2]>) -> f32 {

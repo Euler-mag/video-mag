@@ -26,9 +26,11 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import stft, welch
 
-from . import analysis
+from . import analysis, video_jobs
 
 MODELS_DIR = Path(__file__).resolve().parents[2] / ".runtime" / "ml_models"
+_PENDING_MODELS: dict[str, dict] = {}
+_MAX_PENDING_MODELS = 12
 
 FEATURE_NAMES = [
     "rms_x",
@@ -81,6 +83,101 @@ FEATURE_MIN_SCALES = np.array([
     0.15,  # low_band_ratio
     0.15,  # high_band_ratio
 ], dtype=np.float64)
+
+
+FEATURE_REL_FLOORS = np.array([
+    0.25,  # rms_x (tolerate normal 15-20% camera/lighting amplitude jitter at same RPM)
+    0.25,  # rms_y
+    0.25,  # rms_total
+    0.25,  # p2p_x
+    0.25,  # p2p_y
+    0.20,  # crest_factor
+    0.25,  # kurtosis
+    0.20,  # xy_anisotropy
+    0.05,  # peak_hz (5% RPM shift = 1 sigma, sensitive to motor speed changes)
+    0.25,  # peak_amp
+    0.05,  # spectral_centroid
+    0.20,  # spectral_entropy
+    0.20,  # low_band_ratio
+    0.20,  # high_band_ratio
+], dtype=np.float64)
+
+
+def _compute_anomaly_metrics(
+    test_scores: np.ndarray,
+    base_mean: float,
+    threshold: float,
+) -> tuple[float, float, float, str, np.ndarray]:
+    """Compute smooth 0-100% anomaly score, inverse match %, binary window %, and verdict.
+
+    When test reconstruction MSE matches the healthy baseline (<= base_mean), anomaly_pct -> 0%
+    (match_pct -> 100%). As excess MSE rises past the healthy-to-threshold margin, anomaly_pct
+    increases smoothly toward 100% (match_pct -> 0%).
+    """
+    anomalies = test_scores > threshold
+    anomalous_windows_pct = round(float(np.mean(anomalies) * 100.0), 1)
+    margin = max(float(threshold) - float(base_mean), 0.15)
+    excess = np.maximum(0.0, test_scores - float(base_mean))
+    ratio = excess / margin
+    # Smooth monotonic Hill curve: r=0 -> 0%, r=0.25 -> ~4%, r=1.0 -> ~36%, r=2.5 -> ~74%, r>=6 -> ~93-99%
+    r_pow = np.power(ratio, 1.8)
+    win_anom_pct = 100.0 * r_pow / (r_pow + 1.8)
+    anomaly_pct = round(float(np.clip(np.mean(win_anom_pct), 0.0, 100.0)), 1)
+    match_pct = round(float(np.clip(100.0 - anomaly_pct, 0.0, 100.0)), 1)
+    verdict = (
+        "anomaly_detected"
+        if anomaly_pct >= 35.0
+        else ("borderline" if anomaly_pct >= 22.0 else "normal")
+    )
+    return anomaly_pct, match_pct, anomalous_windows_pct, verdict, anomalies
+
+
+def _extract_pipeline_config(meta: dict) -> dict:
+    metrics = meta.get("metrics") or {}
+    return {
+        "source_type": meta.get("source_type", "recording"),
+        "source_name": meta.get("source_name", ""),
+        "target_roi": meta.get("target_roi"),
+        "reference_roi": meta.get("reference_roi"),
+        "capture_fps_override": meta.get("capture_fps_override"),
+        "part": meta.get("part", "Motor Housing"),
+        "rpm": meta.get("rpm"),
+        "mag_config": meta.get("mag_config"),
+        "baseline_peak_hz": metrics.get("peak_hz"),
+        "baseline_rms_px": metrics.get("rms_total_px"),
+    }
+
+
+def _store_pending_model(payload: dict) -> str:
+    token = uuid.uuid4().hex[:16]
+    _PENDING_MODELS[token] = payload
+    while len(_PENDING_MODELS) > _MAX_PENDING_MODELS:
+        oldest = next(iter(_PENDING_MODELS))
+        _PENDING_MODELS.pop(oldest, None)
+    return token
+
+
+def save_pending_model(trained_token: str, name: str) -> dict:
+    """Persist a previously trained (unsaved) model under a user-chosen name."""
+    clean_token = str(trained_token).strip()
+    clean_name = str(name).strip()[:60]
+    if not clean_name:
+        raise ValueError("Enter a name for the saved model")
+    payload = _PENDING_MODELS.get(clean_token)
+    if payload is None:
+        raise ValueError("Trained model session expired; click Train again before saving")
+    return _save_checkpoint(
+        kind=payload["kind"],
+        name=clean_name,
+        weights_payload=payload["weights_payload"],
+        architecture=payload["architecture"],
+        backend=payload["backend"],
+        window_s=payload["window_s"],
+        mean=payload["mean"],
+        std=payload["std"],
+        extra_ckpt=payload["extra_ckpt"],
+        extra_meta=payload["extra_meta"],
+    )
 
 
 def _try_import_torch():
@@ -432,7 +529,7 @@ def _fit_mlp_classifier(x_train: np.ndarray, y_train: np.ndarray, n_classes: int
 
 def run_anomaly_detection(
     baseline_run_ids: list[str],
-    test_run_id: str,
+    test_run_id: str | None = None,
     window_s: float = 2.0,
     epochs: int = 80,
     threshold_pct: float = 95.0,
@@ -448,26 +545,33 @@ def run_anomaly_detection(
     if not (0.25 <= window_s <= 8.0):
         raise ValueError("Window duration must be between 0.25 and 8 seconds")
 
+    effective_test_run_id = (test_run_id or "").strip() or baseline_run_ids[0]
+
     base_feats_list = []
     base_labels = []
+    first_base_meta: dict | None = None
     actual_win_s = window_s
     for rid in baseline_run_ids:
         t, x, y, fs, meta = load_run_trace(rid)
+        if first_base_meta is None:
+            first_base_meta = meta
         feats, _, w_used = extract_window_features(t, x, y, fs, window_s=window_s)
         actual_win_s = w_used
         base_feats_list.append(feats)
         base_labels.append(meta.get("label", rid[:8]))
 
+    pipeline_config = _extract_pipeline_config(first_base_meta or {})
+
     x_base = np.vstack(base_feats_list)
-    t_test, x_test_sig, y_test_sig, fs_test, test_meta = load_run_trace(test_run_id)
+    t_test, x_test_sig, y_test_sig, fs_test, test_meta = load_run_trace(effective_test_run_id)
     x_test, test_centers, _ = extract_window_features(t_test, x_test_sig, y_test_sig, fs_test, window_s=actual_win_s)
 
     # Standardize strictly using healthy baseline statistics (no test leakage!)
-    # Apply physically scaled minimum floors so normal finite-sample variance (e.g. kurtosis
-    # or 5-10% motor speed/amplitude drift) does not cause false-positive anomalies.
+    # Apply physically scaled minimum floors (tighter 5% on peak_hz/centroid so RPM shifts stand out,
+    # 15% on amplitude/shape features so normal finite-sample variance does not cause false positives).
     mean = np.mean(x_base, axis=0)
     raw_std = np.std(x_base, axis=0)
-    scale_floor = np.maximum(0.15 * np.abs(mean), FEATURE_MIN_SCALES)
+    scale_floor = np.maximum(FEATURE_REL_FLOORS * np.abs(mean), FEATURE_MIN_SCALES)
     std = np.maximum(raw_std, scale_floor)
     xb_norm = np.clip((x_base - mean) / std, -12.0, 12.0)
     xt_norm = np.clip((x_test - mean) / std, -12.0, 12.0)
@@ -491,12 +595,13 @@ def run_anomaly_detection(
     test_scores = np.mean(test_err_per_feat, axis=1)
 
     p_thresh = float(np.percentile(base_scores, threshold_pct))
-    stat_floor = float(np.mean(base_scores) + 3.0 * np.std(base_scores) + 0.35)
+    base_mean_score = float(np.mean(base_scores))
+    stat_floor = float(base_mean_score + 3.0 * np.std(base_scores) + 0.35)
     threshold = max(p_thresh * 1.25, stat_floor)
 
-    anomalies = test_scores > threshold
-    anomaly_pct = round(float(np.mean(anomalies) * 100.0), 1)
-    verdict = "anomaly_detected" if anomaly_pct >= 25.0 else ("borderline" if anomaly_pct >= 10.0 else "normal")
+    anomaly_pct, match_pct, anomalous_windows_pct, verdict, anomalies = _compute_anomaly_metrics(
+        test_scores, base_mean_score, threshold
+    )
 
     # 2D PCA projection on standardized baseline + test features for visual cluster separation
     combined = np.vstack([xb_norm, xt_norm])
@@ -528,6 +633,33 @@ def run_anomaly_detection(
         })
     contributions.sort(key=lambda item: item["recon_error"], reverse=True)
 
+    extra_ckpt = {
+        "threshold": float(threshold),
+        "threshold_pct": float(threshold_pct),
+        "baseline_mean_score": float(base_mean_score),
+        "baseline_labels": base_labels,
+        "baseline_norm": xb_norm.astype(np.float32),
+        "pipeline_config": pipeline_config,
+    }
+    extra_meta = {
+        "threshold": round(float(threshold), 4),
+        "baseline_labels": base_labels,
+        "baseline_windows": n_base,
+        "pipeline_config": pipeline_config,
+    }
+
+    trained_token = _store_pending_model({
+        "kind": "autoencoder",
+        "weights_payload": weights_payload,
+        "architecture": "Autoencoder (14 → 8 → 3 → 8 → 14)",
+        "backend": backend_name,
+        "window_s": actual_win_s,
+        "mean": mean.copy(),
+        "std": std.copy(),
+        "extra_ckpt": extra_ckpt,
+        "extra_meta": extra_meta,
+    })
+
     saved_model = None
     clean_save_name = (save_model_name or "").strip()
     if clean_save_name:
@@ -540,35 +672,33 @@ def run_anomaly_detection(
             window_s=actual_win_s,
             mean=mean,
             std=std,
-            extra_ckpt={
-                "threshold": float(threshold),
-                "threshold_pct": float(threshold_pct),
-                "baseline_mean_score": float(np.mean(base_scores)),
-                "baseline_labels": base_labels,
-                "baseline_norm": xb_norm.astype(np.float32),
-            },
-            extra_meta={
-                "threshold": round(float(threshold), 4),
-                "baseline_labels": base_labels,
-                "baseline_windows": n_base,
-            },
+            extra_ckpt=extra_ckpt,
+            extra_meta=extra_meta,
         )
+
+    baseline_peak_hz = round(float(mean[8]), 2) if float(mean[8]) > 0 else pipeline_config.get("baseline_peak_hz")
+    test_peak_hz = round(float(np.mean(x_test[:, 8])), 2) if len(x_test) else None
 
     return {
         "backend": backend_name,
         "architecture": "Autoencoder (14 → 8 → 3 → 8 → 14)",
         "baseline_labels": base_labels,
-        "test_label": test_meta.get("label", test_run_id[:8]),
+        "test_label": test_meta.get("label", effective_test_run_id[:8]),
         "window_s": actual_win_s,
         "baseline_windows": n_base,
         "test_windows": len(xt_norm),
         "threshold": round(threshold, 4),
         "threshold_pct": threshold_pct,
-        "baseline_mean_score": round(float(np.mean(base_scores)), 4),
+        "baseline_mean_score": round(float(base_mean_score), 4),
         "test_mean_score": round(float(np.mean(test_scores)), 4),
         "test_max_score": round(float(np.max(test_scores)), 4),
         "anomaly_pct": anomaly_pct,
+        "match_pct": match_pct,
+        "anomalous_windows_pct": anomalous_windows_pct,
+        "baseline_peak_hz": baseline_peak_hz,
+        "test_peak_hz": test_peak_hz,
         "verdict": verdict,
+        "trained_token": trained_token,
         "loss_curve": loss_curve,
         "timeline": [
             {
@@ -1181,13 +1311,12 @@ def predict_with_saved_model(model_id: str, run_id: str, prefer_cuda: bool = Tru
         test_err_per_feat = (xt_norm - test_rec) ** 2
         test_scores = np.mean(test_err_per_feat, axis=1)
         threshold = float(ckpt["threshold"])
-        anomalies = test_scores > threshold
-        anomaly_pct = round(float(np.mean(anomalies) * 100.0), 1)
-        verdict = (
-            "anomaly_detected"
-            if anomaly_pct >= 25.0
-            else ("borderline" if anomaly_pct >= 10.0 else "normal")
+        base_mean_score = float(ckpt.get("baseline_mean_score", 0.0))
+        anomaly_pct, match_pct, anomalous_windows_pct, verdict, anomalies = _compute_anomaly_metrics(
+            test_scores, base_mean_score, threshold
         )
+        baseline_peak_hz = round(float(mean[8]), 2) if float(mean[8]) > 0 else None
+        test_peak_hz = round(float(np.mean(x_test[:, 8])), 2) if len(x_test) else None
 
         xb_norm = np.asarray(ckpt.get("baseline_norm", np.zeros((0, len(FEATURE_NAMES)))), dtype=np.float64)
         combined = np.vstack([xb_norm, xt_norm]) if len(xb_norm) > 0 else xt_norm
@@ -1232,10 +1361,14 @@ def predict_with_saved_model(model_id: str, run_id: str, prefer_cuda: bool = Tru
                 "test_windows": len(xt_norm),
                 "threshold": round(threshold, 4),
                 "threshold_pct": float(ckpt.get("threshold_pct", 95.0)),
-                "baseline_mean_score": round(float(ckpt.get("baseline_mean_score", 0.0)), 4),
+                "baseline_mean_score": round(float(base_mean_score), 4),
                 "test_mean_score": round(float(np.mean(test_scores)), 4),
                 "test_max_score": round(float(np.max(test_scores)), 4),
                 "anomaly_pct": anomaly_pct,
+                "match_pct": match_pct,
+                "anomalous_windows_pct": anomalous_windows_pct,
+                "baseline_peak_hz": baseline_peak_hz,
+                "test_peak_hz": test_peak_hz,
                 "verdict": verdict,
                 "loss_curve": [],
                 "timeline": [
@@ -1301,3 +1434,93 @@ def predict_with_saved_model(model_id: str, run_id: str, prefer_cuda: bool = Tru
             "prediction": prediction,
         },
     }
+
+
+def get_saved_model_meta(model_id: str) -> dict:
+    mid = _safe_model_id(model_id)
+    meta_path = MODELS_DIR / f"{mid}.json"
+    if not meta_path.is_file():
+        raise ValueError(f"Saved model {mid} not found")
+    return json.loads(meta_path.read_text(encoding="utf-8"))
+
+
+def verify_recording_with_model(
+    model_id: str,
+    recording_id: str,
+    prefer_cuda: bool = True,
+) -> dict:
+    """Analyze a live recording using the saved model's exact ROI & settings, then run anomaly detection."""
+    meta = get_saved_model_meta(model_id)
+    pipeline_cfg = meta.get("pipeline_config") or {}
+    target_roi = pipeline_cfg.get("target_roi") or [0.2, 0.2, 0.6, 0.6]
+    reference_roi = pipeline_cfg.get("reference_roi")
+    capture_fps = pipeline_cfg.get("capture_fps_override")
+    part = pipeline_cfg.get("part") or meta.get("name", "Motor")
+
+    run = analysis.run_and_save_analysis(
+        source_type="recording",
+        source_id=recording_id,
+        target_roi=target_roi,
+        reference_roi=reference_roi,
+        capture_fps=capture_fps,
+        part=part,
+        label=f"Verify · {meta.get('name', 'Model')} (Live)",
+    )
+    resp = predict_with_saved_model(model_id, run["id"], prefer_cuda=prefer_cuda)
+    resp["analysis_run_id"] = run["id"]
+    resp["magnified_with_saved_settings"] = False
+    resp["pipeline_config"] = pipeline_cfg
+    return resp
+
+
+def verify_upload_with_model(
+    model_id: str,
+    source_video_path: Path,
+    filename: str,
+    prefer_cuda: bool = True,
+) -> dict:
+    """Verify an uploaded video against a saved model.
+
+    If the model was trained from a Process Video magnified output, automatically magnifies
+    the uploaded video with the exact saved magnification settings before vibration analysis & ML inference.
+    """
+    meta = get_saved_model_meta(model_id)
+    pipeline_cfg = meta.get("pipeline_config") or {}
+    mag_config = pipeline_cfg.get("mag_config")
+    target_roi = pipeline_cfg.get("target_roi") or [0.1, 0.1, 0.8, 0.8]
+    reference_roi = pipeline_cfg.get("reference_roi")
+    capture_fps = pipeline_cfg.get("capture_fps_override")
+    part = pipeline_cfg.get("part") or meta.get("name", "Motor")
+
+    magnified_used = False
+    upload_id, upload_dest = analysis.create_upload_slot(filename if Path(filename).suffix else f"{filename}.mp4")
+    try:
+        if isinstance(mag_config, dict) and mag_config.get("source") == "video_job":
+            # Re-run exact magnification pipeline saved during training
+            upload_dest = upload_dest.with_suffix(".mp4")
+            video_jobs.magnify_video_sync(source_video_path, upload_dest, mag_config)
+            magnified_used = True
+        else:
+            import shutil
+            shutil.copy2(source_video_path, upload_dest)
+
+        analysis.save_upload_preview(upload_id, upload_dest, Path(filename).name, mag_config=mag_config)
+        run = analysis.run_and_save_analysis(
+            source_type="upload",
+            source_id=upload_id,
+            target_roi=target_roi,
+            reference_roi=reference_roi,
+            capture_fps=capture_fps,
+            part=part,
+            label=f"Verify · {meta.get('name', 'Model')} ({Path(filename).name})",
+        )
+    except Exception:
+        import shutil
+        shutil.rmtree(upload_dest.parent, ignore_errors=True)
+        raise
+
+    resp = predict_with_saved_model(model_id, run["id"], prefer_cuda=prefer_cuda)
+    resp["analysis_run_id"] = run["id"]
+    resp["magnified_with_saved_settings"] = magnified_used
+    resp["pipeline_config"] = pipeline_cfg
+    return resp

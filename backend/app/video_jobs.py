@@ -63,6 +63,8 @@ def create_job(filename: str, points: list, low_hz: float, high_hz: float, setti
             "error": None,
             "files": [],
             "pulse_report": None,
+            "rpm_report": None,
+            "active_device": "",
         }
         _jobs[job_id] = job
         _active = job_id
@@ -420,6 +422,43 @@ def _encode_pulse_color(job_id, source, destination, prepared, fps, gain, adapti
         capture.release()
 
 
+def _cuda_available() -> bool:
+    try:
+        import torch
+        return bool(torch.cuda.is_available())
+    except ImportError:
+        return False
+
+
+def _resolve_processor(options: dict):
+    method = options.get("method", "linear")
+    req_dev = options.get("device", "auto")
+    has_cuda = _cuda_available()
+
+    if method == "riesz":
+        if req_dev == "cpu":
+            raise ValueError("Riesz phase magnification requires NVIDIA CUDA (switch device to Auto or NVIDIA CUDA)")
+        if not has_cuda:
+            raise ValueError("Riesz phase magnification requires PyTorch CUDA (start with backend/.venv-gpu)")
+        from .riesz_cuda import RieszMagnifier
+        return RieszMagnifier, "NVIDIA CUDA"
+
+    if method == "phase":
+        from .phase import PhaseMagnifier
+        return PhaseMagnifier, "CPU (Steerable)"
+
+    # Linear EVM (motion or causal color)
+    if req_dev == "cuda":
+        if not has_cuda:
+            raise ValueError("NVIDIA CUDA is not available in this Python environment")
+        from .evm_cuda import CudaMagnifier
+        return CudaMagnifier, "NVIDIA CUDA"
+    if req_dev == "auto" and has_cuda:
+        from .evm_cuda import CudaMagnifier
+        return CudaMagnifier, "NVIDIA CUDA"
+    return Magnifier, "CPU"
+
+
 def _run_job(job_id: str):
     try:
         job_dir = job_path(job_id)
@@ -431,6 +470,17 @@ def _run_job(job_id: str):
         result_dir.mkdir(exist_ok=True)
         original = result_dir / "crop_original.mp4"
         _update(job_id, state="preparing", progress=1, error=None)
+        job = _jobs[job_id]
+        wm_roi = job["settings"].get("white_marker_roi")
+        if isinstance(wm_roi, list) and len(wm_roi) == 4:
+            try:
+                from .tachometer import measure_video_rpm
+                src_video = job_dir / "source" / job["filename"]
+                if src_video.is_file():
+                    rpm_rep = measure_video_rpm(src_video, wm_roi)
+                    _update(job_id, rpm_report=rpm_rep)
+            except Exception:
+                pass
         fps = _prepare_stable_crop(job_id, stable, original, shifts_path)
         shutil.rmtree(job_dir / "source", ignore_errors=True)
         job = _jobs[job_id]
@@ -441,6 +491,7 @@ def _run_job(job_id: str):
         _update(job_id, state="magnifying", progress=12, files=files)
 
         if options["method"] == "pulse" and options["mode"] == "color":
+            _update(job_id, active_device="CPU (Zero-Phase rPPG)")
             ecc_shifts = np.load(shifts_path) if shifts_path.is_file() else None
             prepared = prepare_offline_pulse_color(
                 source_path=stable,
@@ -481,6 +532,7 @@ def _run_job(job_id: str):
                 _update(job_id, completed_gains=completed.copy(), files=files.copy(), pulse_report=dict(report))
             prepared = None
         elif options["method"] == "linear" and options["mode"] == "color" and options.get("zero_phase"):
+            _update(job_id, active_device="CPU (Zero-Phase)")
             filtered_top = prepare_zero_phase_linear_color(
                 stable, job["frame_count"], job["low_hz"], job["high_hz"], fps, options["levels"], options["order"], work
             )
@@ -497,13 +549,10 @@ def _run_job(job_id: str):
             filtered_top = None
         else:
             filtered = None
+            processor_class, active_dev = _resolve_processor(options)
+            _update(job_id, active_device=active_dev)
             for index, gain in enumerate(gains):
                 _update(job_id, current_gain=gain)
-                if options["method"] == "phase":
-                    from .phase import PhaseMagnifier
-                    processor_class = PhaseMagnifier
-                else:
-                    processor_class = Magnifier
                 processor = processor_class(
                     mode=options["mode"],
                     gain=gain,
@@ -540,3 +589,102 @@ def start_job(job_id: str):
             raise ValueError("Video upload is incomplete")
         _jobs[job_id]["state"] = "preparing"
     threading.Thread(target=_run_job, args=(job_id,), name=f"video-job-{job_id[:8]}", daemon=True).start()
+
+
+def job_mag_config(job_id: str, gain: int | None = None) -> dict:
+    """Return a self-contained copy of the magnification settings used for a processed output."""
+    with _lock:
+        job_path(job_id)
+        job = _jobs[job_id]
+        settings = dict(job.get("settings") or {})
+        gains = list(settings.get("gains") or [])
+        chosen_gain = int(gain) if gain is not None else (int(gains[0]) if gains else 10)
+        return {
+            "source": "video_job",
+            "points": [list(pt) for pt in job.get("points", [])],
+            "low_hz": float(job.get("low_hz", 0.7)),
+            "high_hz": float(job.get("high_hz", 3.0)),
+            "gain": chosen_gain,
+            "settings": settings,
+        }
+
+
+def magnify_video_sync(source_path: Path, dest_path: Path, mag_config: dict) -> Path:
+    """Synchronously magnify a video file using a previously saved Process Video mag_config."""
+    if not source_path.is_file():
+        raise ValueError("Source video file not found")
+    points = mag_config.get("points")
+    if not isinstance(points, list) or len(points) != 4:
+        points = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]
+    low_hz = float(mag_config.get("low_hz", 0.7))
+    high_hz = float(mag_config.get("high_hz", 3.0))
+    gain = int(mag_config.get("gain", 10))
+    settings = dict(mag_config.get("settings") or {})
+    settings["gains"] = [gain]
+    settings.setdefault("method", "linear")
+    settings.setdefault("mode", "motion")
+    settings.setdefault("device", "auto")
+    settings.setdefault("rppg_method", "auto")
+    settings.setdefault("adaptive_gain", True)
+    settings.setdefault("zero_phase", False)
+    settings.setdefault("levels", 4)
+    settings.setdefault("order", 2)
+    settings.setdefault("min_detail", 0)
+    settings.setdefault("stabilize", True)
+    settings.setdefault("margin", 20)
+    settings.setdefault("max_shift", 18)
+
+    # Clamp high_hz safely below source video Nyquist if video FPS differs slightly
+    cap = cv2.VideoCapture(str(source_path))
+    if cap.isOpened():
+        fps = float(cap.get(cv2.CAP_PROP_FPS))
+        cap.release()
+        if math.isfinite(fps) and 1.0 <= fps <= 240.0 and high_hz >= fps / 2.0:
+            high_hz = max(low_hz + 0.1, round(fps / 2.0 - 0.1, 3))
+            if low_hz >= high_hz:
+                low_hz = max(0.1, round(high_hz * 0.25, 3))
+
+    job_id = uuid.uuid4().hex
+    job_dir = JOBS / job_id
+    src_dir = job_dir / "source"
+    src_dir.mkdir(parents=True, exist_ok=False)
+    filename = source_path.name
+    shutil.copy2(source_path, src_dir / filename)
+
+    job = {
+        "id": job_id,
+        "state": "preparing",
+        "filename": filename,
+        "points": points,
+        "settings": settings,
+        "low_hz": low_hz,
+        "high_hz": high_hz,
+        "created": time.time(),
+        "progress": 0,
+        "current_gain": None,
+        "completed_gains": [],
+        "error": None,
+        "files": [],
+        "pulse_report": None,
+        "active_device": "",
+    }
+    with _lock:
+        _jobs[job_id] = job
+    try:
+        _run_job(job_id)
+        with _lock:
+            final_state = _jobs[job_id]["state"]
+            final_error = _jobs[job_id].get("error")
+        if final_state != "completed":
+            raise ValueError(final_error or "Verification video magnification failed")
+        out_name = f"evm_{gain}x.mp4"
+        result_file = job_dir / "results" / out_name
+        if not result_file.is_file():
+            raise ValueError("Magnified verification output file was not created")
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(result_file, dest_path)
+        return dest_path
+    finally:
+        shutil.rmtree(job_dir, ignore_errors=True)
+        with _lock:
+            _jobs.pop(job_id, None)

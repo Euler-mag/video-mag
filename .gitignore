@@ -25,6 +25,9 @@ backend/.venv-gpu/
 # Rust desktop UI build artifacts
 desktop/target/
 
+# Large local rendered video outputs
+outputs/bike_footpeg/
+
 # Python bytecode anywhere in repo (e.g. ml/)
 **/*.pyc
 

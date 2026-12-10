@@ -322,3 +322,223 @@ def test_classifier_chronological_holdout_has_zero_frame_overlap(tmp_path, monke
 
     with pytest.raises(ValueError, match="0.25 and 8"):
         ml_mod.run_state_classifier([{"run_id": r1, "label": "A"}, {"run_id": r2, "label": "B"}], window_s=0.1)
+
+
+def test_motor_rpm_anomaly_grading_and_save_after_train_workflow(tmp_path, monkeypatch):
+    """Verify smooth Anomaly % / Match % grading across Max -> Shifted -> Medium -> Low RPM,
+    plus the Train -> Save Pending Model -> Verify flow.
+    """
+    runs_dir = tmp_path / "runs"
+    models_dir = tmp_path / "models"
+    runs_dir.mkdir()
+    monkeypatch.setattr(ana_mod, "RUNS_DIR", runs_dir)
+    monkeypatch.setattr(ml_mod, "MODELS_DIR", models_dir)
+
+    fps = 120.0
+    # Motor calibrated at Max = 41.89 Hz, Medium = 28.66 Hz, Low = 8.10 Hz
+    r_max_train = _save_synthetic_run(
+        runs_dir, label="Motor Max Train", fps=fps, duration_s=4.0, seed=101,
+        fn=lambda t, rng: (
+            0.35 * np.sin(2 * np.pi * 41.89 * t) + rng.normal(0, 0.02, len(t)),
+            0.18 * np.cos(2 * np.pi * 41.89 * t) + rng.normal(0, 0.02, len(t)),
+        ),
+    )
+    r_max_same = _save_synthetic_run(
+        runs_dir, label="Motor Max Verify", fps=fps, duration_s=4.0, seed=102,
+        fn=lambda t, rng: (
+            0.36 * np.sin(2 * np.pi * 41.95 * t + 0.7) + rng.normal(0, 0.02, len(t)),
+            0.19 * np.cos(2 * np.pi * 41.95 * t + 0.7) + rng.normal(0, 0.02, len(t)),
+        ),
+    )
+    r_max_same_amp_jitter = _save_synthetic_run(
+        runs_dir, label="Motor Max Verify +15% Amp", fps=fps, duration_s=4.0, seed=106,
+        fn=lambda t, rng: (
+            0.40 * np.sin(2 * np.pi * 41.75 * t + 1.1) + rng.normal(0, 0.025, len(t)),
+            0.21 * np.cos(2 * np.pi * 41.75 * t + 1.1) + rng.normal(0, 0.025, len(t)),
+        ),
+    )
+    r_slight_shift = _save_synthetic_run(
+        runs_dir, label="Motor Slight Shift 35Hz", fps=fps, duration_s=4.0, seed=103,
+        fn=lambda t, rng: (
+            0.34 * np.sin(2 * np.pi * 35.0 * t) + rng.normal(0, 0.02, len(t)),
+            0.17 * np.cos(2 * np.pi * 35.0 * t) + rng.normal(0, 0.02, len(t)),
+        ),
+    )
+    r_medium = _save_synthetic_run(
+        runs_dir, label="Motor Medium 28.66Hz", fps=fps, duration_s=4.0, seed=104,
+        fn=lambda t, rng: (
+            0.28 * np.sin(2 * np.pi * 28.66 * t) + rng.normal(0, 0.02, len(t)),
+            0.15 * np.cos(2 * np.pi * 28.66 * t) + rng.normal(0, 0.02, len(t)),
+        ),
+    )
+    r_low = _save_synthetic_run(
+        runs_dir, label="Motor Low 8.10Hz", fps=fps, duration_s=4.0, seed=105,
+        fn=lambda t, rng: (
+            0.18 * np.sin(2 * np.pi * 8.10 * t) + rng.normal(0, 0.02, len(t)),
+            0.10 * np.cos(2 * np.pi * 8.10 * t) + rng.normal(0, 0.02, len(t)),
+        ),
+    )
+
+    client = TestClient(app_main.app)
+
+    # 1. Train on single baseline run (test_run_id omitted) -> returns trained_token
+    train_resp = client.post("/api/ml/anomaly", json={
+        "baseline_run_ids": [r_max_train],
+        "epochs": 60,
+        "window_s": 1.0,
+    })
+    assert train_resp.status_code == 200
+    train_data = train_resp.json()
+    assert train_data["trained_token"]
+    assert train_data["saved_model"] is None
+    assert abs((train_data["anomaly_pct"] + train_data["match_pct"]) - 100.0) < 0.2
+
+    # Edge cases on save-pending endpoint
+    assert client.post("/api/ml/models/save", json={"trained_token": train_data["trained_token"], "name": "   "}).status_code == 400
+    assert client.post("/api/ml/models/save", json={"trained_token": "nonexistent", "name": "Bad"}).status_code == 400
+
+    # 2. Save trained model under custom name "Motor Test 2"
+    save_resp = client.post("/api/ml/models/save", json={
+        "trained_token": train_data["trained_token"],
+        "name": "Motor Test 2",
+    })
+    assert save_resp.status_code == 200
+    saved = save_resp.json()
+    assert saved["name"] == "Motor Test 2"
+    assert saved["kind"] == "autoencoder"
+    model_id = saved["id"]
+
+    # 3. Verify same Max RPM -> low anomaly, high match (even with realistic +15% camera/amplitude jitter)
+    res_same = client.post(f"/api/ml/models/{model_id}/predict", json={"run_id": r_max_same}).json()["result"]
+    assert res_same["verdict"] == "normal"
+    assert res_same["anomaly_pct"] < 15.0
+    assert res_same["match_pct"] > 85.0
+
+    res_same_jit = client.post(f"/api/ml/models/{model_id}/predict", json={"run_id": r_max_same_amp_jitter}).json()["result"]
+    assert res_same_jit["verdict"] == "normal"
+    assert res_same_jit["anomaly_pct"] < 22.0
+    assert res_same_jit["match_pct"] > 78.0
+
+    # 4. Verify slight RPM shift -> clearly higher anomaly
+    res_shift = client.post(f"/api/ml/models/{model_id}/predict", json={"run_id": r_slight_shift}).json()["result"]
+    assert res_shift["anomaly_pct"] > res_same["anomaly_pct"] + 25.0
+    assert res_shift["verdict"] == "anomaly_detected"
+
+    # 5. Verify Medium & Low RPM -> very high anomaly, low match
+    res_med = client.post(f"/api/ml/models/{model_id}/predict", json={"run_id": r_medium}).json()["result"]
+    res_low = client.post(f"/api/ml/models/{model_id}/predict", json={"run_id": r_low}).json()["result"]
+    assert res_med["anomaly_pct"] >= 65.0
+    assert res_low["anomaly_pct"] >= 75.0
+    assert res_low["match_pct"] <= 25.0
+
+
+def test_process_video_to_analysis_to_ml_and_verify_upload_with_saved_settings(tmp_path, monkeypatch):
+    """Full end-to-end test: Process Video -> import output to Vibration Analysis -> Train & Save -> Verify Upload auto-magnifies with same settings."""
+    import cv2
+    from app import video_jobs
+
+    jobs_dir = tmp_path / "jobs"
+    uploads_dir = tmp_path / "uploads"
+    runs_dir = tmp_path / "runs"
+    models_dir = tmp_path / "models"
+    for d in (jobs_dir, uploads_dir, runs_dir, models_dir):
+        d.mkdir(parents=True)
+
+    monkeypatch.setattr(video_jobs, "JOBS", jobs_dir)
+    monkeypatch.setattr(ana_mod, "UPLOADS_DIR", uploads_dir)
+    monkeypatch.setattr(ana_mod, "RUNS_DIR", runs_dir)
+    monkeypatch.setattr(ml_mod, "MODELS_DIR", models_dir)
+
+    def _make_clip(path: Path, freq_hz: float, amp_px: float):
+        w, h, fps, n = 160, 120, 30.0, 90
+        base = np.full((h, w, 3), 120, dtype=np.uint8)
+        cv2.rectangle(base, (50, 35), (110, 85), (40, 200, 80), -1)
+        cv2.circle(base, (80, 60), 12, (230, 60, 40), -1)
+        writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
+        assert writer.isOpened()
+        for i in range(n):
+            dx = amp_px * np.sin(2.0 * np.pi * freq_hz * (i / fps))
+            mat = np.array([[1.0, 0.0, dx], [0.0, 1.0, 0.0]], dtype=np.float32)
+            frame = cv2.warpAffine(base, mat, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            writer.write(frame)
+        writer.release()
+
+    vid_train = tmp_path / "motor_train.mp4"
+    vid_verify = tmp_path / "motor_verify.mp4"
+    _make_clip(vid_train, freq_hz=4.0, amp_px=1.0)
+    _make_clip(vid_verify, freq_hz=9.0, amp_px=2.5)
+
+    # 1. Run a Process Video job synchronously
+    job = video_jobs.create_job(
+        "motor_train.mp4",
+        [[0.15, 0.15], [0.85, 0.15], [0.85, 0.85], [0.15, 0.85]],
+        1.0,
+        12.0,
+        {
+            "zero_phase": False,
+            "method": "linear",
+            "mode": "motion",
+            "device": "cpu",
+            "rppg_method": "auto",
+            "adaptive_gain": True,
+            "gains": [5],
+            "levels": 3,
+            "order": 2,
+            "min_detail": 0,
+            "stabilize": False,
+            "margin": 10,
+            "max_shift": 10,
+        },
+    )
+    src_dir = video_jobs.job_path(job["id"]) / "source"
+    src_dir.mkdir()
+    (src_dir / "motor_train.mp4").write_bytes(vid_train.read_bytes())
+    video_jobs.set_uploaded(job["id"])
+    video_jobs._run_job(job["id"])
+    assert video_jobs.status(job["id"])["state"] == "completed"
+
+    client = TestClient(app_main.app)
+
+    # 2. Import magnified output directly into Vibration Analysis
+    imp = client.post("/api/analyses/from-video-job", json={
+        "job_id": job["id"],
+        "filename": "evm_5x.mp4",
+        "gain": 5,
+    })
+    assert imp.status_code == 200
+    upload_meta = imp.json()
+    assert upload_meta["mag_config"]["source"] == "video_job"
+    assert upload_meta["mag_config"]["gain"] == 5
+
+    # 3. Run vibration analysis on imported magnified video
+    ana_resp = client.post("/api/analyses/run", json={
+        "source_type": "upload",
+        "source_id": upload_meta["id"],
+        "target_roi": [0.15, 0.15, 0.7, 0.7],
+        "part": "Motor",
+        "label": "Motor 5x Baseline",
+    })
+    assert ana_resp.status_code == 200
+    run_data = ana_resp.json()
+    assert run_data["mag_config"]["source"] == "video_job"
+
+    # 4. Train & save model
+    tr = client.post("/api/ml/anomaly", json={"baseline_run_ids": [run_data["id"]], "epochs": 40, "window_s": 0.8})
+    assert tr.status_code == 200
+    saved = client.post("/api/ml/models/save", json={
+        "trained_token": tr.json()["trained_token"],
+        "name": "motor",
+    }).json()
+    assert saved["pipeline_config"]["mag_config"]["source"] == "video_job"
+
+    # 5. Verify uploaded video -> automatically magnifies with saved settings!
+    ver = client.post(
+        f"/api/ml/models/{saved['id']}/verify-upload?filename=motor_verify.mp4",
+        content=vid_verify.read_bytes(),
+        headers={"Content-Type": "application/octet-stream"},
+    )
+    assert ver.status_code == 200
+    ver_json = ver.json()
+    assert ver_json["magnified_with_saved_settings"] is True
+    assert ver_json["result"]["anomaly_pct"] > 25.0
+    assert ver_json["result"]["match_pct"] < 75.0

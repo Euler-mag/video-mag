@@ -219,7 +219,73 @@ pub fn field_label(ui: &mut Ui, text: &str) {
 }
 
 pub fn muted_note(ui: &mut Ui, text: &str) {
-    ui.label(RichText::new(text).size(11.5).color(TEXT_MUTED));
+    ui.add(egui::Label::new(RichText::new(text).size(11.5).color(TEXT_MUTED)).wrap());
+}
+
+pub fn chart_hint(ui: &mut Ui) {
+    ui.label(
+        RichText::new("Scroll to pan/zoom · Drag · Double-click reset")
+            .size(10.5)
+            .color(TEXT_MUTED),
+    );
+}
+
+/// Overflow-proof page header: eyebrow + title on the left, actions right-aligned on the top row,
+/// and a cleanly wrapped full-width subtitle underneath.
+pub fn page_header(
+    ui: &mut Ui,
+    eyebrow: &str,
+    title: &str,
+    subtitle: &str,
+    actions: impl FnOnce(&mut Ui),
+) {
+    section_eyebrow(ui, eyebrow);
+    ui.add_space(2.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.label(
+            RichText::new(title)
+                .size(20.0)
+                .strong()
+                .color(TEXT_PRIMARY),
+        );
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            actions(ui);
+        });
+    });
+    if !subtitle.is_empty() {
+        ui.add_space(3.0);
+        muted_note(ui, subtitle);
+    }
+}
+
+/// Overflow-proof card header: places right-side controls first so they are always anchored inside
+/// the right edge, then renders the title in the remaining space (truncating if needed). On narrow
+/// containers, stacks the right-side controls cleanly on a second row.
+pub fn card_header(ui: &mut Ui, title: &str, right: impl FnOnce(&mut Ui)) {
+    if ui.available_width() >= 520.0 {
+        ui.horizontal(|ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                right(ui);
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    ui.add(
+                        egui::Label::new(
+                            RichText::new(title)
+                                .size(14.5)
+                                .strong()
+                                .color(TEXT_PRIMARY),
+                        )
+                        .truncate(),
+                    );
+                });
+            });
+        });
+    } else {
+        section_title(ui, title);
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            right(ui);
+        });
+    }
 }
 
 pub fn primary_button(ui: &mut Ui, label: &str, enabled: bool) -> Response {
@@ -301,11 +367,12 @@ pub fn kpi_card(ui: &mut Ui, title: &str, value: &str, suffix: &str) {
         .inner_margin(Margin::symmetric(12, 10))
         .show(ui, |ui| {
             ui.set_min_width(ui.available_width());
+            ui.set_min_height(46.0);
             ui.label(RichText::new(title).size(11.0).color(TEXT_MUTED));
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
-                ui.label(RichText::new(value).size(17.5).strong().color(TEXT_PRIMARY));
+                ui.label(RichText::new(value).size(17.0).strong().color(TEXT_PRIMARY));
                 if !suffix.is_empty() {
                     ui.label(RichText::new(suffix).size(11.5).color(TEXT_SECONDARY));
                 }
@@ -389,6 +456,42 @@ pub fn segmented_option(
             .stroke(stroke)
             .corner_radius(CornerRadius::same(6))
             .min_size(Vec2::new(0.0, 28.0)),
+    )
+}
+
+/// Same as `segmented_option`, but expands to fill the full available width of its container
+/// (ideal inside equal-width `ui.columns(...)` segmented bars).
+pub fn segmented_option_fill(
+    ui: &mut Ui,
+    label: &str,
+    selected: bool,
+    enabled: bool,
+    selected_fill: Option<Color32>,
+) -> Response {
+    let fill = if selected {
+        selected_fill.unwrap_or(BG_SELECTED)
+    } else {
+        Color32::TRANSPARENT
+    };
+    let stroke = if selected {
+        Stroke::new(1.0, ACCENT)
+    } else {
+        Stroke::NONE
+    };
+    let color = if !enabled {
+        TEXT_MUTED
+    } else if selected {
+        Color32::WHITE
+    } else {
+        TEXT_SECONDARY
+    };
+    ui.add_enabled(
+        enabled,
+        egui::Button::new(RichText::new(label).size(12.0).strong().color(color))
+            .fill(fill)
+            .stroke(stroke)
+            .corner_radius(CornerRadius::same(6))
+            .min_size(Vec2::new(ui.available_width(), 28.0)),
     )
 }
 

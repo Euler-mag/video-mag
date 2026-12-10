@@ -59,17 +59,27 @@ def list_recordings(limit: int = 25) -> list[dict]:
             "created": meta.get("created", stat.st_mtime),
             "has_timestamps": ts_path.is_file(),
             "size_bytes": stat.st_size,
+            "live_config": meta.get("live_config"),
+            "rois": meta.get("rois"),
         })
     entries.sort(key=lambda item: item["created"], reverse=True)
     return entries[:limit]
 
 
 class Recording:
-    def __init__(self, fps: float, mode: str = "original"):
+    def __init__(
+        self,
+        fps: float,
+        mode: str = "original",
+        live_config: dict | None = None,
+        rois: dict | None = None,
+    ):
         if mode not in VALID_MODES:
             raise ValueError("Recording mode must be 'original' or 'side_by_side'")
         self.fps = float(fps)
         self.mode = mode
+        self.live_config = dict(live_config) if live_config is not None else None
+        self.rois = dict(rois) if rois is not None else None
         self.id = uuid.uuid4().hex
         self.queue: queue.Queue = queue.Queue(maxsize=16)
         self.error: str | None = None
@@ -182,6 +192,8 @@ class Recording:
             "height": self.height,
             "created": self.created,
             "has_timestamps": self.timestamps_path.is_file(),
+            "live_config": self.live_config,
+            "rois": self.rois,
         }
         try:
             self.meta_path.write_text(json.dumps(result, indent=2), encoding="utf-8")

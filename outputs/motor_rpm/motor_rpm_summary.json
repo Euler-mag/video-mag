@@ -1,0 +1,50 @@
+[
+  {
+    "file": "20261210_191634.mp4",
+    "frames": 1913,
+    "container_fps": 29.19,
+    "effective_fs_hz": 240.0,
+    "fps_source": "metadata(com.android.capture.fps)",
+    "duration_s": 7.971,
+    "freq_welch_hz": 8.096,
+    "rpm_welch": 485.7,
+    "freq_peaks_hz": 8.096,
+    "rpm_peaks": 485.8,
+    "rpm_std": 0.6,
+    "harmonic_2x_hz": 16.191,
+    "peak_count": 64,
+    "setting": "Low RPM"
+  },
+  {
+    "file": "20261210_191714.mp4",
+    "frames": 1906,
+    "container_fps": 29.495,
+    "effective_fs_hz": 240.0,
+    "fps_source": "metadata(com.android.capture.fps)",
+    "duration_s": 7.942,
+    "freq_welch_hz": 28.655,
+    "rpm_welch": 1719.3,
+    "freq_peaks_hz": 28.672,
+    "rpm_peaks": 1720.3,
+    "rpm_std": 1.1,
+    "harmonic_2x_hz": 57.309,
+    "peak_count": 228,
+    "setting": "Medium RPM"
+  },
+  {
+    "file": "20261210_191737.mp4",
+    "frames": 2009,
+    "container_fps": 29.358,
+    "effective_fs_hz": 240.0,
+    "fps_source": "metadata(com.android.capture.fps)",
+    "duration_s": 8.371,
+    "freq_welch_hz": 41.886,
+    "rpm_welch": 2513.2,
+    "freq_peaks_hz": 41.849,
+    "rpm_peaks": 2511.0,
+    "rpm_std": 1.8,
+    "harmonic_2x_hz": 83.772,
+    "peak_count": 350,
+    "setting": "Max RPM"
+  }
+]

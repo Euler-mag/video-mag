@@ -8,13 +8,14 @@ use egui::{
     ColorImage, Context, CornerRadius, Frame, Margin, RichText, Stroke, TextureHandle,
     TextureOptions,
 };
+use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 use std::time::{Duration, Instant};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WorkspaceTab {
     Video,
     Live,
@@ -26,6 +27,7 @@ pub enum WorkspaceTab {
 pub enum RoiBrush {
     Target,
     Reference,
+    WhiteMarker,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -36,18 +38,24 @@ pub enum LiveFullscreen {
     Split,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum AnalysisSourceMode {
     Recording,
     Upload,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MlSubTab {
     Anomaly,
     Classify,
     Spectrogram,
     SavedModels,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VerifyMode {
+    LiveFeed,
+    UploadFeed,
 }
 
 pub enum AppEvent {
@@ -71,6 +79,10 @@ pub enum AppEvent {
     AnalysesLoaded(Result<Vec<AnalysisSummary>, String>),
     AnalysisPickCancelled,
     AnalysisUploaded(Result<UploadMeta, String>),
+    AnalysisFromVideoJobReady {
+        label: String,
+        res: Result<UploadMeta, String>,
+    },
     AnalysisPreviewLoaded {
         key: String,
         res: Result<ColorImage, String>,
@@ -82,10 +94,17 @@ pub enum AppEvent {
         res: Result<(), String>,
     },
     MlAnomalyDone(Result<MLAnomalyResult, String>),
+    MlPendingModelSaved(Result<SavedModelSummary, String>),
     MlClassifyDone(Result<MLClassifyResult, String>),
     MlSpectrogramDone(Result<MLSpectrogramResult, String>),
     MlModelsLoaded(Result<Vec<SavedModelSummary>, String>),
     MlModelPredicted(Result<SavedModelPredictResponse, String>),
+    MlVerifyRecordingStopped {
+        model_id: String,
+        res: Result<RecordingInfo, String>,
+    },
+    MlVerifyUploadPickCancelled,
+    MlVerifyDone(Result<SavedModelPredictResponse, String>),
     MlModelDeleted {
         model_id: String,
         res: Result<(), String>,
@@ -93,6 +112,7 @@ pub enum AppEvent {
     FileSaved(Result<PathBuf, String>),
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SweepForm {
     pub low_hz: f64,
     pub high_hz: f64,
@@ -187,6 +207,9 @@ pub struct VideoState {
     pub loading_preview: bool,
     pub points: Vec<[f64; 2]>,
     pub drag_vertex: Option<usize>,
+    pub white_marker_mode: bool,
+    pub white_marker_drag_start: Option<[f64; 2]>,
+    pub white_marker_drag_current: Option<[f64; 2]>,
     pub low_hz: f64,
     pub high_hz: f64,
     pub settings: VideoSettings,
@@ -209,6 +232,9 @@ impl Default for VideoState {
             loading_preview: false,
             points: Vec::new(),
             drag_vertex: None,
+            white_marker_mode: false,
+            white_marker_drag_start: None,
+            white_marker_drag_current: None,
             low_hz: 0.7,
             high_hz: 3.0,
             settings: VideoSettings::default(),
@@ -299,9 +325,16 @@ pub struct MlState {
     pub spec_run_id: String,
     pub spec_clusters: u32,
     pub spec_result: Option<MLSpectrogramResult>,
-    // Module 4: Persistent Saved .pt Models
+    // Module 4: Persistent Saved .pt Models & Guided Anomaly Verification
     pub saved_models: Vec<SavedModelSummary>,
     pub infer_run_id: String,
+    pub post_train_save_name: String,
+    pub verify_model_id: Option<String>,
+    pub verify_mode: VerifyMode,
+    pub verify_result: Option<MLAnomalyResult>,
+    pub verify_model_name: String,
+    pub verify_magnified_with_saved: bool,
+    pub verify_status_msg: String,
 }
 
 impl Default for MlState {
@@ -326,6 +359,13 @@ impl Default for MlState {
             spec_result: None,
             saved_models: Vec::new(),
             infer_run_id: String::new(),
+            post_train_save_name: String::new(),
+            verify_model_id: None,
+            verify_mode: VerifyMode::LiveFeed,
+            verify_result: None,
+            verify_model_name: String::new(),
+            verify_magnified_with_saved: false,
+            verify_status_msg: String::new(),
         }
     }
 }
@@ -340,6 +380,9 @@ pub struct VideoMagApp {
     pub rx: Receiver<AppEvent>,
     pub last_status_poll: Instant,
     pub status_poll_inflight: bool,
+    pub last_prefs_save: Instant,
+    pub last_prefs_json: String,
+    pub pending_live_restore: bool,
     pub live: LiveState,
     pub video: VideoState,
     pub analysis: AnalysisState,
@@ -362,11 +405,21 @@ impl VideoMagApp {
             rx,
             last_status_poll: Instant::now() - Duration::from_secs(5),
             status_poll_inflight: false,
+            last_prefs_save: Instant::now(),
+            last_prefs_json: String::new(),
+            pending_live_restore: false,
             live: LiveState::default(),
             video: VideoState::default(),
             analysis: AnalysisState::default(),
             ml: MlState::default(),
         };
+
+        // Restore persisted user settings across the entire app
+        if let Some(prefs) = load_prefs(&prefs_path()) {
+            app.apply_prefs(prefs);
+            app.pending_live_restore = true;
+            app.last_prefs_json = serde_json::to_string(&app.capture_prefs()).unwrap_or_default();
+        }
 
         // Initial bootstrap fetches
         app.poll_status(&cc.egui_ctx);
@@ -379,6 +432,88 @@ impl VideoMagApp {
         }
 
         app
+    }
+
+    pub fn capture_prefs(&self) -> PersistedPrefs {
+        PersistedPrefs {
+            tab: self.tab,
+            ml_sub_tab: self.ml.sub_tab,
+            live_source: self.live.source.clone(),
+            live_serial: self.live.serial.clone(),
+            live_camera_id: self.live.camera_id.clone(),
+            live_camera_size: self.live.camera_size.clone(),
+            live_camera_torch: self.live.camera_torch,
+            live_recording_mode: self.live.recording_mode.clone(),
+            live_settings: self.live.settings.clone(),
+            live_sweep: self.live.sweep.clone(),
+            video_low_hz: self.video.low_hz,
+            video_high_hz: self.video.high_hz,
+            video_settings: self.video.settings.clone(),
+            analysis_source_mode: self.analysis.source_mode,
+            analysis_part: self.analysis.part.clone(),
+            analysis_rpm_text: self.analysis.rpm_text.clone(),
+            analysis_label: self.analysis.label.clone(),
+            analysis_capture_fps_text: self.analysis.capture_fps_text.clone(),
+            analysis_start_s_text: self.analysis.start_s_text.clone(),
+            analysis_end_s_text: self.analysis.end_s_text.clone(),
+            ml_ae_epochs: self.ml.ae_epochs,
+            ml_threshold_pct: self.ml.threshold_pct,
+            ml_clf_epochs: self.ml.clf_epochs,
+            ml_spec_clusters: self.ml.spec_clusters,
+            ml_run_labels: self.ml.run_labels.clone(),
+        }
+    }
+
+    pub fn apply_prefs(&mut self, p: PersistedPrefs) {
+        self.tab = p.tab;
+        self.ml.sub_tab = p.ml_sub_tab;
+        if matches!(p.live_source.as_str(), "phone" | "demo") {
+            self.live.source = p.live_source;
+        }
+        self.live.serial = p.live_serial;
+        self.live.camera_id = p.live_camera_id;
+        if !p.live_camera_size.is_empty() {
+            self.live.camera_size = p.live_camera_size;
+        }
+        self.live.camera_torch = p.live_camera_torch;
+        if matches!(p.live_recording_mode.as_str(), "original" | "side_by_side") {
+            self.live.recording_mode = p.live_recording_mode;
+        }
+        self.live.settings = p.live_settings;
+        self.live.sweep = p.live_sweep;
+        if p.video_low_hz > 0.0 && p.video_high_hz > p.video_low_hz {
+            self.video.low_hz = p.video_low_hz;
+            self.video.high_hz = p.video_high_hz;
+        }
+        self.video.settings = p.video_settings;
+        self.analysis.source_mode = p.analysis_source_mode;
+        if !p.analysis_part.is_empty() {
+            self.analysis.part = p.analysis_part;
+        }
+        self.analysis.rpm_text = p.analysis_rpm_text;
+        self.analysis.label = p.analysis_label;
+        self.analysis.capture_fps_text = p.analysis_capture_fps_text;
+        self.analysis.start_s_text = p.analysis_start_s_text;
+        self.analysis.end_s_text = p.analysis_end_s_text;
+        self.ml.ae_epochs = p.ml_ae_epochs.clamp(20, 300);
+        self.ml.threshold_pct = p.ml_threshold_pct.clamp(80.0, 99.5);
+        self.ml.clf_epochs = p.ml_clf_epochs.clamp(20, 400);
+        self.ml.spec_clusters = p.ml_spec_clusters.clamp(2, 5);
+        self.ml.run_labels = p.ml_run_labels;
+    }
+
+    pub fn persist_prefs_if_changed(&mut self, force: bool) {
+        if !force && self.last_prefs_save.elapsed() < Duration::from_secs(2) {
+            return;
+        }
+        self.last_prefs_save = Instant::now();
+        let prefs = self.capture_prefs();
+        if let Ok(json) = serde_json::to_string_pretty(&prefs) {
+            if force || json != self.last_prefs_json {
+                save_prefs(&prefs_path(), &prefs);
+                self.last_prefs_json = json;
+            }
+        }
     }
 
     pub fn spawn_bg<F>(&self, ctx: &Context, task: F)
@@ -665,6 +800,47 @@ impl VideoMagApp {
                         Err(e) => self.error_banner = Some(e),
                     }
                 }
+                AppEvent::AnalysisFromVideoJobReady { label, res } => {
+                    self.analysis.uploading = false;
+                    match res {
+                        Ok(meta) => {
+                            let default_roi = [0.1, 0.1, 0.8, 0.8];
+                            self.analysis.source_mode = AnalysisSourceMode::Upload;
+                            self.analysis.target_roi = Some(default_roi);
+                            self.analysis.ref_roi = None;
+                            self.analysis.preview_key.clear();
+                            self.analysis.preview_texture = None;
+                            self.analysis.label = label.clone();
+                            self.analysis.upload_meta = Some(meta.clone());
+                            self.tab = WorkspaceTab::Analysis;
+                            self.analysis.running = true;
+                            self.set_info(format!(
+                                "Loaded '{}' into Vibration Analysis — running spectrum & tracking…",
+                                label
+                            ));
+                            let payload = AnalysisRunPayload {
+                                source_type: "upload".into(),
+                                source_id: meta.id.clone(),
+                                target_roi: default_roi,
+                                reference_roi: None,
+                                capture_fps: None,
+                                rpm: None,
+                                part: if self.analysis.part.trim().is_empty() {
+                                    "Motor".into()
+                                } else {
+                                    self.analysis.part.trim().to_string()
+                                },
+                                label,
+                                start_s: None,
+                                end_s: None,
+                            };
+                            self.spawn_bg(ctx, move |api, tx| {
+                                let _ = tx.send(AppEvent::AnalysisRunDone(api.run_analysis(&payload)));
+                            });
+                        }
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
                 AppEvent::AnalysisPreviewLoaded { key, res } => {
                     if self.analysis.preview_key == key {
                         self.analysis.loading_preview = false;
@@ -718,13 +894,41 @@ impl VideoMagApp {
                         Ok(r) => {
                             if let Some(ref saved) = r.saved_model {
                                 self.set_info(format!(
-                                    "Saved checkpoint '{}' ({}).",
+                                    "Saved model '{}' ({}).",
                                     saved.name, saved.file_name
                                 ));
                                 self.ml.ae_save_name.clear();
                                 self.refresh_analysis_and_recordings(ctx);
+                            } else {
+                                self.set_info(
+                                    "Autoencoder trained! Enter a name below and click Save Model to persist it.",
+                                );
                             }
                             self.ml.anomaly_result = Some(r);
+                        }
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
+                AppEvent::MlPendingModelSaved(res) => {
+                    self.ml.busy = false;
+                    match res {
+                        Ok(saved) => {
+                            let name = saved.name.clone();
+                            let mid = saved.id.clone();
+                            self.ml.post_train_save_name.clear();
+                            if let Some(ref mut anom) = self.ml.anomaly_result {
+                                anom.saved_model = Some(saved.clone());
+                            }
+                            self.ml.saved_models.retain(|m| m.id != mid);
+                            self.ml.saved_models.insert(0, saved);
+                            self.ml.verify_model_id = Some(mid);
+                            self.ml.verify_model_name = name.clone();
+                            self.ml.verify_result = None;
+                            self.ml.sub_tab = MlSubTab::SavedModels;
+                            self.set_info(format!(
+                                "Saved model '{name}' with its settings! Ready for Anomaly Detection (Verify)."
+                            ));
+                            self.refresh_analysis_and_recordings(ctx);
                         }
                         Err(e) => self.error_banner = Some(e),
                     }
@@ -797,9 +1001,70 @@ impl VideoMagApp {
                         Err(e) => self.error_banner = Some(e),
                     }
                 }
+                AppEvent::MlVerifyRecordingStopped { model_id, res } => {
+                    self.live.busy = false;
+                    match res {
+                        Ok(rec) => {
+                            self.live.status.recording = false;
+                            self.live.last_recording = Some(rec.clone());
+                            self.ml.busy = true;
+                            self.ml.verify_status_msg = format!(
+                                "Recorded {} frames ({:.1}s) — running vibration analysis & ML anomaly check…",
+                                rec.frames, rec.elapsed
+                            );
+                            let rec_id = rec.id.clone();
+                            self.spawn_bg(ctx, move |api, tx| {
+                                let _ = tx.send(AppEvent::MlVerifyDone(
+                                    api.verify_recording_with_model(&model_id, &rec_id),
+                                ));
+                            });
+                        }
+                        Err(e) => {
+                            self.ml.busy = false;
+                            self.ml.verify_status_msg.clear();
+                            self.error_banner = Some(e);
+                        }
+                    }
+                }
+                AppEvent::MlVerifyUploadPickCancelled => {
+                    self.ml.busy = false;
+                    self.ml.verify_status_msg.clear();
+                }
+                AppEvent::MlVerifyDone(res) => {
+                    self.ml.busy = false;
+                    self.ml.verify_status_msg.clear();
+                    match res {
+                        Ok(resp) => {
+                            let label = resp.model_name.clone();
+                            let mag_used = resp.magnified_with_saved_settings;
+                            match serde_json::from_value::<MLAnomalyResult>(resp.result) {
+                                Ok(r) => {
+                                    self.set_info(format!(
+                                        "Anomaly check ({label}): {:.1}% Anomaly · {:.1}% Match",
+                                        r.anomaly_pct, r.match_pct
+                                    ));
+                                    self.ml.verify_model_name = label;
+                                    self.ml.verify_magnified_with_saved = mag_used;
+                                    self.ml.verify_result = Some(r);
+                                    self.refresh_analysis_and_recordings(ctx);
+                                }
+                                Err(e) => {
+                                    self.error_banner = Some(format!(
+                                        "Invalid anomaly verification payload: {e}"
+                                    ));
+                                }
+                            }
+                        }
+                        Err(e) => self.error_banner = Some(e),
+                    }
+                }
                 AppEvent::MlModelDeleted { model_id, res } => match res {
                     Ok(()) => {
                         self.ml.saved_models.retain(|m| m.id != model_id);
+                        if self.ml.verify_model_id.as_deref() == Some(model_id.as_str()) {
+                            self.ml.verify_model_id = None;
+                            self.ml.verify_result = None;
+                        }
                         self.set_info("Deleted saved checkpoint.");
                     }
                     Err(e) => self.error_banner = Some(e),
@@ -816,7 +1081,21 @@ impl VideoMagApp {
         if let Some(ref rec) = st.last_recording {
             self.live.last_recording = Some(rec.clone());
         }
-        if st.revision != self.live.last_synced_revision {
+        if self.pending_live_restore && st.revision == 0 && st.state == "idle" {
+            self.pending_live_restore = false;
+            self.live.last_synced_revision = st.revision;
+            let saved_cfg = self.live.settings.clone();
+            let payload =
+                SettingsPayload::from_config(&saved_cfg, "Restored saved desktop settings");
+            self.spawn_bg(ctx, move |api, tx| {
+                let _ = tx.send(AppEvent::ActionStatus {
+                    res: api.apply_settings(&payload),
+                    bump_stream: false,
+                    toast: None,
+                });
+            });
+        } else if st.revision != self.live.last_synced_revision {
+            self.pending_live_restore = false;
             self.live.settings = st.config.clone();
             if self.live.last_synced_revision == -1 {
                 if let Some(ref src) = st.source {
@@ -888,6 +1167,7 @@ impl VideoMagApp {
             .map(|s| s.method.as_str())
             .unwrap_or("linear");
         let tag = match method {
+            "riesz" => "Riesz",
             "phase" => "Phase",
             "pulse" => "Pulse rPPG",
             _ => "EVM",
@@ -976,7 +1256,7 @@ impl VideoMagApp {
                         ui.label(RichText::new("Native Lab").size(10.0).color(TEXT_MUTED));
                     });
 
-                    ui.add_space(20.0);
+                    ui.add_space(12.0);
 
                     // Workspace switcher pills
                     Frame::new()
@@ -1015,6 +1295,9 @@ impl VideoMagApp {
                                 ] {
                                     let selected = self.tab == tab;
                                     if segmented_option(ui, &label, selected, true, None).clicked() {
+                                        if self.tab != tab {
+                                            crate::charts::clear_interactive_plot_zones(ctx);
+                                        }
                                         self.tab = tab;
                                         if matches!(tab, WorkspaceTab::Analysis | WorkspaceTab::Ml) {
                                             self.refresh_analysis_and_recordings(ctx);
@@ -1151,8 +1434,132 @@ impl eframe::App for VideoMagApp {
             WorkspaceTab::Ml => views::ml::render(self, ctx),
         }
 
+        // 10. Auto-save persistent settings periodically when changed
+        self.persist_prefs_if_changed(false);
+
         // Ensure smooth background polling cadence even when idle
         ctx.request_repaint_after(Duration::from_millis(350));
+    }
+
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.persist_prefs_if_changed(true);
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PersistedPrefs {
+    #[serde(default = "default_tab")]
+    pub tab: WorkspaceTab,
+    #[serde(default = "default_ml_sub_tab")]
+    pub ml_sub_tab: MlSubTab,
+    #[serde(default = "default_phone_src")]
+    pub live_source: String,
+    #[serde(default)]
+    pub live_serial: String,
+    #[serde(default)]
+    pub live_camera_id: String,
+    #[serde(default = "default_cam_size")]
+    pub live_camera_size: String,
+    #[serde(default)]
+    pub live_camera_torch: bool,
+    #[serde(default = "default_rec_mode")]
+    pub live_recording_mode: String,
+    #[serde(default)]
+    pub live_settings: LiveConfig,
+    #[serde(default)]
+    pub live_sweep: SweepForm,
+    #[serde(default = "default_vid_low")]
+    pub video_low_hz: f64,
+    #[serde(default = "default_vid_high")]
+    pub video_high_hz: f64,
+    #[serde(default)]
+    pub video_settings: VideoSettings,
+    #[serde(default = "default_analysis_src")]
+    pub analysis_source_mode: AnalysisSourceMode,
+    #[serde(default = "default_part")]
+    pub analysis_part: String,
+    #[serde(default)]
+    pub analysis_rpm_text: String,
+    #[serde(default)]
+    pub analysis_label: String,
+    #[serde(default)]
+    pub analysis_capture_fps_text: String,
+    #[serde(default)]
+    pub analysis_start_s_text: String,
+    #[serde(default)]
+    pub analysis_end_s_text: String,
+    #[serde(default = "default_ae_epochs")]
+    pub ml_ae_epochs: u32,
+    #[serde(default = "default_thresh_pct")]
+    pub ml_threshold_pct: f64,
+    #[serde(default = "default_clf_epochs")]
+    pub ml_clf_epochs: u32,
+    #[serde(default = "default_spec_k")]
+    pub ml_spec_clusters: u32,
+    #[serde(default)]
+    pub ml_run_labels: HashMap<String, String>,
+}
+
+fn default_tab() -> WorkspaceTab {
+    WorkspaceTab::Live
+}
+fn default_ml_sub_tab() -> MlSubTab {
+    MlSubTab::Anomaly
+}
+fn default_phone_src() -> String {
+    "phone".into()
+}
+fn default_cam_size() -> String {
+    "1280x720".into()
+}
+fn default_rec_mode() -> String {
+    "original".into()
+}
+fn default_vid_low() -> f64 {
+    0.7
+}
+fn default_vid_high() -> f64 {
+    3.0
+}
+fn default_analysis_src() -> AnalysisSourceMode {
+    AnalysisSourceMode::Recording
+}
+fn default_part() -> String {
+    "Motor Housing".into()
+}
+fn default_ae_epochs() -> u32 {
+    80
+}
+fn default_thresh_pct() -> f64 {
+    95.0
+}
+fn default_clf_epochs() -> u32 {
+    120
+}
+fn default_spec_k() -> u32 {
+    3
+}
+
+fn prefs_path() -> PathBuf {
+    let local = PathBuf::from(".runtime/rust_ui_prefs.json");
+    if local.parent().map(|p| p.exists()).unwrap_or(false) {
+        local
+    } else {
+        std::env::temp_dir().join("videomag_ui_prefs.json")
+    }
+}
+
+fn load_prefs(path: &std::path::Path) -> Option<PersistedPrefs> {
+    let raw = std::fs::read_to_string(path).ok()?;
+    serde_json::from_str(&raw).ok()
+}
+
+fn save_prefs(path: &std::path::Path, prefs: &PersistedPrefs) {
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(prefs) {
+        let _ = std::fs::write(path, json);
     }
 }
 
@@ -1199,6 +1606,9 @@ mod ui_smoke_tests {
             rx,
             last_status_poll: Instant::now(),
             status_poll_inflight: true,
+            last_prefs_save: Instant::now(),
+            last_prefs_json: String::new(),
+            pending_live_restore: false,
             live: LiveState::default(),
             video: VideoState::default(),
             analysis: AnalysisState::default(),
@@ -1253,6 +1663,145 @@ mod ui_smoke_tests {
         ];
         app.sync_ml_defaults(&app.analysis.runs.clone());
         app
+    }
+
+    fn populated_analysis_detail() -> AnalysisDetail {
+        AnalysisDetail {
+            id: "aaa11111bbbb2222".into(),
+            label: "Motor Housing 2500 RPM — Fevibond Imbalance Baseline Run".into(),
+            part: "Motor Housing".into(),
+            rpm: Some(2500.0),
+            expected_1x_hz: Some(41.67),
+            source_name: "motor_slowmo_240fps_high_rpm_reflector_capture.mp4".into(),
+            metrics: AnalysisMetrics {
+                frames: 480,
+                duration_s: 2.0,
+                fs_hz: 240.0,
+                freq_resolution_hz: 0.5,
+                rms_total_px: 0.4123,
+                rms_x_px: 0.2911,
+                rms_y_px: 0.2921,
+                peak_hz: Some(41.67),
+                peak_rpm_equiv: Some(2500.0),
+                peak_amp_px: 0.5812,
+                ..Default::default()
+            },
+            peaks: vec![
+                SpectralPeak {
+                    frequency_hz: 41.67,
+                    rpm_equiv: 2500.0,
+                    amp_total_px: 0.5812,
+                    amp_x_px: 0.4101,
+                    amp_y_px: 0.4118,
+                },
+                SpectralPeak {
+                    frequency_hz: 83.33,
+                    rpm_equiv: 5000.0,
+                    amp_total_px: 0.1422,
+                    amp_x_px: 0.0981,
+                    amp_y_px: 0.1029,
+                },
+            ],
+            warnings: vec![],
+            spectrum_preview: SpectrumPreview {
+                f: vec![0.0, 20.0, 41.67, 60.0, 83.33, 100.0],
+                total: vec![0.01, 0.04, 0.58, 0.03, 0.14, 0.02],
+                ax: vec![0.01, 0.02, 0.41, 0.02, 0.10, 0.01],
+                ay: vec![0.01, 0.03, 0.41, 0.02, 0.10, 0.01],
+            },
+            trace_preview: TracePreview {
+                t: (0..40).map(|i| i as f64 * 0.01).collect(),
+                x: (0..40).map(|i| (i as f64 * 0.5).cos() * 0.4).collect(),
+                y: (0..40).map(|i| (i as f64 * 0.5).sin() * 0.4).collect(),
+            },
+            trajectory_preview: (0..40)
+                .map(|i| {
+                    let a = i as f64 * 0.5;
+                    [a.cos() * 0.4, a.sin() * 0.4]
+                })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn no_tab_overflows_viewport_horizontally_with_populated_analysis_and_ml() {
+        for (w, h) in [(1460.0_f32, 920.0_f32), (1024.0_f32, 680.0_f32)] {
+            let ctx = Context::default();
+            apply_theme(&ctx);
+            let mut app = dummy_app();
+            app.analysis.active_run = Some(populated_analysis_detail());
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::Vec2::new(w, h),
+                )),
+                ..Default::default()
+            };
+
+            let assert_no_overflow = |ctx: &Context, app: &mut VideoMagApp, label: &str| {
+                let mut last_out = None;
+                for _ in 0..2 {
+                    last_out = Some(ctx.run(raw.clone(), |ctx| {
+                        app.render_top_bar(ctx);
+                        match app.tab {
+                            WorkspaceTab::Live => views::live::render(app, ctx),
+                            WorkspaceTab::Video => views::video::render(app, ctx),
+                            WorkspaceTab::Analysis => views::analysis::render(app, ctx),
+                            WorkspaceTab::Ml => views::ml::render(app, ctx),
+                        }
+                    }));
+                }
+                let out = last_out.unwrap();
+                let mut max_x = 0.0_f32;
+                let mut worst_desc = String::new();
+                for cs in &out.shapes {
+                    let bb = cs.shape.visual_bounding_rect();
+                    if bb.is_finite() && bb.right() > max_x {
+                        max_x = bb.right();
+                        worst_desc = format!("bb={bb:?} clip={:?}", cs.clip_rect);
+                    }
+                }
+                assert!(
+                    max_x <= w + 4.0,
+                    "{label} at {w}x{h} laid out content beyond viewport right edge: max_x = {max_x:.1} > {w:.1} ({worst_desc})"
+                );
+            };
+
+            for tab in [
+                WorkspaceTab::Live,
+                WorkspaceTab::Video,
+                WorkspaceTab::Analysis,
+            ] {
+                app.tab = tab;
+                assert_no_overflow(&ctx, &mut app, &format!("{tab:?}"));
+            }
+
+            // Also verify Analysis in Upload mode with a very long filename
+            app.tab = WorkspaceTab::Analysis;
+            app.analysis.source_mode = AnalysisSourceMode::Upload;
+            app.analysis.upload_meta = Some(UploadMeta {
+                id: "upl12345".into(),
+                filename: "20261210_191737_motor_max_rpm_fevibond_imbalance_slowmo_240fps_clip.mp4"
+                    .into(),
+                fps: 240.0,
+                frames: 2009,
+                width: 1920,
+                height: 1080,
+            });
+            assert_no_overflow(&ctx, &mut app, "Analysis(Upload long filename)");
+
+            // Verify all 4 ML sub-tabs
+            app.tab = WorkspaceTab::Ml;
+            for sub in [
+                MlSubTab::Anomaly,
+                MlSubTab::Classify,
+                MlSubTab::Spectrogram,
+                MlSubTab::SavedModels,
+            ] {
+                app.ml.sub_tab = sub;
+                assert_no_overflow(&ctx, &mut app, &format!("Ml({sub:?})"));
+            }
+        }
     }
 
     #[test]
@@ -1312,6 +1861,7 @@ mod ui_smoke_tests {
                     threshold: None,
                     test_accuracy_pct: Some(100.0),
                     macro_f1_pct: Some(100.0),
+                    pipeline_config: None,
                 },
                 SavedModelSummary {
                     id: "7a64033a6a1e".into(),
@@ -1328,8 +1878,13 @@ mod ui_smoke_tests {
                     threshold: Some(0.3524),
                     test_accuracy_pct: None,
                     macro_f1_pct: None,
+                    pipeline_config: Some(serde_json::json!({
+                        "target_roi": [0.2, 0.2, 0.6, 0.6],
+                        "baseline_peak_hz": 41.89
+                    })),
                 },
             ];
+            app.ml.verify_model_id = Some("7a64033a6a1e".into());
             app.ml.anomaly_result = Some(MLAnomalyResult {
                 backend: "NumPy CPU · 7a64033a6a1e.npz".into(),
                 architecture: "Autoencoder (14 → 8 → 3 → 8 → 14)".into(),
@@ -1340,6 +1895,10 @@ mod ui_smoke_tests {
                 baseline_mean_score: 0.001,
                 test_mean_score: 38.5895,
                 anomaly_pct: 100.0,
+                match_pct: 0.0,
+                baseline_peak_hz: Some(41.89),
+                test_peak_hz: Some(28.66),
+                trained_token: Some("tok123".into()),
                 verdict: "anomaly_detected".into(),
                 loss_curve: vec![], // Inference-only returns empty loss_curve
                 timeline: vec![AnomalyTimelinePoint {
@@ -1434,5 +1993,60 @@ mod ui_smoke_tests {
         app.ml.predict_run_id = runs[1].id.clone();
         app.sync_ml_defaults(&runs[..1]);
         assert_eq!(app.ml.predict_run_id, runs[0].id);
+    }
+
+    #[test]
+    fn persisted_prefs_round_trips_all_app_settings() {
+        let mut app = dummy_app();
+        app.tab = WorkspaceTab::Video;
+        app.ml.sub_tab = MlSubTab::SavedModels;
+        app.live.source = "demo".into();
+        app.live.camera_torch = true;
+        app.live.settings.device = "cuda".into();
+        app.live.settings.method = "riesz".into();
+        app.live.settings.mode = "motion".into();
+        app.live.settings.fps = 60;
+        app.live.settings.low = 12.0;
+        app.live.settings.high = 68.0;
+        app.live.settings.gain = 18.0;
+        app.video.low_hz = 10.0;
+        app.video.high_hz = 55.0;
+        app.video.settings.device = "cuda".into();
+        app.video.settings.method = "riesz".into();
+        app.video.settings.gains = vec![15];
+        app.video.settings.stabilize = false;
+        app.analysis.part = "Motor Shaft".into();
+        app.analysis.rpm_text = "2513".into();
+        app.analysis.capture_fps_text = "240".into();
+        app.ml.ae_epochs = 120;
+        app.ml.threshold_pct = 97.5;
+        app.ml.run_labels.insert("run_a".into(), "Max RPM".into());
+
+        let tmp = std::env::temp_dir().join("videomag_test_prefs_roundtrip.json");
+        let prefs = app.capture_prefs();
+        save_prefs(&tmp, &prefs);
+        let loaded = load_prefs(&tmp).expect("load persisted prefs");
+        let _ = std::fs::remove_file(&tmp);
+
+        let mut restored = dummy_app();
+        restored.apply_prefs(loaded);
+        assert_eq!(restored.tab, WorkspaceTab::Video);
+        assert_eq!(restored.ml.sub_tab, MlSubTab::SavedModels);
+        assert_eq!(restored.live.source, "demo");
+        assert!(restored.live.camera_torch);
+        assert_eq!(restored.live.settings.device, "cuda");
+        assert_eq!(restored.live.settings.method, "riesz");
+        assert_eq!(restored.live.settings.fps, 60);
+        assert_eq!(restored.video.low_hz, 10.0);
+        assert_eq!(restored.video.high_hz, 55.0);
+        assert_eq!(restored.video.settings.device, "cuda");
+        assert_eq!(restored.video.settings.method, "riesz");
+        assert_eq!(restored.video.settings.gains, vec![15]);
+        assert!(!restored.video.settings.stabilize);
+        assert_eq!(restored.analysis.part, "Motor Shaft");
+        assert_eq!(restored.analysis.rpm_text, "2513");
+        assert_eq!(restored.analysis.capture_fps_text, "240");
+        assert_eq!(restored.ml.ae_epochs, 120);
+        assert_eq!(restored.ml.run_labels.get("run_a").map(|s| s.as_str()), Some("Max RPM"));
     }
 }

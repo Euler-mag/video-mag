@@ -2,6 +2,7 @@ use crate::app::{AppEvent, VideoMagApp};
 use crate::models::{OfflinePulseReport, VideoJobStatus};
 use crate::theme::*;
 use crate::video_player::extract_first_frame;
+use crate::views::live::{draft_box_from_drag, draw_white_marker_box, to_norm};
 use egui::{
     Align2, Color32, Context, CornerRadius, FontId, Frame, Margin, Pos2, Rect, RichText, Sense,
     Stroke, Ui, Vec2,
@@ -29,25 +30,18 @@ pub fn render(app: &mut VideoMagApp, ctx: &Context) {
     egui::CentralPanel::default()
         .frame(Frame::new().fill(BG_APP).inner_margin(Margin::same(18)))
         .show(ctx, |ui| {
+            let scroll_enabled = !crate::charts::is_pointer_over_interactive_plot(ctx);
             egui::ScrollArea::vertical()
+                .id_salt("video_main_scroll")
                 .auto_shrink([false, false])
+                .enable_scrolling(scroll_enabled)
                 .show(ui, |ui| {
-                    // Header bar
-                    ui.horizontal(|ui| {
-                        ui.vertical(|ui| {
-                            section_eyebrow(ui, "LOCAL VIDEO · OFFLINE CROP MAGNIFICATION");
-                            ui.label(
-                                RichText::new("Magnify a selected wrist / region crop")
-                                    .size(21.0)
-                                    .strong()
-                                    .color(TEXT_PRIMARY),
-                            );
-                            muted_note(
-                                ui,
-                                "Choose a local clip, place 4 points around the target area, and compare original vs. magnified outputs in lockstep.",
-                            );
-                        });
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    page_header(
+                        ui,
+                        "LOCAL VIDEO · OFFLINE CROP MAGNIFICATION",
+                        "Magnify a selected wrist / region crop",
+                        "Choose a local clip, place 4 points around the target area, and compare original vs. magnified outputs in lockstep.",
+                        |ui| {
                             let label = if app.video.selected_path.is_some() {
                                 "📂 Choose another video…"
                             } else {
@@ -62,8 +56,8 @@ pub fn render(app: &mut VideoMagApp, ctx: &Context) {
                             {
                                 pick_local_video(app, ctx);
                             }
-                        });
-                    });
+                        },
+                    );
 
                     ui.add_space(12.0);
 
@@ -182,142 +176,218 @@ fn render_selection_and_settings(
 ) {
     let total_w = ui.available_width();
     let gap = 14.0_f32;
-    let side_w = 340.0_f32.min(total_w * 0.36);
-    let stage_w = (total_w - side_w - gap).max(320.0);
 
-    ui.horizontal_top(|ui| {
-        ui.spacing_mut().item_spacing.x = gap;
-        // Left: 4-point wrist polygon stage
-        ui.allocate_ui_with_layout(
-            Vec2::new(stage_w, 0.0),
-            egui::Layout::top_down(egui::Align::Min),
-            |ui| {
-                card_frame().show(ui, |ui| {
-                    ui.set_min_width(ui.available_width());
-                    let filename = app
-                        .video
-                        .selected_path
-                        .as_ref()
-                        .and_then(|p| p.file_name())
-                        .and_then(|n| n.to_str())
-                        .unwrap_or("video");
-                    ui.horizontal(|ui| {
-                        section_title(ui, "1. Mark 4-point region");
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            pill_badge(
-                                ui,
-                                &format!(
-                                    "{} · {}×{} · {:.1} FPS · {:.1}s",
-                                    filename,
-                                    app.video.preview_size[0],
-                                    app.video.preview_size[1],
-                                    app.video.preview_fps,
-                                    app.video.preview_duration
-                                ),
-                                TEXT_SECONDARY,
-                                BG_WELL,
-                                BORDER_SUBTLE,
-                            );
-                        });
-                    });
-                    ui.add_space(8.0);
+    if total_w >= 860.0 {
+        let side_w = (total_w * 0.34).clamp(290.0, 360.0);
+        let stage_w = (total_w - side_w - gap).max(200.0);
 
-                    let aspect = if app.video.preview_size[1] > 0 {
-                        app.video.preview_size[0] as f32 / app.video.preview_size[1] as f32
-                    } else {
-                        16.0 / 9.0
-                    };
-                    let inner_w = ui.available_width().max(260.0);
-                    let stage_h = (inner_w / aspect).clamp(280.0, 520.0);
+        ui.horizontal_top(|ui| {
+            ui.spacing_mut().item_spacing.x = gap;
+            ui.allocate_ui_with_layout(
+                Vec2::new(stage_w, 0.0),
+                egui::Layout::top_down(egui::Align::Min),
+                |ui| {
+                    ui.set_max_width(stage_w);
+                    render_polygon_stage_card(app, ctx, ui);
+                },
+            );
+            ui.allocate_ui_with_layout(
+                Vec2::new(side_w, 0.0),
+                egui::Layout::top_down(egui::Align::Min),
+                |ui| {
+                    ui.set_max_width(side_w);
+                    render_video_settings_card(app, ctx, ui, processing);
+                },
+            );
+        });
+    } else {
+        render_polygon_stage_card(app, ctx, ui);
+        ui.add_space(12.0);
+        render_video_settings_card(app, ctx, ui, processing);
+    }
+}
 
-                    let (outer_rect, response) =
-                        ui.allocate_exact_size(Vec2::new(inner_w, stage_h), Sense::click_and_drag());
-                    let painter = ui.painter_at(outer_rect);
-                    painter.rect_filled(
-                        outer_rect,
-                        CornerRadius::same(8),
-                        Color32::from_rgb(8, 11, 17),
-                    );
+fn render_polygon_stage_card(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
+    card_frame().show(ui, |ui| {
+        ui.set_min_width(ui.available_width());
+        let filename = app
+            .video
+            .selected_path
+            .as_ref()
+            .and_then(|p| p.file_name())
+            .and_then(|n| n.to_str())
+            .unwrap_or("video");
+        card_header(ui, "1. Mark 4-point region", |ui| {
+            pill_badge(
+                ui,
+                &format!(
+                    "{}×{} · {:.1} FPS · {:.1}s",
+                    app.video.preview_size[0],
+                    app.video.preview_size[1],
+                    app.video.preview_fps,
+                    app.video.preview_duration
+                ),
+                TEXT_SECONDARY,
+                BG_WELL,
+                BORDER_SUBTLE,
+            );
+        });
+        muted_note(ui, filename);
+        ui.add_space(8.0);
 
-                    let img_rect = fit_aspect_rect(outer_rect, aspect);
-                    if let Some(ref tex) = app.video.preview_texture {
-                        painter.image(
-                            tex.id(),
-                            img_rect,
-                            Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
-                            Color32::WHITE,
-                        );
-                    }
+        let aspect = if app.video.preview_size[1] > 0 {
+            app.video.preview_size[0] as f32 / app.video.preview_size[1] as f32
+        } else {
+            16.0 / 9.0
+        };
+        let inner_w = ui.available_width().max(160.0);
+        let stage_h = (inner_w / aspect).clamp(260.0, 500.0);
 
-                    // Handle vertex drag & click-to-add
-                    if response.hovered() {
-                        if app.video.drag_vertex.is_some() {
-                            ctx.set_cursor_icon(egui::CursorIcon::Grabbing);
-                        } else if app.video.points.len() < 4 {
-                            ctx.set_cursor_icon(egui::CursorIcon::Crosshair);
-                        } else {
-                            ctx.set_cursor_icon(egui::CursorIcon::Grab);
-                        }
-                    }
-                    handle_polygon_interaction(app, &response, img_rect);
-                    draw_polygon_overlay(&painter, img_rect, &app.video.points, app.video.drag_vertex);
-
-                    painter.rect_stroke(
-                        outer_rect,
-                        CornerRadius::same(8),
-                        Stroke::new(1.0, BORDER_SUBTLE),
-                        egui::StrokeKind::Inside,
-                    );
-
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
-                        let count = app.video.points.len();
-                        pill_badge(
-                            ui,
-                            &format!("{count}/4 points"),
-                            if count == 4 { SUCCESS } else { ACCENT_SOLID },
-                            if count == 4 { SUCCESS_BG } else { BG_SELECTED },
-                            if count == 4 { SUCCESS_BORDER } else { ACCENT },
-                        );
-                        muted_note(
-                            ui,
-                            "Click clockwise around the pulse/target area, then drag any handle to fine-tune.",
-                        );
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if secondary_button(
-                                ui,
-                                "Clear",
-                                !app.video.points.is_empty() && !app.video.uploading,
-                            )
-                            .clicked()
-                            {
-                                app.video.points.clear();
-                                app.video.drag_vertex = None;
-                            }
-                            if secondary_button(
-                                ui,
-                                "Undo",
-                                !app.video.points.is_empty() && !app.video.uploading,
-                            )
-                            .clicked()
-                            {
-                                app.video.points.pop();
-                                app.video.drag_vertex = None;
-                            }
-                        });
-                    });
-                });
-            },
+        let (outer_rect, response) =
+            ui.allocate_exact_size(Vec2::new(inner_w, stage_h), Sense::click_and_drag());
+        let painter = ui.painter_at(outer_rect);
+        painter.rect_filled(
+            outer_rect,
+            CornerRadius::same(8),
+            Color32::from_rgb(8, 11, 17),
         );
 
-        // Right: Processing settings card
-        ui.allocate_ui_with_layout(
-            Vec2::new(side_w, 0.0),
-            egui::Layout::top_down(egui::Align::Min),
-            |ui| {
-                render_video_settings_card(app, ctx, ui, processing);
-            },
+        let img_rect = fit_aspect_rect(outer_rect, aspect);
+        if let Some(ref tex) = app.video.preview_texture {
+            painter.image(
+                tex.id(),
+                img_rect,
+                Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
+                Color32::WHITE,
+            );
+        }
+
+        // Handle either optional White Marker drag OR 4-point polygon vertex drag/click
+        if app.video.white_marker_mode {
+            if response.hovered() {
+                ctx.set_cursor_icon(egui::CursorIcon::Crosshair);
+            }
+            if response.drag_started() {
+                if let Some(pos) = response.interact_pointer_pos() {
+                    if img_rect.contains(pos) {
+                        let p = to_norm(pos, img_rect);
+                        app.video.white_marker_drag_start = Some(p);
+                        app.video.white_marker_drag_current = Some(p);
+                    }
+                }
+            }
+            if response.dragged() && app.video.white_marker_drag_start.is_some() {
+                if let Some(pos) = response.interact_pointer_pos() {
+                    app.video.white_marker_drag_current = Some(to_norm(pos, img_rect));
+                }
+            }
+            if response.drag_stopped() {
+                if let Some(box_roi) = draft_box_from_drag(
+                    app.video.white_marker_drag_start,
+                    app.video.white_marker_drag_current,
+                ) {
+                    if box_roi[2] >= 0.02 && box_roi[3] >= 0.02 {
+                        app.video.settings.white_marker_roi = Some([
+                            (box_roi[0] * 10000.0).round() / 10000.0,
+                            (box_roi[1] * 10000.0).round() / 10000.0,
+                            (box_roi[2] * 10000.0).round() / 10000.0,
+                            (box_roi[3] * 10000.0).round() / 10000.0,
+                        ]);
+                        app.video.white_marker_mode = false;
+                    }
+                }
+                app.video.white_marker_drag_start = None;
+                app.video.white_marker_drag_current = None;
+            }
+        } else {
+            if response.hovered() {
+                if app.video.drag_vertex.is_some() {
+                    ctx.set_cursor_icon(egui::CursorIcon::Grabbing);
+                } else if app.video.points.len() < 4 {
+                    ctx.set_cursor_icon(egui::CursorIcon::Crosshair);
+                } else {
+                    ctx.set_cursor_icon(egui::CursorIcon::Grab);
+                }
+            }
+            handle_polygon_interaction(app, &response, img_rect);
+        }
+        draw_polygon_overlay(&painter, img_rect, &app.video.points, app.video.drag_vertex);
+        if let Some(wm) = draft_box_from_drag(
+            app.video.white_marker_drag_start,
+            app.video.white_marker_drag_current,
+        ) {
+            draw_white_marker_box(&painter, img_rect, wm, true);
+        } else if let Some(wm) = app.video.settings.white_marker_roi {
+            draw_white_marker_box(&painter, img_rect, wm, false);
+        }
+
+        painter.rect_stroke(
+            outer_rect,
+            CornerRadius::same(8),
+            Stroke::new(1.0, BORDER_SUBTLE),
+            egui::StrokeKind::Inside,
         );
+
+        ui.add_space(8.0);
+        ui.horizontal_wrapped(|ui| {
+            let count = app.video.points.len();
+            pill_badge(
+                ui,
+                &format!("{count}/4 points"),
+                if count == 4 { SUCCESS } else { ACCENT_SOLID },
+                if count == 4 { SUCCESS_BG } else { BG_SELECTED },
+                if count == 4 { SUCCESS_BORDER } else { ACCENT },
+            );
+            let wm_lbl = if app.video.white_marker_mode {
+                "Drawing White Strip… (Cancel)"
+            } else if app.video.settings.white_marker_roi.is_some() {
+                "White Strip Set (Redraw)"
+            } else {
+                "Mark White Strip (RPM · Optional)"
+            };
+            if segmented_option(
+                ui,
+                wm_lbl,
+                app.video.white_marker_mode || app.video.settings.white_marker_roi.is_some(),
+                !app.video.uploading,
+                Some(Color32::from_rgb(38, 102, 118)),
+            )
+            .on_hover_text(
+                "Optional: drag a small box over the rotating white/black paper strip to automatically measure Optical RPM.",
+            )
+            .clicked()
+            {
+                app.video.white_marker_mode = !app.video.white_marker_mode;
+                app.video.white_marker_drag_start = None;
+                app.video.white_marker_drag_current = None;
+            }
+            if app.video.settings.white_marker_roi.is_some()
+                && secondary_button(ui, "Clear strip", !app.video.uploading).clicked()
+            {
+                app.video.settings.white_marker_roi = None;
+                app.video.white_marker_mode = false;
+            }
+            if secondary_button(
+                ui,
+                "Undo",
+                !app.video.points.is_empty() && !app.video.uploading,
+            )
+            .clicked()
+            {
+                app.video.points.pop();
+                app.video.drag_vertex = None;
+            }
+            if secondary_button(
+                ui,
+                "Clear",
+                !app.video.points.is_empty() && !app.video.uploading,
+            )
+            .clicked()
+            {
+                app.video.points.clear();
+                app.video.drag_vertex = None;
+            }
+        });
     });
 }
 
@@ -454,7 +524,7 @@ fn render_video_settings_card(
             field_label(ui, "Amplification mode");
             well_frame().inner_margin(Margin::same(3)).show(ui, |ui| {
                 ui.columns(2, |cols| {
-                    if segmented_option(
+                    if segmented_option_fill(
                         &mut cols[0],
                         "Motion",
                         app.video.settings.mode == "motion",
@@ -467,7 +537,7 @@ fn render_video_settings_card(
                         app.video.settings.method = "linear".into();
                         app.video.settings.zero_phase = false;
                     }
-                    if segmented_option(
+                    if segmented_option_fill(
                         &mut cols[1],
                         "Color",
                         app.video.settings.mode == "color",
@@ -484,12 +554,36 @@ fn render_video_settings_card(
             });
 
             ui.add_space(6.0);
+            field_label(ui, "Compute device");
+            let dev_lbl = match app.video.settings.device.as_str() {
+                "cuda" => "NVIDIA CUDA (GPU)",
+                "cpu" => "CPU",
+                _ => "Auto (NVIDIA CUDA if available)",
+            };
+            egui::ComboBox::from_id_salt("vid_compute_device")
+                .width(ui.available_width())
+                .selected_text(dev_lbl)
+                .show_ui(ui, |ui| {
+                    ui.selectable_value(
+                        &mut app.video.settings.device,
+                        "auto".into(),
+                        "Auto (NVIDIA CUDA if available)",
+                    );
+                    ui.selectable_value(
+                        &mut app.video.settings.device,
+                        "cuda".into(),
+                        "NVIDIA CUDA (GPU)",
+                    );
+                    ui.selectable_value(&mut app.video.settings.device, "cpu".into(), "CPU");
+                });
+
+            ui.add_space(6.0);
             if app.video.settings.mode == "motion" {
                 field_label(ui, "Motion method");
-                let lbl = if app.video.settings.method == "phase" {
-                    "Steerable pyramid phase"
-                } else {
-                    "Linear EVM"
+                let lbl = match app.video.settings.method.as_str() {
+                    "riesz" => "Riesz phase (CUDA · Fast GPU)",
+                    "phase" => "Steerable pyramid phase (CPU)",
+                    _ => "Linear EVM (CUDA / CPU)",
                 };
                 egui::ComboBox::from_id_salt("vid_motion_method")
                     .width(ui.available_width())
@@ -499,7 +593,7 @@ fn render_video_settings_card(
                             .selectable_value(
                                 &mut app.video.settings.method,
                                 "linear".into(),
-                                "Linear EVM",
+                                "Linear EVM (CUDA / CPU)",
                             )
                             .clicked()
                         {
@@ -508,8 +602,21 @@ fn render_video_settings_card(
                         if ui
                             .selectable_value(
                                 &mut app.video.settings.method,
+                                "riesz".into(),
+                                "Riesz phase (CUDA · Fast GPU)",
+                            )
+                            .clicked()
+                        {
+                            app.video.settings.zero_phase = false;
+                            if app.video.settings.device == "cpu" {
+                                app.video.settings.device = "cuda".into();
+                            }
+                        }
+                        if ui
+                            .selectable_value(
+                                &mut app.video.settings.method,
                                 "phase".into(),
-                                "Steerable pyramid phase",
+                                "Steerable pyramid phase (CPU)",
                             )
                             .clicked()
                         {
@@ -796,10 +903,19 @@ fn render_video_settings_card(
 
         if let Some(ref job) = app.video.job {
             ui.add_space(8.0);
+            let dev_suffix = if job.active_device.is_empty() {
+                String::new()
+            } else {
+                format!(" · {}", job.active_device)
+            };
             let label = match job.state.as_str() {
-                "magnifying" => format!("Magnifying {}×", job.current_gain.unwrap_or(0)),
+                "magnifying" => format!(
+                    "Magnifying {}×{}",
+                    job.current_gain.unwrap_or(0),
+                    dev_suffix
+                ),
                 "preparing" => "Stabilizing crop".into(),
-                other => other.to_string(),
+                other => format!("{other}{dev_suffix}"),
             };
             ui.horizontal(|ui| {
                 ui.label(RichText::new(label).size(12.0).color(TEXT_SECONDARY));
@@ -829,52 +945,84 @@ fn render_comparison_player(
     // Top summary & clear actions
     card_frame().show(ui, |ui| {
         ui.set_min_width(ui.available_width());
-        ui.horizontal(|ui| {
-            ui.vertical(|ui| {
-                section_title(ui, &format!("Crop comparison · {}", job.filename));
-                if processing {
-                    let running_msg = if job.state == "magnifying" {
-                        format!(
-                            "Processing {}× · {:.0}% · finished gains: {}",
-                            job.current_gain.unwrap_or(0),
-                            job.progress,
-                            job.completed_gains
-                                .iter()
-                                .map(|g| format!("{g}×"))
-                                .collect::<Vec<_>>()
-                                .join(", ")
-                        )
-                    } else {
-                        format!("Preparing stabilized crop · {:.0}%", job.progress)
-                    };
-                    ui.label(RichText::new(running_msg).size(12.0).color(ACCENT));
-                } else {
-                    muted_note(
-                        ui,
-                        "All clips share the same crop, frame rate, and synchronized GStreamer playback clock.",
-                    );
-                }
-            });
-
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if secondary_button(ui, "Clear results", !processing).clicked() {
-                    clear_video_job(app, ctx);
-                }
-                let play_lbl = if app.video.players.playing {
-                    "⏸ Pause all"
-                } else {
-                    "▶ Play all"
-                };
-                if primary_button(ui, play_lbl, !app.video.players.clips.is_empty()).clicked() {
-                    let next = !app.video.players.playing;
-                    app.video.players.set_playing(next);
-                }
-            });
+        card_header(ui, &format!("Crop comparison · {}", job.filename), |ui| {
+            if secondary_button(ui, "Clear results", !processing).clicked() {
+                clear_video_job(app, ctx);
+            }
+            let play_lbl = if app.video.players.playing {
+                "⏸ Pause all"
+            } else {
+                "▶ Play all"
+            };
+            if primary_button(ui, play_lbl, !app.video.players.clips.is_empty()).clicked() {
+                let next = !app.video.players.playing;
+                app.video.players.set_playing(next);
+            }
         });
+        ui.add_space(2.0);
+        if processing {
+            let running_msg = if job.state == "magnifying" {
+                format!(
+                    "Processing {}× · {:.0}% · finished gains: {}",
+                    job.current_gain.unwrap_or(0),
+                    job.progress,
+                    job.completed_gains
+                        .iter()
+                        .map(|g| format!("{g}×"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
+            } else {
+                format!("Preparing stabilized crop · {:.0}%", job.progress)
+            };
+            ui.add(egui::Label::new(RichText::new(running_msg).size(12.0).color(ACCENT)).wrap());
+        } else {
+            muted_note(
+                ui,
+                "All clips share the same crop, frame rate, and synchronized GStreamer playback clock.",
+            );
+        }
 
         if let Some(ref pr) = job.pulse_report {
             ui.add_space(10.0);
             render_offline_pulse_report(ui, pr);
+        }
+
+        if let Some(ref rpm_rep) = job.rpm_report {
+            ui.add_space(10.0);
+            well_frame().show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                ui.horizontal_wrapped(|ui| {
+                    section_title(ui, "Optical Tachometer (White Strip)");
+                    if let (Some(rpm), Some(hz)) = (rpm_rep.rpm, rpm_rep.freq_hz) {
+                        pill_badge(ui, "RPM Measured", SUCCESS, SUCCESS_BG, SUCCESS_BORDER);
+                        ui.label(
+                            RichText::new(format!("{rpm:.1} RPM"))
+                                .size(17.0)
+                                .strong()
+                                .color(SUCCESS),
+                        );
+                        let fps_txt = rpm_rep
+                            .effective_fps
+                            .map(|f| format!(" · {f:.1} FPS"))
+                            .unwrap_or_default();
+                        ui.label(
+                            RichText::new(format!(
+                                "({hz:.2} Hz · conf {:.0}%{fps_txt})",
+                                rpm_rep.confidence * 100.0
+                            ))
+                            .size(12.0)
+                            .color(TEXT_SECONDARY),
+                        );
+                    } else {
+                        pill_badge(ui, "No RPM Signal", WARNING, WARNING_BG, WARNING_BORDER);
+                        muted_note(
+                            ui,
+                            "No periodic flash detected inside the White Strip box.",
+                        );
+                    }
+                });
+            });
         }
 
         // Pro Shared Transport Bar
@@ -892,10 +1040,9 @@ fn render_comparison_player(
         let job_id = job.id.clone();
         let mut save_req: Option<(String, String)> = None;
         let mut fs_req: Option<usize> = None;
+        let mut analyze_req: Option<(String, String, Option<u32>, String)> = None;
 
         let cols_per_row = if clip_count <= 2 { clip_count.max(1) } else { 2 };
-        let avail_w = ui.available_width();
-        let card_w = ((avail_w - 14.0 * (cols_per_row as f32 - 1.0)) / cols_per_row as f32).max(260.0);
 
         for row_start in (0..clip_count).step_by(cols_per_row) {
             let row_end = (row_start + cols_per_row).min(clip_count);
@@ -944,6 +1091,22 @@ fn render_comparison_player(
                                         clip.filename.clone(),
                                     ));
                                 }
+                                if clip.gain.is_some()
+                                    && primary_button(
+                                        ui,
+                                        "📊 Vibration Analysis ->",
+                                        !app.analysis.uploading && !app.analysis.running,
+                                    )
+                                    .on_hover_text("Do vibration analysis for this magnified output")
+                                    .clicked()
+                                {
+                                    analyze_req = Some((
+                                        job_id.clone(),
+                                        clip.filename.clone(),
+                                        clip.gain,
+                                        format!("{} ({})", job.filename, clip.title),
+                                    ));
+                                }
                             });
                         });
                         ui.add_space(6.0);
@@ -953,7 +1116,7 @@ fn render_comparison_player(
                         } else {
                             16.0 / 9.0
                         };
-                        let vw = (card_w - 22.0).max(200.0);
+                        let vw = ui.available_width().max(160.0);
                         let vh = (vw / aspect).clamp(190.0, 360.0);
                         let (rect, _) = ui.allocate_exact_size(Vec2::new(vw, vh), Sense::hover());
                         let painter = ui.painter_at(rect);
@@ -995,6 +1158,13 @@ fn render_comparison_player(
         }
         if let Some(idx) = fs_req {
             app.video.fullscreen_clip = Some(idx);
+        }
+        if let Some((jid, fname, gain, label)) = analyze_req {
+            app.analysis.uploading = true;
+            app.spawn_bg(ctx, move |api, tx| {
+                let res = api.import_video_job_to_analysis(&jid, &fname, gain);
+                let _ = tx.send(AppEvent::AnalysisFromVideoJobReady { label, res });
+            });
         }
     });
 }
@@ -1149,25 +1319,24 @@ fn render_offline_pulse_report(ui: &mut Ui, pr: &OfflinePulseReport) {
         .stroke(Stroke::new(1.0, border))
         .show(ui, |ui| {
             ui.set_min_width(ui.available_width());
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 section_title(ui, "Pulse-guided signal quality");
                 pill_badge(ui, pill_text, fg, bg, border);
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let bpm_txt = match (pr.estimated_bpm, pr.peak_hz) {
-                        (Some(b), Some(h)) => format!(" · est. {b:.1} BPM ({h:.2} Hz)"),
-                        (Some(b), None) => format!(" · est. {b:.1} BPM"),
-                        _ => String::new(),
-                    };
-                    let meta = format!(
-                        "{} · {} patches · quality {}%{}",
-                        pr.chosen_method.as_deref().unwrap_or("pos").to_uppercase(),
-                        pr.patch_count,
-                        (pr.quality * 100.0).round() as i64,
-                        bpm_txt
-                    );
-                    ui.label(RichText::new(meta).size(12.0).color(TEXT_SECONDARY));
-                });
             });
+            ui.add_space(2.0);
+            let bpm_txt = match (pr.estimated_bpm, pr.peak_hz) {
+                (Some(b), Some(h)) => format!(" · est. {b:.1} BPM ({h:.2} Hz)"),
+                (Some(b), None) => format!(" · est. {b:.1} BPM"),
+                _ => String::new(),
+            };
+            let meta = format!(
+                "{} · {} patches · quality {}%{}",
+                pr.chosen_method.as_deref().unwrap_or("pos").to_uppercase(),
+                pr.patch_count,
+                (pr.quality * 100.0).round() as i64,
+                bpm_txt
+            );
+            muted_note(ui, &meta);
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {
                 for (k, v) in [

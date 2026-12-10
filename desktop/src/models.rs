@@ -151,8 +151,11 @@ pub struct RoiUpdatePayload {
     pub target: Option<[f64; 4]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reference: Option<[f64; 4]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub white_marker: Option<[f64; 4]>,
     pub clear_target: bool,
     pub clear_reference: bool,
+    pub clear_white_marker: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -161,6 +164,28 @@ pub struct Rois {
     pub target: Option<[f64; 4]>,
     #[serde(default)]
     pub reference: Option<[f64; 4]>,
+    #[serde(default)]
+    pub white_marker: Option<[f64; 4]>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct RpmTachReport {
+    #[serde(default)]
+    pub active: bool,
+    #[serde(default)]
+    pub rpm: Option<f64>,
+    #[serde(default)]
+    pub freq_hz: Option<f64>,
+    #[serde(default)]
+    pub rpm_std: Option<f64>,
+    #[serde(default)]
+    pub confidence: f64,
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub max_detectable_rpm: f64,
+    #[serde(default)]
+    pub effective_fps: Option<f64>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -329,6 +354,8 @@ pub struct SessionStatus {
     #[serde(default)]
     pub pulse: Option<LivePulseStatus>,
     #[serde(default)]
+    pub rpm_tach: Option<RpmTachReport>,
+    #[serde(default)]
     pub device: String,
     #[serde(default)]
     pub device_message: String,
@@ -407,6 +434,8 @@ pub struct VideoSettings {
     #[serde(default = "default_motion")]
     pub mode: String,
     #[serde(default = "default_auto")]
+    pub device: String,
+    #[serde(default = "default_auto")]
     pub rppg_method: String,
     #[serde(default = "default_true")]
     pub adaptive_gain: bool,
@@ -424,6 +453,8 @@ pub struct VideoSettings {
     pub margin: u32,
     #[serde(default = "default_max_shift")]
     pub max_shift: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub white_marker_roi: Option<[f64; 4]>,
 }
 
 impl Default for VideoSettings {
@@ -432,6 +463,7 @@ impl Default for VideoSettings {
             zero_phase: false,
             method: "linear".into(),
             mode: "motion".into(),
+            device: "auto".into(),
             rppg_method: "auto".into(),
             adaptive_gain: true,
             gains: vec![5, 10, 20],
@@ -441,6 +473,7 @@ impl Default for VideoSettings {
             stabilize: true,
             margin: 20,
             max_shift: 18,
+            white_marker_roi: None,
         }
     }
 }
@@ -496,6 +529,10 @@ pub struct VideoJobStatus {
     pub settings: Option<VideoSettings>,
     #[serde(default)]
     pub pulse_report: Option<OfflinePulseReport>,
+    #[serde(default)]
+    pub rpm_report: Option<RpmTachReport>,
+    #[serde(default)]
+    pub active_device: String,
 }
 
 // ============================================================================
@@ -657,13 +694,33 @@ pub struct AnalysisDetail {
 // ============================================================================
 
 #[derive(Debug, Clone, Serialize)]
+pub struct FromVideoJobPayload {
+    pub job_id: String,
+    pub filename: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gain: Option<u32>,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct MLAnomalyPayload {
     pub baseline_run_ids: Vec<String>,
-    pub test_run_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub test_run_id: Option<String>,
     pub epochs: u32,
     pub threshold_pct: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub save_model_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct MLSavePendingPayload {
+    pub trained_token: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct MLVerifyRecordingPayload {
+    pub recording_id: String,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -693,6 +750,8 @@ pub struct SavedModelSummary {
     pub test_accuracy_pct: Option<f64>,
     #[serde(default)]
     pub macro_f1_pct: Option<f64>,
+    #[serde(default)]
+    pub pipeline_config: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -712,6 +771,10 @@ pub struct SavedModelPredictResponse {
     pub model_id: String,
     pub model_name: String,
     pub result: serde_json::Value,
+    #[serde(default)]
+    pub analysis_run_id: Option<String>,
+    #[serde(default)]
+    pub magnified_with_saved_settings: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -772,6 +835,14 @@ pub struct MLAnomalyResult {
     pub test_mean_score: f64,
     #[serde(default)]
     pub anomaly_pct: f64,
+    #[serde(default)]
+    pub match_pct: f64,
+    #[serde(default)]
+    pub baseline_peak_hz: Option<f64>,
+    #[serde(default)]
+    pub test_peak_hz: Option<f64>,
+    #[serde(default)]
+    pub trained_token: Option<String>,
     #[serde(default)]
     pub verdict: String,
     #[serde(default)]

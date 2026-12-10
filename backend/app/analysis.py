@@ -16,6 +16,7 @@ from scipy.signal import detrend, find_peaks, welch
 
 from .capture import validate_roi
 from .recording import recording_paths
+from . import video_jobs
 
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSES_DIR = ROOT / ".runtime" / "analyses"
@@ -50,7 +51,7 @@ def _extract_first_frame(video_path: Path, left_half_only: bool = False) -> tupl
         cap.release()
 
 
-def save_upload_preview(upload_id: str, video_path: Path, filename: str) -> dict:
+def save_upload_preview(upload_id: str, video_path: Path, filename: str, mag_config: dict | None = None) -> dict:
     folder = UPLOADS_DIR / upload_id
     frame, info = _extract_first_frame(video_path)
     preview_path = folder / "preview.jpg"
@@ -65,8 +66,23 @@ def save_upload_preview(upload_id: str, video_path: Path, filename: str) -> dict
         "created": time.time(),
         **info,
     }
+    if mag_config is not None:
+        meta["mag_config"] = mag_config
     (folder / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return meta
+
+
+def import_video_job_output(job_id: str, filename: str, gain: int | None = None) -> dict:
+    """Import a processed output clip from Process Video into Vibration Analysis, preserving its magnification settings."""
+    src_path = video_jobs.file_path(job_id, filename)
+    mag_config = video_jobs.job_mag_config(job_id, gain=gain)
+    upload_id, destination = create_upload_slot(filename)
+    try:
+        shutil.copy2(src_path, destination)
+        return save_upload_preview(upload_id, destination, filename, mag_config=mag_config)
+    except Exception:
+        shutil.rmtree(destination.parent, ignore_errors=True)
+        raise
 
 
 def create_upload_slot(filename: str) -> tuple[str, Path]:
@@ -504,6 +520,7 @@ def run_and_save_analysis(
     left_half_only = False
     timestamps_path = None
     source_name = source_id
+    mag_config: dict | None = None
 
     if source_type == "recording":
         paths = recording_paths(source_id)
@@ -515,6 +532,12 @@ def run_and_save_analysis(
             try:
                 meta = json.loads(paths["meta"].read_text(encoding="utf-8"))
                 left_half_only = meta.get("mode", "side_by_side") == "side_by_side"
+                if meta.get("live_config"):
+                    mag_config = {
+                        "source": "live",
+                        "live_config": meta["live_config"],
+                        "rois": meta.get("rois"),
+                    }
             except (OSError, json.JSONDecodeError):
                 pass
         source_name = f"recording-{source_id[:8]}.mp4"
@@ -530,6 +553,8 @@ def run_and_save_analysis(
         if not video_path.is_file():
             raise ValueError("Uploaded video file is missing")
         source_name = meta.get("filename", source_id)
+        if isinstance(meta.get("mag_config"), dict):
+            mag_config = meta["mag_config"]
 
     computed = track_video_displacements(
         video_path=video_path,
@@ -580,6 +605,7 @@ def run_and_save_analysis(
         "reference_roi": validate_roi(reference_roi, "Reference") if reference_roi is not None else None,
         "start_s": start_s,
         "end_s": end_s,
+        "mag_config": mag_config,
         "units": "pixels",
         **computed,
     }

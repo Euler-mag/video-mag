@@ -16,6 +16,7 @@ import numpy as np
 
 from .evm import Magnifier, demo_frame
 from .recording import Recording
+from .tachometer import LiveOpticalTachometer
 
 cv2.setNumThreads(2)
 
@@ -141,7 +142,8 @@ class Session:
         self.revision = 0
         self.filter_revision = 0
         self.change_log: deque = deque(maxlen=30)
-        self.rois: dict[str, list[float] | None] = {"target": None, "reference": None}
+        self.rois: dict[str, list[float] | None] = {"target": None, "reference": None, "white_marker": None}
+        self.tachometer = LiveOpticalTachometer()
         self.state, self.error, self.source = "idle", None, None
         self.fps, self.count, self.clipping = 0.0, 0, 0.0
         self.recording = None
@@ -201,6 +203,7 @@ class Session:
                 "change_log": list(self.change_log),
                 "sweep": sweep_status,
                 "pulse": dict(self.pulse) if self.pulse is not None else None,
+                "rpm_tach": self.tachometer.snapshot(),
                 "device": self.device,
                 "device_message": self.device_message,
                 "recording": self.recording is not None,
@@ -265,14 +268,26 @@ class Session:
                 target["fps"] = self.config["fps"]
         return self.configure(target, actor=actor, reason=reason)
 
-    def set_rois(self, target=None, reference=None, clear_target: bool = False, clear_reference: bool = False):
+    def set_rois(
+        self,
+        target=None,
+        reference=None,
+        white_marker=None,
+        clear_target: bool = False,
+        clear_reference: bool = False,
+        clear_white_marker: bool = False,
+    ):
         validated_target = None if clear_target else validate_roi(target, "Target")
         validated_ref = None if clear_reference else validate_roi(reference, "Reference")
+        validated_wm = None if clear_white_marker else validate_roi(white_marker, "White Marker")
         with self.lock:
             if clear_target or target is not None:
                 self.rois["target"] = validated_target
             if clear_reference or reference is not None:
                 self.rois["reference"] = validated_ref
+            if clear_white_marker or white_marker is not None:
+                self.rois["white_marker"] = validated_wm
+                self.tachometer.reset()
         return self.status()
 
     def get_preview_samples(self, kind: str = "amplified", count: int = 3, enforce_rate_limit: bool = True) -> dict:
@@ -365,7 +380,12 @@ class Session:
             if self.recording is not None or self.recording_stopping:
                 raise ValueError("A recording is already in progress")
             self.last_recording = None
-            self.recording = Recording(self.config["fps"], mode=mode)
+            self.recording = Recording(
+                self.config["fps"],
+                mode=mode,
+                live_config=dict(self.config),
+                rois=dict(self.rois),
+            )
         return self.status()
 
     def stop_recording(self):
@@ -488,6 +508,9 @@ class Session:
                     current_revision = self.filter_revision
                     settings_revision = self.revision
                     target_roi = list(self.rois["target"]) if self.rois.get("target") is not None else None
+                    white_marker_roi = (
+                        list(self.rois["white_marker"]) if self.rois.get("white_marker") is not None else None
+                    )
                     listener = self._frame_listener
                 if revision != current_revision or (previous is not None and now - previous > .25):
                     choice = config.get("device", "auto")
@@ -558,6 +581,7 @@ class Session:
                 processing_start = time.monotonic()
                 output = processor.process(frame)
                 processing_ms = (time.monotonic() - processing_start) * 1000
+                self.tachometer.update(frame, now, white_marker_roi, config.get("fps", 30.0))
                 clipping = processor.clipped
                 pulse_snapshot = dict(processor.pulse_status) if hasattr(processor, "pulse_status") else None
                 if listener is not None:

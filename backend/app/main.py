@@ -71,8 +71,10 @@ class ResetSettingsRequest(BaseModel):
 class RoiUpdate(BaseModel):
     target: list[float] | None = None
     reference: list[float] | None = None
+    white_marker: list[float] | None = None
     clear_target: bool = False
     clear_reference: bool = False
+    clear_white_marker: bool = False
 
 
 class RecordingStart(BaseModel):
@@ -107,11 +109,26 @@ class AnalysisRunRequest(BaseModel):
 
 class MLAnomalyRequest(BaseModel):
     baseline_run_ids: list[str] = Field(..., min_length=1)
-    test_run_id: str
+    test_run_id: str | None = None
     window_s: float = Field(default=2.0, ge=0.25, le=8.0, allow_inf_nan=False)
     epochs: int = Field(default=80, ge=20, le=300)
     threshold_pct: float = Field(default=95.0, ge=80.0, le=99.5, allow_inf_nan=False)
     save_model_name: str | None = None
+
+
+class FromVideoJobRequest(BaseModel):
+    job_id: str
+    filename: str
+    gain: int | None = None
+
+
+class MLSavePendingModelRequest(BaseModel):
+    trained_token: str
+    name: str
+
+
+class MLVerifyRecordingRequest(BaseModel):
+    recording_id: str
 
 
 class MLLabeledRun(BaseModel):
@@ -139,8 +156,9 @@ class MLSpectrogramRequest(BaseModel):
 
 class VideoSettings(BaseModel):
     zero_phase: bool = False
-    method: Literal["linear", "phase", "pulse"] = "linear"
+    method: Literal["linear", "riesz", "phase", "pulse"] = "linear"
     mode: Literal["color", "motion"] = "motion"
+    device: Literal["auto", "cuda", "cpu"] = "auto"
     rppg_method: Literal["auto", "pos", "chrom"] = "auto"
     adaptive_gain: bool = True
     gains: list[int] = Field(default_factory=lambda: [5, 10, 20], min_length=1, max_length=3)
@@ -150,15 +168,16 @@ class VideoSettings(BaseModel):
     stabilize: bool = True
     margin: int = Field(default=20, ge=0, le=50)
     max_shift: int = Field(default=18, ge=1, le=30)
+    white_marker_roi: list[float] | None = None
 
     @model_validator(mode="after")
     def valid_gains(self):
-        if self.method == "phase" and self.mode != "motion":
-            raise ValueError("Phase magnification requires motion mode")
+        if self.method in {"phase", "riesz"} and self.mode != "motion":
+            raise ValueError("Phase / Riesz magnification requires motion mode")
         if self.method == "pulse" and self.mode != "color":
             raise ValueError("Pulse-guided magnification requires color mode")
         if self.zero_phase and self.mode == "motion" and self.method != "phase":
-            raise ValueError("Zero-phase motion filtering requires phase motion mode")
+            raise ValueError("Zero-phase motion filtering requires Steerable phase motion mode")
         if len(set(self.gains)) != len(self.gains) or any(not 0 <= gain <= 100 for gain in self.gains):
             raise ValueError("Choose distinct gains between 0 and 100")
         return self
@@ -220,8 +239,10 @@ def update_rois(values: RoiUpdate):
         session.set_rois,
         target=values.target,
         reference=values.reference,
+        white_marker=values.white_marker,
         clear_target=values.clear_target,
         clear_reference=values.clear_reference,
+        clear_white_marker=values.clear_white_marker,
     )
 
 
@@ -342,6 +363,19 @@ def upload_analysis_preview(upload_id: str):
     return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
+@app.post("/api/analyses/from-video-job")
+async def import_analysis_from_video_job(values: FromVideoJobRequest):
+    try:
+        return await asyncio.to_thread(
+            analysis.import_video_job_output,
+            values.job_id,
+            values.filename,
+            values.gain,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
 @app.post("/api/analyses/run")
 async def run_analysis(values: AnalysisRunRequest):
     try:
@@ -421,12 +455,73 @@ def ml_list_models():
     return {"models": ml_diagnostics.list_saved_models()}
 
 
+@app.post("/api/ml/models/save")
+async def ml_save_pending_model(values: MLSavePendingModelRequest):
+    try:
+        return await asyncio.to_thread(
+            ml_diagnostics.save_pending_model,
+            values.trained_token,
+            values.name,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
 @app.post("/api/ml/models/{model_id}/predict")
 async def ml_predict_saved_model(model_id: str, values: MLModelPredictRequest):
     try:
         return await asyncio.to_thread(ml_diagnostics.predict_with_saved_model, model_id, values.run_id)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
+
+
+@app.post("/api/ml/models/{model_id}/verify-recording")
+async def ml_verify_recording(model_id: str, values: MLVerifyRecordingRequest):
+    try:
+        return await asyncio.to_thread(
+            ml_diagnostics.verify_recording_with_model,
+            model_id,
+            values.recording_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.post("/api/ml/models/{model_id}/verify-upload")
+async def ml_verify_upload(model_id: str, request: Request):
+    import shutil
+    import tempfile
+    from pathlib import Path
+
+    filename = request.query_params.get("filename", "") or "verify.mp4"
+    ext = Path(filename).suffix.lower() or ".mp4"
+    if ext not in analysis.ALLOWED_EXTENSIONS:
+        raise HTTPException(400, "Choose an MP4, MOV, MKV, AVI, or M4V video")
+
+    tmp_dir = Path(tempfile.mkdtemp(prefix="videomag_verify_"))
+    tmp_src = tmp_dir / f"source{ext}"
+    written = 0
+    try:
+        with tmp_src.open("wb") as output:
+            async for chunk in request.stream():
+                written += len(chunk)
+                if written > 2 * 1024 * 1024 * 1024:
+                    raise HTTPException(413, "Video exceeds the 2 GB upload limit")
+                output.write(chunk)
+        if written == 0:
+            raise HTTPException(400, "The selected video is empty")
+        return await asyncio.to_thread(
+            ml_diagnostics.verify_upload_with_model,
+            model_id,
+            tmp_src,
+            filename,
+        )
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 @app.delete("/api/ml/models/{model_id}")

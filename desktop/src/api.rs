@@ -248,6 +248,23 @@ impl ApiClient {
         Self::parse_response(resp)
     }
 
+    pub fn import_video_job_to_analysis(
+        &self,
+        job_id: &str,
+        filename: &str,
+        gain: Option<u32>,
+    ) -> Result<UploadMeta, String> {
+        self.post_json(
+            "/api/analyses/from-video-job",
+            Some(&FromVideoJobPayload {
+                job_id: job_id.to_string(),
+                filename: filename.to_string(),
+                gain,
+            }),
+            true,
+        )
+    }
+
     pub fn fetch_jpeg_bytes(&self, path: &str) -> Result<Vec<u8>, String> {
         let resp = self
             .http
@@ -299,6 +316,65 @@ impl ApiClient {
     pub fn list_ml_models(&self) -> Result<Vec<SavedModelSummary>, String> {
         let list: SavedModelsList = self.get_json("/api/ml/models")?;
         Ok(list.models)
+    }
+
+    pub fn save_pending_ml_model(
+        &self,
+        trained_token: &str,
+        name: &str,
+    ) -> Result<SavedModelSummary, String> {
+        self.post_json(
+            "/api/ml/models/save",
+            Some(&MLSavePendingPayload {
+                trained_token: trained_token.to_string(),
+                name: name.to_string(),
+            }),
+            false,
+        )
+    }
+
+    pub fn verify_recording_with_model(
+        &self,
+        model_id: &str,
+        recording_id: &str,
+    ) -> Result<SavedModelPredictResponse, String> {
+        self.post_json(
+            &format!(
+                "/api/ml/models/{}/verify-recording",
+                urlencoding::encode(model_id)
+            ),
+            Some(&MLVerifyRecordingPayload {
+                recording_id: recording_id.to_string(),
+            }),
+            true,
+        )
+    }
+
+    pub fn verify_upload_with_model(
+        &self,
+        model_id: &str,
+        file_path: &Path,
+    ) -> Result<SavedModelPredictResponse, String> {
+        let filename = file_path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .ok_or_else(|| "Invalid filename".to_string())?;
+        let url = format!(
+            "{}/api/ml/models/{}/verify-upload?filename={}",
+            self.base_url,
+            urlencoding::encode(model_id),
+            urlencoding::encode(filename),
+        );
+        let file = fs::File::open(file_path)
+            .map_err(|e| format!("Could not open video file {}: {e}", file_path.display()))?;
+        let resp = self
+            .long_http
+            .post(url)
+            .header("Content-Type", "application/octet-stream")
+            .body(reqwest::blocking::Body::new(file))
+            .send()
+            .map_err(|e| format!("Verify upload failed: {e}"))?;
+        Self::parse_response(resp)
     }
 
     pub fn predict_saved_ml_model(
@@ -522,8 +598,10 @@ mod e2e_tests {
             .update_rois(&RoiUpdatePayload {
                 target: Some([0.55, 0.25, 0.3, 0.5]),
                 reference: Some([0.05, 0.05, 0.15, 0.2]),
+                white_marker: None,
                 clear_target: false,
                 clear_reference: false,
+                clear_white_marker: false,
             })
             .expect("update rois");
         assert!(st.rois.target.is_some());
@@ -571,7 +649,7 @@ mod e2e_tests {
         let anom = api
             .run_ml_anomaly(&MLAnomalyPayload {
                 baseline_run_ids: vec![ana.id.clone()],
-                test_run_id: ana.id.clone(),
+                test_run_id: Some(ana.id.clone()),
                 epochs: 20,
                 threshold_pct: 95.0,
                 save_model_name: Some("E2E Saved AE".into()),
