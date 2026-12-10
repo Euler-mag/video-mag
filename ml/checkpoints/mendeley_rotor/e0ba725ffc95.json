@@ -1,0 +1,80 @@
+{
+  "id": "e0ba725ffc95",
+  "name": "Mendeley Rotor Speed Classifier (1000/2000/3000 RPM)",
+  "kind": "classifier",
+  "format": "npz",
+  "file_name": "e0ba725ffc95.npz",
+  "file_size_bytes": 4260,
+  "architecture": "Softmax MLP (14 \u2192 16 \u2192 3)",
+  "backend": "NumPy CPU (MLP)",
+  "created_at": 1796796711.57,
+  "window_s": 0.45,
+  "classes": [
+    "1000 RPM",
+    "2000 RPM",
+    "3000 RPM"
+  ],
+  "train_accuracy_pct": 100.0,
+  "test_accuracy_pct": 100.0,
+  "macro_f1_pct": 100.0,
+  "ckpt_extras": {
+    "classes": [
+      "1000 RPM",
+      "2000 RPM",
+      "3000 RPM"
+    ],
+    "train_accuracy_pct": 100.0,
+    "test_accuracy_pct": 100.0,
+    "macro_f1_pct": 100.0,
+    "feature_importance": [
+      {
+        "feature": "peak_hz",
+        "label": "Dominant Freq (Hz)",
+        "importance": 0.019,
+        "importance_pct": 100.0
+      },
+      {
+        "feature": "spectral_centroid",
+        "label": "Spectral Centroid",
+        "importance": 0.0077,
+        "importance_pct": 40.5
+      },
+      {
+        "feature": "p2p_x",
+        "label": "Peak-to-Peak X",
+        "importance": 0.003,
+        "importance_pct": 15.8
+      },
+      {
+        "feature": "spectral_entropy",
+        "label": "Spectral Entropy",
+        "importance": 0.0019,
+        "importance_pct": 10.0
+      },
+      {
+        "feature": "rms_y",
+        "label": "RMS Y (px)",
+        "importance": 0.0017,
+        "importance_pct": 8.9
+      },
+      {
+        "feature": "rms_total",
+        "label": "Total RMS (px)",
+        "importance": 0.0016,
+        "importance_pct": 8.4
+      },
+      {
+        "feature": "xy_anisotropy",
+        "label": "X/Y Anisotropy",
+        "importance": 0.0013,
+        "importance_pct": 6.8
+      },
+      {
+        "feature": "p2p_y",
+        "label": "Peak-to-Peak Y",
+        "importance": 0.001,
+        "importance_pct": 5.3
+      }
+    ]
+  }
+}

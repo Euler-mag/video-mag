@@ -179,6 +179,41 @@ def _window_features_one(xw: np.ndarray, yw: np.ndarray, fs: float) -> np.ndarra
     ], dtype=np.float64)
 
 
+def _extract_window_features_with_bounds(
+    t: np.ndarray,
+    x: np.ndarray,
+    y: np.ndarray,
+    fs: float,
+    window_s: float = 2.0,
+    hop_ratio: float = 0.25,
+) -> tuple[np.ndarray, np.ndarray, float, list[int], list[int]]:
+    """Slice (t, x, y) into overlapping windows and return (X, center_times, actual_window_s, starts, ends)."""
+    n = len(t)
+    duration = float(t[-1] - t[0]) if n > 1 else 0.0
+    # Allow shorter minimum windows on high-speed (>=100 Hz) video so 1s clips retain fine temporal resolution
+    min_win_floor = 0.25 if fs >= 100.0 else 0.4
+    eff_win_s = min(float(window_s), max(min_win_floor, duration * 0.45))
+    win_n = max(16, min(n - 4, int(round(eff_win_s * fs))))
+    hop_n = max(1, int(round(win_n * hop_ratio)))
+    # Ensure at least ~8 windows when clip is short
+    if (n - win_n) // hop_n + 1 < 8 and n > win_n + 4:
+        hop_n = max(1, (n - win_n) // 8)
+
+    feats = []
+    centers = []
+    starts: list[int] = []
+    ends: list[int] = []
+    for start in range(0, n - win_n + 1, hop_n):
+        end = start + win_n
+        feats.append(_window_features_one(x[start:end], y[start:end], fs))
+        centers.append(0.5 * (t[start] + t[end - 1]))
+        starts.append(start)
+        ends.append(end)
+    if len(feats) < 4:
+        raise ValueError("Recording is too short to form enough ML windows (need at least ~1.5 s)")
+    return np.stack(feats, axis=0), np.asarray(centers, dtype=np.float64), round(win_n / fs, 2), starts, ends
+
+
 def extract_window_features(
     t: np.ndarray,
     x: np.ndarray,
@@ -188,25 +223,10 @@ def extract_window_features(
     hop_ratio: float = 0.25,
 ) -> tuple[np.ndarray, np.ndarray, float]:
     """Slice (t, x, y) into overlapping windows and return (X [N, D], center_times [N], actual_window_s)."""
-    n = len(t)
-    duration = float(t[-1] - t[0]) if n > 1 else 0.0
-    # Clamp window length cleanly so short clips still yield >= 8 windows
-    eff_win_s = min(float(window_s), max(0.4, duration * 0.45))
-    win_n = max(16, min(n - 4, int(round(eff_win_s * fs))))
-    hop_n = max(1, int(round(win_n * hop_ratio)))
-    # Ensure at least ~8 windows when clip is short
-    if (n - win_n) // hop_n + 1 < 8 and n > win_n + 4:
-        hop_n = max(1, (n - win_n) // 8)
-
-    feats = []
-    centers = []
-    for start in range(0, n - win_n + 1, hop_n):
-        end = start + win_n
-        feats.append(_window_features_one(x[start:end], y[start:end], fs))
-        centers.append(0.5 * (t[start] + t[end - 1]))
-    if len(feats) < 4:
-        raise ValueError("Recording is too short to form enough ML windows (need at least ~1.5 s)")
-    return np.stack(feats, axis=0), np.asarray(centers, dtype=np.float64), round(win_n / fs, 2)
+    feats, centers, actual_win_s, _, _ = _extract_window_features_with_bounds(
+        t, x, y, fs, window_s=window_s, hop_ratio=hop_ratio
+    )
+    return feats, centers, actual_win_s
 
 
 # ---------------------------------------------------------------------------
@@ -425,8 +445,8 @@ def run_anomaly_detection(
         raise ValueError("Epochs must be between 20 and 300")
     if not (80.0 <= threshold_pct <= 99.5):
         raise ValueError("Threshold percentile must be between 80 and 99.5")
-    if not (0.5 <= window_s <= 8.0):
-        raise ValueError("Window duration must be between 0.5 and 8 seconds")
+    if not (0.25 <= window_s <= 8.0):
+        raise ValueError("Window duration must be between 0.25 and 8 seconds")
 
     base_feats_list = []
     base_labels = []
@@ -585,6 +605,8 @@ def run_state_classifier(
         raise ValueError("Provide at least 2 labeled runs across >= 2 distinct classes")
     if not (20 <= epochs <= 400):
         raise ValueError("Epochs must be between 20 and 400")
+    if not (0.25 <= window_s <= 8.0):
+        raise ValueError("Window duration must be between 0.25 and 8 seconds")
 
     clean_pairs = []
     for item in labeled_runs:
@@ -604,17 +626,30 @@ def run_state_classifier(
 
     for rid, lbl in clean_pairs:
         t, x, y, fs, _ = load_run_trace(rid)
-        feats, _, w_used = extract_window_features(t, x, y, fs, window_s=window_s)
+        feats, _, w_used, starts, ends = _extract_window_features_with_bounds(t, x, y, fs, window_s=window_s)
         actual_win_s = w_used
         n_w = len(feats)
-        # Honest chronological split with a 1-window guard gap (prevents overlapping-window leakage!)
-        split = max(2, int(round(n_w * 0.65)))
-        guard = 2 if n_w >= 10 else (1 if n_w >= 6 else 0)
-        te_start = min(n_w - 1, split + guard)
-        x_tr_list.append(feats[:split])
-        y_tr_list.append(np.full(split, class_to_idx[lbl], dtype=np.int64))
-        x_te_list.append(feats[te_start:])
-        y_te_list.append(np.full(n_w - te_start, class_to_idx[lbl], dtype=np.int64))
+        # Honest chronological split with strictly zero frame overlap (end(train) <= start(test))
+        # whenever the clip has >= 2 full window lengths; falls back cleanly only on ultra-short clips.
+        if starts[-1] >= ends[0]:
+            cut_sample = min(max(int(round(len(t) * 0.65)), ends[0]), starts[-1])
+            tr_idx = [i for i, e in enumerate(ends) if e <= cut_sample]
+            te_idx = [i for i, s in enumerate(starts) if s >= cut_sample]
+            if not tr_idx or not te_idx:
+                tr_idx = [0]
+                te_idx = [i for i, s in enumerate(starts) if s >= ends[0]] or [n_w - 1]
+            x_tr_list.append(feats[tr_idx])
+            y_tr_list.append(np.full(len(tr_idx), class_to_idx[lbl], dtype=np.int64))
+            x_te_list.append(feats[te_idx])
+            y_te_list.append(np.full(len(te_idx), class_to_idx[lbl], dtype=np.int64))
+        else:
+            split = max(2, int(round(n_w * 0.65)))
+            guard = 2 if n_w >= 10 else (1 if n_w >= 6 else 0)
+            te_start = min(n_w - 1, split + guard)
+            x_tr_list.append(feats[:split])
+            y_tr_list.append(np.full(split, class_to_idx[lbl], dtype=np.int64))
+            x_te_list.append(feats[te_start:])
+            y_te_list.append(np.full(n_w - te_start, class_to_idx[lbl], dtype=np.int64))
 
     x_tr = np.vstack(x_tr_list)
     y_tr = np.concatenate(y_tr_list)
@@ -741,7 +776,7 @@ def run_state_classifier(
     return {
         "backend": backend_name,
         "architecture": f"Softmax MLP (14 → 16 → {n_c})",
-        "split_method": "Chronological time-blocked holdout (65% train / guard gap / test)",
+        "split_method": "Chronological zero-overlap time-blocked holdout (train ends <= test starts)",
         "classes": classes,
         "train_windows": len(x_tr),
         "test_windows": len(x_te),

@@ -1,0 +1,27 @@
+{
+  "id": "5c94761fccd2",
+  "name": "Mendeley Non-Resonant Baseline Autoencoder",
+  "kind": "autoencoder",
+  "format": "npz",
+  "file_name": "5c94761fccd2.npz",
+  "file_size_bytes": 6590,
+  "architecture": "Autoencoder (14 \u2192 8 \u2192 3 \u2192 8 \u2192 14)",
+  "backend": "NumPy CPU (Autoencoder)",
+  "created_at": 1796796711.2,
+  "window_s": 0.45,
+  "threshold": 0.355,
+  "baseline_labels": [
+    "Rotor \u00b7 1000 RPM \u00b7 Unb1",
+    "Rotor \u00b7 3000 RPM \u00b7 Unb1"
+  ],
+  "baseline_windows": 18,
+  "ckpt_extras": {
+    "threshold": 0.354974354632491,
+    "threshold_pct": 95.0,
+    "baseline_mean_score": 0.0020312085537291203,
+    "baseline_labels": [
+      "Rotor \u00b7 1000 RPM \u00b7 Unb1",
+      "Rotor \u00b7 3000 RPM \u00b7 Unb1"
+    ]
+  }
+}

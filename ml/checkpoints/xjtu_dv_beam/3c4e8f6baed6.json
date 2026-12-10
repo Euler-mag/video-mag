@@ -1,0 +1,80 @@
+{
+  "id": "3c4e8f6baed6",
+  "name": "XJTU-DV-Beam Bias Setup Classifier (Set 1/2/3)",
+  "kind": "classifier",
+  "format": "npz",
+  "file_name": "3c4e8f6baed6.npz",
+  "file_size_bytes": 4260,
+  "architecture": "Softmax MLP (14 \u2192 16 \u2192 3)",
+  "backend": "NumPy CPU (MLP)",
+  "created_at": 1796805457.55,
+  "window_s": 1.0,
+  "classes": [
+    "Setup 1",
+    "Setup 2",
+    "Setup 3"
+  ],
+  "train_accuracy_pct": 91.7,
+  "test_accuracy_pct": 51.3,
+  "macro_f1_pct": 44.0,
+  "ckpt_extras": {
+    "classes": [
+      "Setup 1",
+      "Setup 2",
+      "Setup 3"
+    ],
+    "train_accuracy_pct": 91.7,
+    "test_accuracy_pct": 51.3,
+    "macro_f1_pct": 44.0,
+    "feature_importance": [
+      {
+        "feature": "xy_anisotropy",
+        "label": "X/Y Anisotropy",
+        "importance": 2.1966,
+        "importance_pct": 100.0
+      },
+      {
+        "feature": "rms_y",
+        "label": "RMS Y (px)",
+        "importance": 0.9228,
+        "importance_pct": 42.0
+      },
+      {
+        "feature": "peak_hz",
+        "label": "Dominant Freq (Hz)",
+        "importance": 0.1774,
+        "importance_pct": 8.1
+      },
+      {
+        "feature": "low_band_ratio",
+        "label": "Low-Band Energy",
+        "importance": 0.0728,
+        "importance_pct": 3.3
+      },
+      {
+        "feature": "high_band_ratio",
+        "label": "High-Band Energy",
+        "importance": 0.0658,
+        "importance_pct": 3.0
+      },
+      {
+        "feature": "spectral_entropy",
+        "label": "Spectral Entropy",
+        "importance": 0.0375,
+        "importance_pct": 1.7
+      },
+      {
+        "feature": "p2p_y",
+        "label": "Peak-to-Peak Y",
+        "importance": 0.0363,
+        "importance_pct": 1.7
+      },
+      {
+        "feature": "crest_factor",
+        "label": "Crest Factor",
+        "importance": 0.0331,
+        "importance_pct": 1.5
+      }
+    ]
+  }
+}

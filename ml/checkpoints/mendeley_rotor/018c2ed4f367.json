@@ -1,0 +1,78 @@
+{
+  "id": "018c2ed4f367",
+  "name": "Mendeley Critical-Speed Resonance Classifier",
+  "kind": "classifier",
+  "format": "npz",
+  "file_name": "018c2ed4f367.npz",
+  "file_size_bytes": 4124,
+  "architecture": "Softmax MLP (14 \u2192 16 \u2192 2)",
+  "backend": "NumPy CPU (MLP)",
+  "created_at": 1796796711.45,
+  "window_s": 0.45,
+  "classes": [
+    "Critical Resonance (2000 RPM)",
+    "Normal Non-Resonant"
+  ],
+  "train_accuracy_pct": 100.0,
+  "test_accuracy_pct": 100.0,
+  "macro_f1_pct": 100.0,
+  "ckpt_extras": {
+    "classes": [
+      "Critical Resonance (2000 RPM)",
+      "Normal Non-Resonant"
+    ],
+    "train_accuracy_pct": 100.0,
+    "test_accuracy_pct": 100.0,
+    "macro_f1_pct": 100.0,
+    "feature_importance": [
+      {
+        "feature": "rms_y",
+        "label": "RMS Y (px)",
+        "importance": 0.0042,
+        "importance_pct": 100.0
+      },
+      {
+        "feature": "p2p_y",
+        "label": "Peak-to-Peak Y",
+        "importance": 0.0027,
+        "importance_pct": 64.3
+      },
+      {
+        "feature": "peak_amp",
+        "label": "Peak Amplitude (px)",
+        "importance": 0.0013,
+        "importance_pct": 31.0
+      },
+      {
+        "feature": "rms_total",
+        "label": "Total RMS (px)",
+        "importance": 0.0012,
+        "importance_pct": 28.6
+      },
+      {
+        "feature": "xy_anisotropy",
+        "label": "X/Y Anisotropy",
+        "importance": 0.0006,
+        "importance_pct": 14.3
+      },
+      {
+        "feature": "crest_factor",
+        "label": "Crest Factor",
+        "importance": 0.0004,
+        "importance_pct": 9.5
+      },
+      {
+        "feature": "spectral_entropy",
+        "label": "Spectral Entropy",
+        "importance": 0.0004,
+        "importance_pct": 9.5
+      },
+      {
+        "feature": "spectral_centroid",
+        "label": "Spectral Centroid",
+        "importance": 0.0002,
+        "importance_pct": 4.8
+      }
+    ]
+  }
+}

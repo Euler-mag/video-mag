@@ -1,0 +1,25 @@
+{
+  "id": "b0909d10dabe",
+  "name": "Mendeley Nominal 3000 RPM Unb1 Autoencoder",
+  "kind": "autoencoder",
+  "format": "npz",
+  "file_name": "b0909d10dabe.npz",
+  "file_size_bytes": 6086,
+  "architecture": "Autoencoder (14 \u2192 8 \u2192 3 \u2192 8 \u2192 14)",
+  "backend": "NumPy CPU (Autoencoder)",
+  "created_at": 1796796711.15,
+  "window_s": 0.45,
+  "threshold": 0.3524,
+  "baseline_labels": [
+    "Rotor \u00b7 3000 RPM \u00b7 Unb1"
+  ],
+  "baseline_windows": 9,
+  "ckpt_extras": {
+    "threshold": 0.35236429379059026,
+    "threshold_pct": 95.0,
+    "baseline_mean_score": 0.000981485148660193,
+    "baseline_labels": [
+      "Rotor \u00b7 3000 RPM \u00b7 Unb1"
+    ]
+  }
+}

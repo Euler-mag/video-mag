@@ -1294,9 +1294,114 @@ mod ui_smoke_tests {
                 );
             }
 
-            // Exercise all 3 ML sub-tabs too
+            // Exercise all 4 ML sub-tabs too (including Saved Models with .npz checkpoints & inference-only payloads)
             app.tab = WorkspaceTab::Ml;
-            for sub in [MlSubTab::Anomaly, MlSubTab::Classify, MlSubTab::Spectrogram] {
+            app.ml.saved_models = vec![
+                SavedModelSummary {
+                    id: "8f98a36f143f".into(),
+                    name: "Mendeley Rotor Speed Classifier (1000/2000/3000 RPM)".into(),
+                    kind: "classifier".into(),
+                    format: "npz".into(),
+                    file_name: "8f98a36f143f.npz".into(),
+                    file_size_bytes: 4260,
+                    architecture: "Softmax MLP (14 → 16 → 3)".into(),
+                    backend: "NumPy CPU (MLP)".into(),
+                    created_at: 1796795251.2,
+                    window_s: 0.45,
+                    classes: vec!["1000 RPM".into(), "2000 RPM".into(), "3000 RPM".into()],
+                    threshold: None,
+                    test_accuracy_pct: Some(100.0),
+                    macro_f1_pct: Some(100.0),
+                },
+                SavedModelSummary {
+                    id: "7a64033a6a1e".into(),
+                    name: "Mendeley Nominal 3000 RPM Unb1 Autoencoder".into(),
+                    kind: "autoencoder".into(),
+                    format: "npz".into(),
+                    file_name: "7a64033a6a1e.npz".into(),
+                    file_size_bytes: 6086,
+                    architecture: "Autoencoder (14 → 8 → 3 → 8 → 14)".into(),
+                    backend: "NumPy CPU (Autoencoder)".into(),
+                    created_at: 1796795250.42,
+                    window_s: 0.45,
+                    classes: vec![],
+                    threshold: Some(0.3524),
+                    test_accuracy_pct: None,
+                    macro_f1_pct: None,
+                },
+            ];
+            app.ml.anomaly_result = Some(MLAnomalyResult {
+                backend: "NumPy CPU · 7a64033a6a1e.npz".into(),
+                architecture: "Autoencoder (14 → 8 → 3 → 8 → 14)".into(),
+                test_label: "Rotor · 2000 RPM · Unb2".into(),
+                baseline_windows: 9,
+                test_windows: 9,
+                threshold: 0.3524,
+                baseline_mean_score: 0.001,
+                test_mean_score: 38.5895,
+                anomaly_pct: 100.0,
+                verdict: "anomaly_detected".into(),
+                loss_curve: vec![], // Inference-only returns empty loss_curve
+                timeline: vec![AnomalyTimelinePoint {
+                    time_s: 0.25,
+                    score: 38.5,
+                    is_anomaly: true,
+                }],
+                pca: PcaProjection {
+                    explained_var_pct: vec![92.1, 5.4],
+                    baseline: vec![[-1.2, 0.1]],
+                    test: vec![PcaTestPoint(4.8, -0.2, true, 0.25)],
+                },
+                top_features: vec![FeatureContribution {
+                    feature: "p2p_y".into(),
+                    label: "Peak-to-Peak Y".into(),
+                    recon_error: 112.4,
+                    mean_z_shift: 10.6,
+                }],
+                saved_model: None,
+            });
+            app.ml.clf_result = Some(MLClassifyResult {
+                backend: "NumPy CPU · 8f98a36f143f.npz".into(),
+                architecture: "Softmax MLP (14 → 16 → 3)".into(),
+                split_method: "Loaded saved checkpoint (inference only)".into(),
+                classes: vec!["1000 RPM".into(), "2000 RPM".into(), "3000 RPM".into()],
+                train_windows: 0,
+                test_windows: 9,
+                train_accuracy_pct: 100.0,
+                test_accuracy_pct: 100.0,
+                macro_f1_pct: 100.0,
+                confusion_matrix: vec![], // Inference-only returns empty confusion_matrix
+                per_class: vec![],
+                loss_curve: vec![],
+                feature_importance: vec![FeatureImportanceItem {
+                    feature: "peak_hz".into(),
+                    label: "Dominant Freq (Hz)".into(),
+                    importance: 0.0527,
+                    importance_pct: 100.0,
+                }],
+                prediction: Some(ClassPrediction {
+                    run_id: "aaa11111bbbb2222".into(),
+                    run_label: "Rotor · 2000 RPM · Unb2".into(),
+                    predicted_class: "2000 RPM".into(),
+                    confidence_pct: 99.8,
+                    timeline: vec![ClassTimelinePoint {
+                        time_s: 0.25,
+                        predicted: "2000 RPM".into(),
+                        probs: HashMap::from([
+                            ("1000 RPM".into(), 0.001),
+                            ("2000 RPM".into(), 0.998),
+                            ("3000 RPM".into(), 0.001),
+                        ]),
+                    }],
+                }),
+                saved_model: None,
+            });
+            for sub in [
+                MlSubTab::Anomaly,
+                MlSubTab::Classify,
+                MlSubTab::Spectrogram,
+                MlSubTab::SavedModels,
+            ] {
                 app.ml.sub_tab = sub;
                 let out = ctx.run(raw.clone(), |ctx| {
                     app.render_top_bar(ctx);

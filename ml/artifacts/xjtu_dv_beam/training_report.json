@@ -1,0 +1,1663 @@
+{
+  "dataset": "xjtu_dv_beam",
+  "capture_fps": 256.0,
+  "requested_window_s": 1.0,
+  "window_s": 1.0,
+  "backend": "NumPy CPU (MLP)",
+  "n_clips": 30,
+  "n_off": 15,
+  "n_on": 15,
+  "elapsed_s": 14.71,
+  "ldv_cross_validation": {
+    "trials_compared": 30,
+    "median_peak_diff_hz": 0.25,
+    "mean_peak_diff_hz": 12.625,
+    "within_0_5hz_pct": 86.7,
+    "per_run": [
+      {
+        "sample_id": "Off_set1_trail1",
+        "lighting": "Off",
+        "setup": "set1",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.25,
+        "optical_rms_x_px": 2.1215,
+        "optical_rms_y_px": 0.2254,
+        "ldv_rms_mps": 0.34233
+      },
+      {
+        "sample_id": "Off_set1_trail2",
+        "lighting": "Off",
+        "setup": "set1",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.375,
+        "optical_rms_x_px": 1.5736,
+        "optical_rms_y_px": 0.2492,
+        "ldv_rms_mps": 0.35874
+      },
+      {
+        "sample_id": "Off_set1_trail3",
+        "lighting": "Off",
+        "setup": "set1",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.375,
+        "optical_rms_x_px": 1.7913,
+        "optical_rms_y_px": 0.2854,
+        "ldv_rms_mps": 0.38641
+      },
+      {
+        "sample_id": "Off_set1_trail4",
+        "lighting": "Off",
+        "setup": "set1",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.375,
+        "optical_rms_x_px": 1.3634,
+        "optical_rms_y_px": 0.3028,
+        "ldv_rms_mps": 0.43163
+      },
+      {
+        "sample_id": "Off_set1_trail5",
+        "lighting": "Off",
+        "setup": "set1",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.25,
+        "optical_rms_x_px": 1.8457,
+        "optical_rms_y_px": 0.2657,
+        "ldv_rms_mps": 0.26653
+      },
+      {
+        "sample_id": "Off_set2_trail1",
+        "lighting": "Off",
+        "setup": "set2",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.25,
+        "optical_rms_x_px": 1.582,
+        "optical_rms_y_px": 0.2112,
+        "ldv_rms_mps": 0.33117
+      },
+      {
+        "sample_id": "Off_set2_trail2",
+        "lighting": "Off",
+        "setup": "set2",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.25,
+        "optical_rms_x_px": 1.7943,
+        "optical_rms_y_px": 0.1289,
+        "ldv_rms_mps": 0.3276
+      },
+      {
+        "sample_id": "Off_set2_trail3",
+        "lighting": "Off",
+        "setup": "set2",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.25,
+        "optical_rms_x_px": 1.7162,
+        "optical_rms_y_px": 0.151,
+        "ldv_rms_mps": 0.30223
+      },
+      {
+        "sample_id": "Off_set2_trail4",
+        "lighting": "Off",
+        "setup": "set2",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.375,
+        "optical_rms_x_px": 1.7536,
+        "optical_rms_y_px": 0.1426,
+        "ldv_rms_mps": 0.33901
+      },
+      {
+        "sample_id": "Off_set2_trail5",
+        "lighting": "Off",
+        "setup": "set2",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.375,
+        "optical_rms_x_px": 1.5751,
+        "optical_rms_y_px": 0.1721,
+        "ldv_rms_mps": 0.36265
+      },
+      {
+        "sample_id": "Off_set3_trail1",
+        "lighting": "Off",
+        "setup": "set3",
+        "optical_peak_hz": 6.75,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.125,
+        "optical_rms_x_px": 1.0398,
+        "optical_rms_y_px": 0.3541,
+        "ldv_rms_mps": 0.35292
+      },
+      {
+        "sample_id": "Off_set3_trail2",
+        "lighting": "Off",
+        "setup": "set3",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.375,
+        "optical_rms_x_px": 1.0394,
+        "optical_rms_y_px": 0.3294,
+        "ldv_rms_mps": 0.33417
+      },
+      {
+        "sample_id": "Off_set3_trail3",
+        "lighting": "Off",
+        "setup": "set3",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.375,
+        "optical_rms_x_px": 1.1436,
+        "optical_rms_y_px": 0.3432,
+        "ldv_rms_mps": 0.32296
+      },
+      {
+        "sample_id": "Off_set3_trail4",
+        "lighting": "Off",
+        "setup": "set3",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.25,
+        "optical_rms_x_px": 1.1079,
+        "optical_rms_y_px": 0.2863,
+        "ldv_rms_mps": 0.27808
+      },
+      {
+        "sample_id": "Off_set3_trail5",
+        "lighting": "Off",
+        "setup": "set3",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.25,
+        "optical_rms_x_px": 1.1821,
+        "optical_rms_y_px": 0.3575,
+        "ldv_rms_mps": 0.26404
+      },
+      {
+        "sample_id": "On_set1_trail1",
+        "lighting": "On",
+        "setup": "set1",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.25,
+        "optical_rms_x_px": 2.4784,
+        "optical_rms_y_px": 0.1817,
+        "ldv_rms_mps": 0.29968
+      },
+      {
+        "sample_id": "On_set1_trail2",
+        "lighting": "On",
+        "setup": "set1",
+        "optical_peak_hz": 6.75,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.0,
+        "optical_rms_x_px": 2.7919,
+        "optical_rms_y_px": 0.1831,
+        "ldv_rms_mps": 0.2822
+      },
+      {
+        "sample_id": "On_set1_trail3",
+        "lighting": "On",
+        "setup": "set1",
+        "optical_peak_hz": 6.75,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.0,
+        "optical_rms_x_px": 2.0723,
+        "optical_rms_y_px": 0.21,
+        "ldv_rms_mps": 0.30997
+      },
+      {
+        "sample_id": "On_set1_trail4",
+        "lighting": "On",
+        "setup": "set1",
+        "optical_peak_hz": 6.75,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.125,
+        "optical_rms_x_px": 2.0372,
+        "optical_rms_y_px": 0.2128,
+        "ldv_rms_mps": 0.35508
+      },
+      {
+        "sample_id": "On_set1_trail5",
+        "lighting": "On",
+        "setup": "set1",
+        "optical_peak_hz": 6.75,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.125,
+        "optical_rms_x_px": 1.5156,
+        "optical_rms_y_px": 0.2627,
+        "ldv_rms_mps": 0.45669
+      },
+      {
+        "sample_id": "On_set2_trail1",
+        "lighting": "On",
+        "setup": "set2",
+        "optical_peak_hz": 6.75,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.125,
+        "optical_rms_x_px": 1.4931,
+        "optical_rms_y_px": 0.2832,
+        "ldv_rms_mps": 0.47379
+      },
+      {
+        "sample_id": "On_set2_trail2",
+        "lighting": "On",
+        "setup": "set2",
+        "optical_peak_hz": 6.75,
+        "ldv_peak_hz": 6.875,
+        "peak_diff_hz": 0.125,
+        "optical_rms_x_px": 1.7564,
+        "optical_rms_y_px": 0.2363,
+        "ldv_rms_mps": 0.36456
+      },
+      {
+        "sample_id": "On_set2_trail3",
+        "lighting": "On",
+        "setup": "set2",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.25,
+        "optical_rms_x_px": 2.6586,
+        "optical_rms_y_px": 0.1979,
+        "ldv_rms_mps": 0.26203
+      },
+      {
+        "sample_id": "On_set2_trail4",
+        "lighting": "On",
+        "setup": "set2",
+        "optical_peak_hz": 6.5,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.25,
+        "optical_rms_x_px": 2.037,
+        "optical_rms_y_px": 0.2128,
+        "ldv_rms_mps": 0.26184
+      },
+      {
+        "sample_id": "On_set2_trail5",
+        "lighting": "On",
+        "setup": "set2",
+        "optical_peak_hz": 6.75,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.0,
+        "optical_rms_x_px": 2.1324,
+        "optical_rms_y_px": 0.2265,
+        "ldv_rms_mps": 0.31995
+      },
+      {
+        "sample_id": "On_set3_trail1",
+        "lighting": "On",
+        "setup": "set3",
+        "optical_peak_hz": 100.0,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 93.25,
+        "optical_rms_x_px": 0.9931,
+        "optical_rms_y_px": 0.5948,
+        "ldv_rms_mps": 0.23451
+      },
+      {
+        "sample_id": "On_set3_trail2",
+        "lighting": "On",
+        "setup": "set3",
+        "optical_peak_hz": 100.0,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 93.25,
+        "optical_rms_x_px": 1.0531,
+        "optical_rms_y_px": 0.5887,
+        "ldv_rms_mps": 0.27046
+      },
+      {
+        "sample_id": "On_set3_trail3",
+        "lighting": "On",
+        "setup": "set3",
+        "optical_peak_hz": 100.0,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 93.25,
+        "optical_rms_x_px": 1.1173,
+        "optical_rms_y_px": 0.5973,
+        "ldv_rms_mps": 0.26428
+      },
+      {
+        "sample_id": "On_set3_trail4",
+        "lighting": "On",
+        "setup": "set3",
+        "optical_peak_hz": 100.0,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 93.25,
+        "optical_rms_x_px": 1.0505,
+        "optical_rms_y_px": 0.601,
+        "ldv_rms_mps": 0.27615
+      },
+      {
+        "sample_id": "On_set3_trail5",
+        "lighting": "On",
+        "setup": "set3",
+        "optical_peak_hz": 6.75,
+        "ldv_peak_hz": 6.75,
+        "peak_diff_hz": 0.0,
+        "optical_rms_x_px": 1.0467,
+        "optical_rms_y_px": 0.6217,
+        "ldv_rms_mps": 0.3036
+      }
+    ]
+  },
+  "saved_models": [
+    {
+      "id": "d247d01e19a0",
+      "name": "XJTU-DV-Beam Lighting Classifier (Off/On)",
+      "kind": "classifier",
+      "format": "npz",
+      "file_name": "d247d01e19a0.npz",
+      "file_size_bytes": 4124,
+      "architecture": "Softmax MLP (14 \u2192 16 \u2192 2)",
+      "backend": "NumPy CPU (MLP)",
+      "created_at": 1796805457.29,
+      "window_s": 1.0,
+      "classes": [
+        "Lights Off",
+        "Lights On"
+      ],
+      "train_accuracy_pct": 99.4,
+      "test_accuracy_pct": 96.0,
+      "macro_f1_pct": 96.0,
+      "checkpoint_path": "ml/checkpoints/xjtu_dv_beam/d247d01e19a0.npz"
+    },
+    {
+      "id": "3c4e8f6baed6",
+      "name": "XJTU-DV-Beam Bias Setup Classifier (Set 1/2/3)",
+      "kind": "classifier",
+      "format": "npz",
+      "file_name": "3c4e8f6baed6.npz",
+      "file_size_bytes": 4260,
+      "architecture": "Softmax MLP (14 \u2192 16 \u2192 3)",
+      "backend": "NumPy CPU (MLP)",
+      "created_at": 1796805457.55,
+      "window_s": 1.0,
+      "classes": [
+        "Setup 1",
+        "Setup 2",
+        "Setup 3"
+      ],
+      "train_accuracy_pct": 91.7,
+      "test_accuracy_pct": 51.3,
+      "macro_f1_pct": 44.0,
+      "checkpoint_path": "ml/checkpoints/xjtu_dv_beam/3c4e8f6baed6.npz"
+    },
+    {
+      "id": "3f42f74c6053",
+      "name": "XJTU-DV-Beam Clean Baseline Autoencoder (Off Set1)",
+      "kind": "autoencoder",
+      "format": "npz",
+      "file_name": "3f42f74c6053.npz",
+      "file_size_bytes": 11462,
+      "architecture": "Autoencoder (14 \u2192 8 \u2192 3 \u2192 8 \u2192 14)",
+      "backend": "NumPy CPU (Autoencoder)",
+      "created_at": 1796805455.54,
+      "window_s": 1.0,
+      "threshold": 1.0446,
+      "baseline_labels": [
+        "Beam \u00b7 Lights Off \u00b7 Setup 1 \u00b7 T1",
+        "Beam \u00b7 Lights Off \u00b7 Setup 1 \u00b7 T2",
+        "Beam \u00b7 Lights Off \u00b7 Setup 1 \u00b7 T3",
+        "Beam \u00b7 Lights Off \u00b7 Setup 1 \u00b7 T4",
+        "Beam \u00b7 Lights Off \u00b7 Setup 1 \u00b7 T5"
+      ],
+      "baseline_windows": 105,
+      "checkpoint_path": "ml/checkpoints/xjtu_dv_beam/3f42f74c6053.npz"
+    }
+  ],
+  "roundtrip_inference_checks": [
+    {
+      "model_id": "d247d01e19a0",
+      "name": "XJTU-DV-Beam Lighting Classifier (Off/On)",
+      "kind": "classifier",
+      "probe_clip": "On_set1_trail1",
+      "outcome": "Lights On (92.0%)"
+    },
+    {
+      "model_id": "3c4e8f6baed6",
+      "name": "XJTU-DV-Beam Bias Setup Classifier (Set 1/2/3)",
+      "kind": "classifier",
+      "probe_clip": "On_set1_trail1",
+      "outcome": "Setup 2 (53.2%)"
+    },
+    {
+      "model_id": "3f42f74c6053",
+      "name": "XJTU-DV-Beam Clean Baseline Autoencoder (Off Set1)",
+      "kind": "autoencoder",
+      "probe_clip": "On_set1_trail1",
+      "outcome": "anomaly_detected (42.9%)"
+    }
+  ],
+  "classifiers": {
+    "lighting_2class": {
+      "title": "Ambient Lighting Condition Classifier (Lights Off vs. Lights On)",
+      "holdout": {
+        "classes": [
+          "Lights Off",
+          "Lights On"
+        ],
+        "train_windows": 360,
+        "test_windows": 150,
+        "train_accuracy_pct": 99.4,
+        "test_accuracy_pct": 96.0,
+        "macro_f1_pct": 96.0,
+        "confusion_matrix": [
+          [
+            69,
+            6
+          ],
+          [
+            0,
+            75
+          ]
+        ],
+        "per_class": [
+          {
+            "label": "Lights Off",
+            "precision": 100.0,
+            "recall": 92.0,
+            "f1": 95.8,
+            "support": 75
+          },
+          {
+            "label": "Lights On",
+            "precision": 92.6,
+            "recall": 100.0,
+            "f1": 96.2,
+            "support": 75
+          }
+        ],
+        "feature_importance": [
+          {
+            "feature": "spectral_entropy",
+            "label": "Spectral Entropy",
+            "importance": 3.5007,
+            "importance_pct": 100.0
+          },
+          {
+            "feature": "high_band_ratio",
+            "label": "High-Band Energy",
+            "importance": 2.4753,
+            "importance_pct": 70.7
+          },
+          {
+            "feature": "rms_y",
+            "label": "RMS Y (px)",
+            "importance": 0.7051,
+            "importance_pct": 20.1
+          },
+          {
+            "feature": "spectral_centroid",
+            "label": "Spectral Centroid",
+            "importance": 0.0916,
+            "importance_pct": 2.6
+          },
+          {
+            "feature": "xy_anisotropy",
+            "label": "X/Y Anisotropy",
+            "importance": 0.0246,
+            "importance_pct": 0.7
+          },
+          {
+            "feature": "low_band_ratio",
+            "label": "Low-Band Energy",
+            "importance": 0.0117,
+            "importance_pct": 0.3
+          },
+          {
+            "feature": "peak_hz",
+            "label": "Dominant Freq (Hz)",
+            "importance": 0.0114,
+            "importance_pct": 0.3
+          },
+          {
+            "feature": "kurtosis",
+            "label": "Kurtosis",
+            "importance": 0.0061,
+            "importance_pct": 0.2
+          }
+        ]
+      },
+      "logo_cv": {
+        "scheme": "Leave-One-setup-Out (3 folds, zero video leakage)",
+        "classes": [
+          "Lights Off",
+          "Lights On"
+        ],
+        "window_accuracy_pct": 80.3,
+        "window_macro_f1_pct": 80.0,
+        "video_accuracy_pct": 83.3,
+        "confusion_matrix": [
+          [
+            216,
+            99
+          ],
+          [
+            25,
+            290
+          ]
+        ],
+        "folds": [
+          {
+            "held_out_group": "set1",
+            "test_videos": 10,
+            "video_correct": 10,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 89.0
+          },
+          {
+            "held_out_group": "set2",
+            "test_videos": 10,
+            "video_correct": 10,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 98.1
+          },
+          {
+            "held_out_group": "set3",
+            "test_videos": 10,
+            "video_correct": 5,
+            "video_accuracy_pct": 50.0,
+            "window_accuracy_pct": 53.8
+          }
+        ],
+        "per_video": [
+          {
+            "fold": "set1",
+            "sample_id": "Off_set1_trail1",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights Off",
+            "confidence_pct": 92.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set1",
+            "sample_id": "Off_set1_trail2",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights Off",
+            "confidence_pct": 97.6,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set1",
+            "sample_id": "Off_set1_trail3",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights Off",
+            "confidence_pct": 95.4,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set1",
+            "sample_id": "Off_set1_trail4",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights Off",
+            "confidence_pct": 97.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set1",
+            "sample_id": "Off_set1_trail5",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights Off",
+            "confidence_pct": 90.1,
+            "correct": true,
+            "window_accuracy_pct": 90.5
+          },
+          {
+            "fold": "set1",
+            "sample_id": "On_set1_trail1",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 74.9,
+            "correct": true,
+            "window_accuracy_pct": 81.0
+          },
+          {
+            "fold": "set1",
+            "sample_id": "On_set1_trail2",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 77.7,
+            "correct": true,
+            "window_accuracy_pct": 81.0
+          },
+          {
+            "fold": "set1",
+            "sample_id": "On_set1_trail3",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 87.8,
+            "correct": true,
+            "window_accuracy_pct": 90.5
+          },
+          {
+            "fold": "set1",
+            "sample_id": "On_set1_trail4",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 65.2,
+            "correct": true,
+            "window_accuracy_pct": 71.4
+          },
+          {
+            "fold": "set1",
+            "sample_id": "On_set1_trail5",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 76.2,
+            "correct": true,
+            "window_accuracy_pct": 76.2
+          },
+          {
+            "fold": "set2",
+            "sample_id": "Off_set2_trail1",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights Off",
+            "confidence_pct": 96.3,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set2",
+            "sample_id": "Off_set2_trail2",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights Off",
+            "confidence_pct": 97.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set2",
+            "sample_id": "Off_set2_trail3",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights Off",
+            "confidence_pct": 96.7,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set2",
+            "sample_id": "Off_set2_trail4",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights Off",
+            "confidence_pct": 96.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set2",
+            "sample_id": "Off_set2_trail5",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights Off",
+            "confidence_pct": 96.8,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set2",
+            "sample_id": "On_set2_trail1",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 86.5,
+            "correct": true,
+            "window_accuracy_pct": 90.5
+          },
+          {
+            "fold": "set2",
+            "sample_id": "On_set2_trail2",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 89.6,
+            "correct": true,
+            "window_accuracy_pct": 90.5
+          },
+          {
+            "fold": "set2",
+            "sample_id": "On_set2_trail3",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 97.8,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set2",
+            "sample_id": "On_set2_trail4",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 97.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set2",
+            "sample_id": "On_set2_trail5",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 97.2,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set3",
+            "sample_id": "Off_set3_trail1",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights On",
+            "confidence_pct": 94.3,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "set3",
+            "sample_id": "Off_set3_trail2",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights On",
+            "confidence_pct": 90.4,
+            "correct": false,
+            "window_accuracy_pct": 9.5
+          },
+          {
+            "fold": "set3",
+            "sample_id": "Off_set3_trail3",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights On",
+            "confidence_pct": 86.7,
+            "correct": false,
+            "window_accuracy_pct": 4.8
+          },
+          {
+            "fold": "set3",
+            "sample_id": "Off_set3_trail4",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights On",
+            "confidence_pct": 87.3,
+            "correct": false,
+            "window_accuracy_pct": 9.5
+          },
+          {
+            "fold": "set3",
+            "sample_id": "Off_set3_trail5",
+            "true_class": "Lights Off",
+            "predicted_class": "Lights On",
+            "confidence_pct": 72.8,
+            "correct": false,
+            "window_accuracy_pct": 14.3
+          },
+          {
+            "fold": "set3",
+            "sample_id": "On_set3_trail1",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set3",
+            "sample_id": "On_set3_trail2",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set3",
+            "sample_id": "On_set3_trail3",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set3",
+            "sample_id": "On_set3_trail4",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "set3",
+            "sample_id": "On_set3_trail5",
+            "true_class": "Lights On",
+            "predicted_class": "Lights On",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          }
+        ]
+      }
+    },
+    "setup_3class": {
+      "title": "Event-Camera Bias / Sensitivity Regime Classifier (Setup 1 / 2 / 3)",
+      "holdout": {
+        "classes": [
+          "Setup 1",
+          "Setup 2",
+          "Setup 3"
+        ],
+        "train_windows": 360,
+        "test_windows": 150,
+        "train_accuracy_pct": 91.7,
+        "test_accuracy_pct": 51.3,
+        "macro_f1_pct": 44.0,
+        "confusion_matrix": [
+          [
+            5,
+            25,
+            20
+          ],
+          [
+            5,
+            22,
+            23
+          ],
+          [
+            0,
+            0,
+            50
+          ]
+        ],
+        "per_class": [
+          {
+            "label": "Setup 1",
+            "precision": 50.0,
+            "recall": 10.0,
+            "f1": 16.7,
+            "support": 50
+          },
+          {
+            "label": "Setup 2",
+            "precision": 46.8,
+            "recall": 44.0,
+            "f1": 45.4,
+            "support": 50
+          },
+          {
+            "label": "Setup 3",
+            "precision": 53.8,
+            "recall": 100.0,
+            "f1": 69.9,
+            "support": 50
+          }
+        ],
+        "feature_importance": [
+          {
+            "feature": "xy_anisotropy",
+            "label": "X/Y Anisotropy",
+            "importance": 2.1966,
+            "importance_pct": 100.0
+          },
+          {
+            "feature": "rms_y",
+            "label": "RMS Y (px)",
+            "importance": 0.9228,
+            "importance_pct": 42.0
+          },
+          {
+            "feature": "peak_hz",
+            "label": "Dominant Freq (Hz)",
+            "importance": 0.1774,
+            "importance_pct": 8.1
+          },
+          {
+            "feature": "low_band_ratio",
+            "label": "Low-Band Energy",
+            "importance": 0.0728,
+            "importance_pct": 3.3
+          },
+          {
+            "feature": "high_band_ratio",
+            "label": "High-Band Energy",
+            "importance": 0.0658,
+            "importance_pct": 3.0
+          },
+          {
+            "feature": "spectral_entropy",
+            "label": "Spectral Entropy",
+            "importance": 0.0375,
+            "importance_pct": 1.7
+          },
+          {
+            "feature": "p2p_y",
+            "label": "Peak-to-Peak Y",
+            "importance": 0.0363,
+            "importance_pct": 1.7
+          },
+          {
+            "feature": "crest_factor",
+            "label": "Crest Factor",
+            "importance": 0.0331,
+            "importance_pct": 1.5
+          }
+        ]
+      },
+      "logo_cv": {
+        "scheme": "Leave-One-trial-Out (5 folds, zero video leakage)",
+        "classes": [
+          "Setup 1",
+          "Setup 2",
+          "Setup 3"
+        ],
+        "window_accuracy_pct": 77.3,
+        "window_macro_f1_pct": 77.2,
+        "video_accuracy_pct": 90.0,
+        "confusion_matrix": [
+          [
+            144,
+            62,
+            4
+          ],
+          [
+            53,
+            143,
+            14
+          ],
+          [
+            4,
+            6,
+            200
+          ]
+        ],
+        "folds": [
+          {
+            "held_out_group": "trail1",
+            "test_videos": 6,
+            "video_correct": 5,
+            "video_accuracy_pct": 83.3,
+            "window_accuracy_pct": 76.2
+          },
+          {
+            "held_out_group": "trail2",
+            "test_videos": 6,
+            "video_correct": 6,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 77.0
+          },
+          {
+            "held_out_group": "trail3",
+            "test_videos": 6,
+            "video_correct": 5,
+            "video_accuracy_pct": 83.3,
+            "window_accuracy_pct": 73.0
+          },
+          {
+            "held_out_group": "trail4",
+            "test_videos": 6,
+            "video_correct": 5,
+            "video_accuracy_pct": 83.3,
+            "window_accuracy_pct": 82.5
+          },
+          {
+            "held_out_group": "trail5",
+            "test_videos": 6,
+            "video_correct": 6,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 77.8
+          }
+        ],
+        "per_video": [
+          {
+            "fold": "trail1",
+            "sample_id": "Off_set1_trail1",
+            "true_class": "Setup 1",
+            "predicted_class": "Setup 1",
+            "confidence_pct": 65.6,
+            "correct": true,
+            "window_accuracy_pct": 76.2
+          },
+          {
+            "fold": "trail1",
+            "sample_id": "Off_set2_trail1",
+            "true_class": "Setup 2",
+            "predicted_class": "Setup 1",
+            "confidence_pct": 54.1,
+            "correct": false,
+            "window_accuracy_pct": 42.9
+          },
+          {
+            "fold": "trail1",
+            "sample_id": "Off_set3_trail1",
+            "true_class": "Setup 3",
+            "predicted_class": "Setup 3",
+            "confidence_pct": 91.5,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "trail1",
+            "sample_id": "On_set1_trail1",
+            "true_class": "Setup 1",
+            "predicted_class": "Setup 1",
+            "confidence_pct": 69.6,
+            "correct": true,
+            "window_accuracy_pct": 85.7
+          },
+          {
+            "fold": "trail1",
+            "sample_id": "On_set2_trail1",
+            "true_class": "Setup 2",
+            "predicted_class": "Setup 2",
+            "confidence_pct": 48.6,
+            "correct": true,
+            "window_accuracy_pct": 52.4
+          },
+          {
+            "fold": "trail1",
+            "sample_id": "On_set3_trail1",
+            "true_class": "Setup 3",
+            "predicted_class": "Setup 3",
+            "confidence_pct": 99.8,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "trail2",
+            "sample_id": "Off_set1_trail2",
+            "true_class": "Setup 1",
+            "predicted_class": "Setup 1",
+            "confidence_pct": 54.2,
+            "correct": true,
+            "window_accuracy_pct": 57.1
+          },
+          {
+            "fold": "trail2",
+            "sample_id": "Off_set2_trail2",
+            "true_class": "Setup 2",
+            "predicted_class": "Setup 2",
+            "confidence_pct": 52.3,
+            "correct": true,
+            "window_accuracy_pct": 52.4
+          },
+          {
+            "fold": "trail2",
+            "sample_id": "Off_set3_trail2",
+            "true_class": "Setup 3",
+            "predicted_class": "Setup 3",
+            "confidence_pct": 93.0,
+            "correct": true,
+            "window_accuracy_pct": 95.2
+          },
+          {
+            "fold": "trail2",
+            "sample_id": "On_set1_trail2",
+            "true_class": "Setup 1",
+            "predicted_class": "Setup 1",
+            "confidence_pct": 70.8,
+            "correct": true,
+            "window_accuracy_pct": 81.0
+          },
+          {
+            "fold": "trail2",
+            "sample_id": "On_set2_trail2",
+            "true_class": "Setup 2",
+            "predicted_class": "Setup 2",
+            "confidence_pct": 62.2,
+            "correct": true,
+            "window_accuracy_pct": 76.2
+          },
+          {
+            "fold": "trail2",
+            "sample_id": "On_set3_trail2",
+            "true_class": "Setup 3",
+            "predicted_class": "Setup 3",
+            "confidence_pct": 99.6,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "trail3",
+            "sample_id": "Off_set1_trail3",
+            "true_class": "Setup 1",
+            "predicted_class": "Setup 1",
+            "confidence_pct": 56.7,
+            "correct": true,
+            "window_accuracy_pct": 61.9
+          },
+          {
+            "fold": "trail3",
+            "sample_id": "Off_set2_trail3",
+            "true_class": "Setup 2",
+            "predicted_class": "Setup 2",
+            "confidence_pct": 64.8,
+            "correct": true,
+            "window_accuracy_pct": 81.0
+          },
+          {
+            "fold": "trail3",
+            "sample_id": "Off_set3_trail3",
+            "true_class": "Setup 3",
+            "predicted_class": "Setup 3",
+            "confidence_pct": 78.3,
+            "correct": true,
+            "window_accuracy_pct": 85.7
+          },
+          {
+            "fold": "trail3",
+            "sample_id": "On_set1_trail3",
+            "true_class": "Setup 1",
+            "predicted_class": "Setup 2",
+            "confidence_pct": 56.8,
+            "correct": false,
+            "window_accuracy_pct": 47.6
+          },
+          {
+            "fold": "trail3",
+            "sample_id": "On_set2_trail3",
+            "true_class": "Setup 2",
+            "predicted_class": "Setup 2",
+            "confidence_pct": 46.5,
+            "correct": true,
+            "window_accuracy_pct": 61.9
+          },
+          {
+            "fold": "trail3",
+            "sample_id": "On_set3_trail3",
+            "true_class": "Setup 3",
+            "predicted_class": "Setup 3",
+            "confidence_pct": 99.4,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "trail4",
+            "sample_id": "Off_set1_trail4",
+            "true_class": "Setup 1",
+            "predicted_class": "Setup 2",
+            "confidence_pct": 48.2,
+            "correct": false,
+            "window_accuracy_pct": 52.4
+          },
+          {
+            "fold": "trail4",
+            "sample_id": "Off_set2_trail4",
+            "true_class": "Setup 2",
+            "predicted_class": "Setup 2",
+            "confidence_pct": 71.0,
+            "correct": true,
+            "window_accuracy_pct": 81.0
+          },
+          {
+            "fold": "trail4",
+            "sample_id": "Off_set3_trail4",
+            "true_class": "Setup 3",
+            "predicted_class": "Setup 3",
+            "confidence_pct": 74.2,
+            "correct": true,
+            "window_accuracy_pct": 90.5
+          },
+          {
+            "fold": "trail4",
+            "sample_id": "On_set1_trail4",
+            "true_class": "Setup 1",
+            "predicted_class": "Setup 1",
+            "confidence_pct": 66.1,
+            "correct": true,
+            "window_accuracy_pct": 76.2
+          },
+          {
+            "fold": "trail4",
+            "sample_id": "On_set2_trail4",
+            "true_class": "Setup 2",
+            "predicted_class": "Setup 2",
+            "confidence_pct": 79.7,
+            "correct": true,
+            "window_accuracy_pct": 95.2
+          },
+          {
+            "fold": "trail4",
+            "sample_id": "On_set3_trail4",
+            "true_class": "Setup 3",
+            "predicted_class": "Setup 3",
+            "confidence_pct": 99.7,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "trail5",
+            "sample_id": "Off_set1_trail5",
+            "true_class": "Setup 1",
+            "predicted_class": "Setup 1",
+            "confidence_pct": 64.5,
+            "correct": true,
+            "window_accuracy_pct": 85.7
+          },
+          {
+            "fold": "trail5",
+            "sample_id": "Off_set2_trail5",
+            "true_class": "Setup 2",
+            "predicted_class": "Setup 2",
+            "confidence_pct": 62.3,
+            "correct": true,
+            "window_accuracy_pct": 61.9
+          },
+          {
+            "fold": "trail5",
+            "sample_id": "Off_set3_trail5",
+            "true_class": "Setup 3",
+            "predicted_class": "Setup 3",
+            "confidence_pct": 72.2,
+            "correct": true,
+            "window_accuracy_pct": 81.0
+          },
+          {
+            "fold": "trail5",
+            "sample_id": "On_set1_trail5",
+            "true_class": "Setup 1",
+            "predicted_class": "Setup 1",
+            "confidence_pct": 50.9,
+            "correct": true,
+            "window_accuracy_pct": 61.9
+          },
+          {
+            "fold": "trail5",
+            "sample_id": "On_set2_trail5",
+            "true_class": "Setup 2",
+            "predicted_class": "Setup 2",
+            "confidence_pct": 59.5,
+            "correct": true,
+            "window_accuracy_pct": 76.2
+          },
+          {
+            "fold": "trail5",
+            "sample_id": "On_set3_trail5",
+            "true_class": "Setup 3",
+            "predicted_class": "Setup 3",
+            "confidence_pct": 99.5,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          }
+        ]
+      }
+    }
+  },
+  "autoencoders": {
+    "clean_off_set1": {
+      "title": "Clean Baseline Autoencoder (Lights Off \u00b7 Setup 1)",
+      "baseline_clips": [
+        "Off_set1_trail1",
+        "Off_set1_trail2",
+        "Off_set1_trail3",
+        "Off_set1_trail4",
+        "Off_set1_trail5"
+      ],
+      "threshold": 1.0446,
+      "baseline_mean_score": 0.102,
+      "final_loss": 0.10684,
+      "all_clips_eval": [
+        {
+          "sample_id": "Off_set1_trail1",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set1",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0745,
+          "test_max_score": 0.2457,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set1_trail2",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set1",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0783,
+          "test_max_score": 0.3551,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set1_trail3",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set1",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0568,
+          "test_max_score": 0.2634,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set1_trail4",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set1",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.1408,
+          "test_max_score": 0.7221,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set1_trail5",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set1",
+          "verdict": "normal",
+          "anomaly_pct": 4.8,
+          "test_mean_score": 0.1597,
+          "test_max_score": 1.8256,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set2_trail1",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set2",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0932,
+          "test_max_score": 0.3544,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set2_trail2",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set2",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.122,
+          "test_max_score": 0.4043,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set2_trail3",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set2",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.1066,
+          "test_max_score": 0.4156,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set2_trail4",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set2",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.1177,
+          "test_max_score": 0.4312,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set2_trail5",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set2",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0674,
+          "test_max_score": 0.1902,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set3_trail1",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set3",
+          "verdict": "borderline",
+          "anomaly_pct": 19.0,
+          "test_mean_score": 2.1434,
+          "test_max_score": 13.1986,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set3_trail2",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set3",
+          "verdict": "borderline",
+          "anomaly_pct": 19.0,
+          "test_mean_score": 2.934,
+          "test_max_score": 13.9592,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set3_trail3",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set3",
+          "verdict": "borderline",
+          "anomaly_pct": 14.3,
+          "test_mean_score": 0.5542,
+          "test_max_score": 2.5029,
+          "threshold": 1.0446,
+          "top_feature": "kurtosis"
+        },
+        {
+          "sample_id": "Off_set3_trail4",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set3",
+          "verdict": "normal",
+          "anomaly_pct": 9.5,
+          "test_mean_score": 1.4909,
+          "test_max_score": 13.6052,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "Off_set3_trail5",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set3",
+          "verdict": "normal",
+          "anomaly_pct": 4.8,
+          "test_mean_score": 0.241,
+          "test_max_score": 1.1535,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set1_trail1",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 42.9,
+          "test_mean_score": 6.319,
+          "test_max_score": 15.3229,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set1_trail2",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 33.3,
+          "test_mean_score": 4.7825,
+          "test_max_score": 14.8218,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set1_trail3",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 57.1,
+          "test_mean_score": 7.2401,
+          "test_max_score": 18.0431,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set1_trail4",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 28.6,
+          "test_mean_score": 3.9269,
+          "test_max_score": 14.1741,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set1_trail5",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 57.1,
+          "test_mean_score": 9.1244,
+          "test_max_score": 16.5198,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set2_trail1",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 47.6,
+          "test_mean_score": 7.0763,
+          "test_max_score": 17.0475,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set2_trail2",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 42.9,
+          "test_mean_score": 6.4943,
+          "test_max_score": 16.3835,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set2_trail3",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 47.6,
+          "test_mean_score": 6.9675,
+          "test_max_score": 16.6822,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set2_trail4",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 61.9,
+          "test_mean_score": 9.519,
+          "test_max_score": 16.3411,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set2_trail5",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 47.6,
+          "test_mean_score": 7.0476,
+          "test_max_score": 16.9727,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set3_trail1",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 14.4279,
+          "test_max_score": 18.7972,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set3_trail2",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 14.3326,
+          "test_max_score": 18.0058,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set3_trail3",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 14.2921,
+          "test_max_score": 19.2148,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set3_trail4",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 14.2751,
+          "test_max_score": 18.0046,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "On_set3_trail5",
+          "regime_type": "transient",
+          "rpm": null,
+          "condition": "set3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 11.5981,
+          "test_max_score": 18.4991,
+          "threshold": 1.0446,
+          "top_feature": "peak_hz"
+        }
+      ]
+    }
+  }
+}

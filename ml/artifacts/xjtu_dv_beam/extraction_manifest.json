@@ -1,0 +1,2312 @@
+[
+  {
+    "sample_id": "Off_set1_trail1",
+    "run_id": "f2512e5a50d95117a4bf4cef5fcc730d",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 1 \u00b7 T1",
+    "condition": "set1",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set1_trail1",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 2.1215,
+      "rms_y_px": 0.2254,
+      "rms_total_px": 2.1334,
+      "p2p_x_px": 13.8207,
+      "p2p_y_px": 3.5747,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 1.0631
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 1.0631,
+        "amp_x_px": 1.0631,
+        "amp_y_px": 0.0065
+      },
+      {
+        "frequency_hz": 7.75,
+        "rpm_equiv": 465.0,
+        "amp_total_px": 0.1895,
+        "amp_x_px": 0.1895,
+        "amp_y_px": 0.004
+      },
+      {
+        "frequency_hz": 8.25,
+        "rpm_equiv": 495.0,
+        "amp_total_px": 0.1588,
+        "amp_x_px": 0.1587,
+        "amp_y_px": 0.0044
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.34233,
+      "p2p_mps": 3.39614,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.33584
+    },
+    "cached": false,
+    "elapsed_s": 1.13,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set1",
+    "setup_class": "Setup 1",
+    "trial": "trail1",
+    "trial_num": 1
+  },
+  {
+    "sample_id": "Off_set1_trail2",
+    "run_id": "9f2cff3e1fe55f6795633a83c19daba5",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 1 \u00b7 T2",
+    "condition": "set1",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set1_trail2",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.5736,
+      "rms_y_px": 0.2492,
+      "rms_total_px": 1.5932,
+      "p2p_x_px": 9.9235,
+      "p2p_y_px": 3.9803,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.7174
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.7174,
+        "amp_x_px": 0.7174,
+        "amp_y_px": 0.0073
+      },
+      {
+        "frequency_hz": 7.5,
+        "rpm_equiv": 450.0,
+        "amp_total_px": 0.281,
+        "amp_x_px": 0.2809,
+        "amp_y_px": 0.0063
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.2445,
+        "amp_x_px": 0.2445,
+        "amp_y_px": 0.0019
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.35874,
+      "p2p_mps": 3.7552,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.39099
+    },
+    "cached": false,
+    "elapsed_s": 1.28,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set1",
+    "setup_class": "Setup 1",
+    "trial": "trail2",
+    "trial_num": 2
+  },
+  {
+    "sample_id": "Off_set1_trail3",
+    "run_id": "6dbd7ac1bf3a50039160272084ec4622",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 1 \u00b7 T3",
+    "condition": "set1",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set1_trail3",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.7913,
+      "rms_y_px": 0.2854,
+      "rms_total_px": 1.8139,
+      "p2p_x_px": 11.1585,
+      "p2p_y_px": 4.1439,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.9229
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.9229,
+        "amp_x_px": 0.9229,
+        "amp_y_px": 0.007
+      },
+      {
+        "frequency_hz": 7.75,
+        "rpm_equiv": 465.0,
+        "amp_total_px": 0.2434,
+        "amp_x_px": 0.2433,
+        "amp_y_px": 0.0024
+      },
+      {
+        "frequency_hz": 4.75,
+        "rpm_equiv": 285.0,
+        "amp_total_px": 0.1785,
+        "amp_x_px": 0.1782,
+        "amp_y_px": 0.0104
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.38641,
+      "p2p_mps": 3.90465,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.40002
+    },
+    "cached": false,
+    "elapsed_s": 1.32,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set1",
+    "setup_class": "Setup 1",
+    "trial": "trail3",
+    "trial_num": 3
+  },
+  {
+    "sample_id": "Off_set1_trail4",
+    "run_id": "eaaee4ba71af5e4dbf175624d4e2bdbb",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 1 \u00b7 T4",
+    "condition": "set1",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set1_trail4",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.3634,
+      "rms_y_px": 0.3028,
+      "rms_total_px": 1.3966,
+      "p2p_x_px": 8.037,
+      "p2p_y_px": 4.6005,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.9057
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.9057,
+        "amp_x_px": 0.9056,
+        "amp_y_px": 0.0104
+      },
+      {
+        "frequency_hz": 20.5,
+        "rpm_equiv": 1230.0,
+        "amp_total_px": 0.1016,
+        "amp_x_px": 0.1014,
+        "amp_y_px": 0.0057
+      },
+      {
+        "frequency_hz": 12.75,
+        "rpm_equiv": 765.0,
+        "amp_total_px": 0.088,
+        "amp_x_px": 0.0721,
+        "amp_y_px": 0.0506
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.43163,
+      "p2p_mps": 4.03031,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.47069
+    },
+    "cached": false,
+    "elapsed_s": 1.44,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set1",
+    "setup_class": "Setup 1",
+    "trial": "trail4",
+    "trial_num": 4
+  },
+  {
+    "sample_id": "Off_set1_trail5",
+    "run_id": "b6d1e7c60c87574781b0c9c0a655b9fe",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 1 \u00b7 T5",
+    "condition": "set1",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set1_trail5",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.8457,
+      "rms_y_px": 0.2657,
+      "rms_total_px": 1.8648,
+      "p2p_x_px": 14.4549,
+      "p2p_y_px": 4.3684,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.5409
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.5409,
+        "amp_x_px": 0.5409,
+        "amp_y_px": 0.0039
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.2067,
+        "amp_x_px": 0.2066,
+        "amp_y_px": 0.0029
+      },
+      {
+        "frequency_hz": 12.5,
+        "rpm_equiv": 750.0,
+        "amp_total_px": 0.0773,
+        "amp_x_px": 0.0743,
+        "amp_y_px": 0.0214
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.26653,
+      "p2p_mps": 3.02785,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.2159
+    },
+    "cached": false,
+    "elapsed_s": 1.06,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set1",
+    "setup_class": "Setup 1",
+    "trial": "trail5",
+    "trial_num": 5
+  },
+  {
+    "sample_id": "Off_set2_trail1",
+    "run_id": "15d6ee44fc4b53bdbe111e56e060d939",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 2 \u00b7 T1",
+    "condition": "set2",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set2_trail1",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.582,
+      "rms_y_px": 0.2112,
+      "rms_total_px": 1.596,
+      "p2p_x_px": 9.5852,
+      "p2p_y_px": 3.4015,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.7747
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.7747,
+        "amp_x_px": 0.7747,
+        "amp_y_px": 0.0102
+      },
+      {
+        "frequency_hz": 7.75,
+        "rpm_equiv": 465.0,
+        "amp_total_px": 0.1069,
+        "amp_x_px": 0.1069,
+        "amp_y_px": 0.0006
+      },
+      {
+        "frequency_hz": 20.0,
+        "rpm_equiv": 1200.0,
+        "amp_total_px": 0.0826,
+        "amp_x_px": 0.0825,
+        "amp_y_px": 0.0015
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.33117,
+      "p2p_mps": 3.35465,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.35277
+    },
+    "cached": false,
+    "elapsed_s": 1.36,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set2",
+    "setup_class": "Setup 2",
+    "trial": "trail1",
+    "trial_num": 1
+  },
+  {
+    "sample_id": "Off_set2_trail2",
+    "run_id": "8ad103ee8077573c962e1d2d58561143",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 2 \u00b7 T2",
+    "condition": "set2",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set2_trail2",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.7943,
+      "rms_y_px": 0.1289,
+      "rms_total_px": 1.7989,
+      "p2p_x_px": 10.4694,
+      "p2p_y_px": 2.0508,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.9702
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.9702,
+        "amp_x_px": 0.9702,
+        "amp_y_px": 0.0107
+      },
+      {
+        "frequency_hz": 20.25,
+        "rpm_equiv": 1215.0,
+        "amp_total_px": 0.1062,
+        "amp_x_px": 0.1061,
+        "amp_y_px": 0.0014
+      },
+      {
+        "frequency_hz": 13.75,
+        "rpm_equiv": 825.0,
+        "amp_total_px": 0.0647,
+        "amp_x_px": 0.0601,
+        "amp_y_px": 0.0241
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.3276,
+      "p2p_mps": 3.31982,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.32702
+    },
+    "cached": false,
+    "elapsed_s": 1.36,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set2",
+    "setup_class": "Setup 2",
+    "trial": "trail2",
+    "trial_num": 2
+  },
+  {
+    "sample_id": "Off_set2_trail3",
+    "run_id": "d4e2a3c366fd5ab3ba718a96771ddf16",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 2 \u00b7 T3",
+    "condition": "set2",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set2_trail3",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.7162,
+      "rms_y_px": 0.151,
+      "rms_total_px": 1.7228,
+      "p2p_x_px": 10.4494,
+      "p2p_y_px": 2.6614,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.8065
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.8065,
+        "amp_x_px": 0.8064,
+        "amp_y_px": 0.0088
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.0997,
+        "amp_x_px": 0.0997,
+        "amp_y_px": 0.0014
+      },
+      {
+        "frequency_hz": 20.0,
+        "rpm_equiv": 1200.0,
+        "amp_total_px": 0.0829,
+        "amp_x_px": 0.0829,
+        "amp_y_px": 0.0016
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.30223,
+      "p2p_mps": 3.11037,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.32895
+    },
+    "cached": false,
+    "elapsed_s": 1.23,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set2",
+    "setup_class": "Setup 2",
+    "trial": "trail3",
+    "trial_num": 3
+  },
+  {
+    "sample_id": "Off_set2_trail4",
+    "run_id": "fd50b43d33bd55cbafbdb3454b19492b",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 2 \u00b7 T4",
+    "condition": "set2",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set2_trail4",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.7536,
+      "rms_y_px": 0.1426,
+      "rms_total_px": 1.7594,
+      "p2p_x_px": 11.5637,
+      "p2p_y_px": 2.125,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.7181
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.7181,
+        "amp_x_px": 0.7181,
+        "amp_y_px": 0.0075
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.0932,
+        "amp_x_px": 0.0931,
+        "amp_y_px": 0.0021
+      },
+      {
+        "frequency_hz": 20.25,
+        "rpm_equiv": 1215.0,
+        "amp_total_px": 0.066,
+        "amp_x_px": 0.066,
+        "amp_y_px": 0.0005
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.33901,
+      "p2p_mps": 3.59937,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.34516
+    },
+    "cached": false,
+    "elapsed_s": 0.96,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set2",
+    "setup_class": "Setup 2",
+    "trial": "trail4",
+    "trial_num": 4
+  },
+  {
+    "sample_id": "Off_set2_trail5",
+    "run_id": "6a26d8ef6efa5c92bddc3a969f6eaeb5",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 2 \u00b7 T5",
+    "condition": "set2",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set2_trail5",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.5751,
+      "rms_y_px": 0.1721,
+      "rms_total_px": 1.5845,
+      "p2p_x_px": 9.8703,
+      "p2p_y_px": 2.7512,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.7326
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.7326,
+        "amp_x_px": 0.7325,
+        "amp_y_px": 0.0096
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.1273,
+        "amp_x_px": 0.1273,
+        "amp_y_px": 0.0006
+      },
+      {
+        "frequency_hz": 20.25,
+        "rpm_equiv": 1215.0,
+        "amp_total_px": 0.07,
+        "amp_x_px": 0.07,
+        "amp_y_px": 0.0012
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.36265,
+      "p2p_mps": 3.7483,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.38639
+    },
+    "cached": false,
+    "elapsed_s": 1.15,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set2",
+    "setup_class": "Setup 2",
+    "trial": "trail5",
+    "trial_num": 5
+  },
+  {
+    "sample_id": "Off_set3_trail1",
+    "run_id": "ff0a6fe05a825e03acbb6a55919cdbb4",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 3 \u00b7 T1",
+    "condition": "set3",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set3_trail1",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.0398,
+      "rms_y_px": 0.3541,
+      "rms_total_px": 1.0984,
+      "p2p_x_px": 8.9251,
+      "p2p_y_px": 5.0517,
+      "peak_hz": 6.75,
+      "peak_rpm_equiv": 405.0,
+      "peak_amp_px": 0.3927
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.75,
+        "rpm_equiv": 405.0,
+        "amp_total_px": 0.3927,
+        "amp_x_px": 0.3923,
+        "amp_y_px": 0.0166
+      },
+      {
+        "frequency_hz": 13.25,
+        "rpm_equiv": 795.0,
+        "amp_total_px": 0.0896,
+        "amp_x_px": 0.0544,
+        "amp_y_px": 0.0712
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.0766,
+        "amp_x_px": 0.0764,
+        "amp_y_px": 0.0062
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.35292,
+      "p2p_mps": 3.71532,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.34749
+    },
+    "cached": false,
+    "elapsed_s": 3.81,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set3",
+    "setup_class": "Setup 3",
+    "trial": "trail1",
+    "trial_num": 1
+  },
+  {
+    "sample_id": "Off_set3_trail2",
+    "run_id": "3d453a166f0d507dbeeff5691d87c799",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 3 \u00b7 T2",
+    "condition": "set3",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set3_trail2",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.0394,
+      "rms_y_px": 0.3294,
+      "rms_total_px": 1.0904,
+      "p2p_x_px": 7.9894,
+      "p2p_y_px": 4.7108,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.4465
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.4465,
+        "amp_x_px": 0.4463,
+        "amp_y_px": 0.0132
+      },
+      {
+        "frequency_hz": 13.5,
+        "rpm_equiv": 810.0,
+        "amp_total_px": 0.1017,
+        "amp_x_px": 0.0642,
+        "amp_y_px": 0.0789
+      },
+      {
+        "frequency_hz": 4.5,
+        "rpm_equiv": 270.0,
+        "amp_total_px": 0.0787,
+        "amp_x_px": 0.0774,
+        "amp_y_px": 0.0145
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.33417,
+      "p2p_mps": 3.40112,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.37992
+    },
+    "cached": false,
+    "elapsed_s": 3.81,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set3",
+    "setup_class": "Setup 3",
+    "trial": "trail2",
+    "trial_num": 2
+  },
+  {
+    "sample_id": "Off_set3_trail3",
+    "run_id": "2e5c602a350b55faaf5d61893d4d9854",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 3 \u00b7 T3",
+    "condition": "set3",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set3_trail3",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.1436,
+      "rms_y_px": 0.3432,
+      "rms_total_px": 1.194,
+      "p2p_x_px": 9.4362,
+      "p2p_y_px": 5.225,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.4076
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.4076,
+        "amp_x_px": 0.4074,
+        "amp_y_px": 0.0115
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.0835,
+        "amp_x_px": 0.0834,
+        "amp_y_px": 0.005
+      },
+      {
+        "frequency_hz": 13.25,
+        "rpm_equiv": 795.0,
+        "amp_total_px": 0.0773,
+        "amp_x_px": 0.0507,
+        "amp_y_px": 0.0584
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.32296,
+      "p2p_mps": 3.41026,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.31445
+    },
+    "cached": false,
+    "elapsed_s": 4.17,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set3",
+    "setup_class": "Setup 3",
+    "trial": "trail3",
+    "trial_num": 3
+  },
+  {
+    "sample_id": "Off_set3_trail4",
+    "run_id": "66a171f36b3e5863bc3dc3ff6c33b07d",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 3 \u00b7 T4",
+    "condition": "set3",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set3_trail4",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.1079,
+      "rms_y_px": 0.2863,
+      "rms_total_px": 1.1443,
+      "p2p_x_px": 8.7227,
+      "p2p_y_px": 3.9492,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.3688
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.3688,
+        "amp_x_px": 0.3688,
+        "amp_y_px": 0.0078
+      },
+      {
+        "frequency_hz": 8.25,
+        "rpm_equiv": 495.0,
+        "amp_total_px": 0.0843,
+        "amp_x_px": 0.0843,
+        "amp_y_px": 0.0015
+      },
+      {
+        "frequency_hz": 13.25,
+        "rpm_equiv": 795.0,
+        "amp_total_px": 0.0745,
+        "amp_x_px": 0.0489,
+        "amp_y_px": 0.0562
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.27808,
+      "p2p_mps": 3.07177,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.2676
+    },
+    "cached": false,
+    "elapsed_s": 3.7,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set3",
+    "setup_class": "Setup 3",
+    "trial": "trail4",
+    "trial_num": 4
+  },
+  {
+    "sample_id": "Off_set3_trail5",
+    "run_id": "2c640c58391851c3bb973e0becc8fb6f",
+    "label": "Beam \u00b7 Lights Off \u00b7 Setup 3 \u00b7 T5",
+    "condition": "set3",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "Off_set3_trail5",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.1821,
+      "rms_y_px": 0.3575,
+      "rms_total_px": 1.235,
+      "p2p_x_px": 9.6853,
+      "p2p_y_px": 5.5862,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.3474
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.3474,
+        "amp_x_px": 0.3473,
+        "amp_y_px": 0.0081
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.1449,
+        "amp_x_px": 0.1448,
+        "amp_y_px": 0.0061
+      },
+      {
+        "frequency_hz": 4.0,
+        "rpm_equiv": 240.0,
+        "amp_total_px": 0.067,
+        "amp_x_px": 0.0654,
+        "amp_y_px": 0.0147
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.26404,
+      "p2p_mps": 3.08367,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.22124
+    },
+    "cached": false,
+    "elapsed_s": 3.87,
+    "lighting": "Off",
+    "lighting_class": "Lights Off",
+    "setup": "set3",
+    "setup_class": "Setup 3",
+    "trial": "trail5",
+    "trial_num": 5
+  },
+  {
+    "sample_id": "On_set1_trail1",
+    "run_id": "11d6ea00273c5e6db5459930391205da",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 1 \u00b7 T1",
+    "condition": "set1",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set1_trail1",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 2.4784,
+      "rms_y_px": 0.1817,
+      "rms_total_px": 2.485,
+      "p2p_x_px": 15.965,
+      "p2p_y_px": 2.2427,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.9716
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.9716,
+        "amp_x_px": 0.9716,
+        "amp_y_px": 0.0028
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.1606,
+        "amp_x_px": 0.1606,
+        "amp_y_px": 0.0031
+      },
+      {
+        "frequency_hz": 3.75,
+        "rpm_equiv": 225.0,
+        "amp_total_px": 0.1164,
+        "amp_x_px": 0.1159,
+        "amp_y_px": 0.0101
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.29968,
+      "p2p_mps": 3.08845,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.30949
+    },
+    "cached": false,
+    "elapsed_s": 0.83,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set1",
+    "setup_class": "Setup 1",
+    "trial": "trail1",
+    "trial_num": 1
+  },
+  {
+    "sample_id": "On_set1_trail2",
+    "run_id": "3f646be84c245320857e465206d3c2a8",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 1 \u00b7 T2",
+    "condition": "set1",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set1_trail2",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 2.7919,
+      "rms_y_px": 0.1831,
+      "rms_total_px": 2.7979,
+      "p2p_x_px": 21.363,
+      "p2p_y_px": 2.6778,
+      "peak_hz": 6.75,
+      "peak_rpm_equiv": 405.0,
+      "peak_amp_px": 2.067
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.75,
+        "rpm_equiv": 405.0,
+        "amp_total_px": 2.067,
+        "amp_x_px": 2.067,
+        "amp_y_px": 0.0075
+      },
+      {
+        "frequency_hz": 5.0,
+        "rpm_equiv": 300.0,
+        "amp_total_px": 0.3688,
+        "amp_x_px": 0.3687,
+        "amp_y_px": 0.0109
+      },
+      {
+        "frequency_hz": 3.5,
+        "rpm_equiv": 210.0,
+        "amp_total_px": 0.2538,
+        "amp_x_px": 0.2529,
+        "amp_y_px": 0.0207
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.2822,
+      "p2p_mps": 3.18252,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.26051
+    },
+    "cached": false,
+    "elapsed_s": 0.75,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set1",
+    "setup_class": "Setup 1",
+    "trial": "trail2",
+    "trial_num": 2
+  },
+  {
+    "sample_id": "On_set1_trail3",
+    "run_id": "72140a37399f54c78a14742f0121340a",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 1 \u00b7 T3",
+    "condition": "set1",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set1_trail3",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 2.0723,
+      "rms_y_px": 0.21,
+      "rms_total_px": 2.0829,
+      "p2p_x_px": 14.3274,
+      "p2p_y_px": 3.0016,
+      "peak_hz": 6.75,
+      "peak_rpm_equiv": 405.0,
+      "peak_amp_px": 2.0753
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.75,
+        "rpm_equiv": 405.0,
+        "amp_total_px": 2.0753,
+        "amp_x_px": 2.0751,
+        "amp_y_px": 0.0273
+      },
+      {
+        "frequency_hz": 20.75,
+        "rpm_equiv": 1245.0,
+        "amp_total_px": 0.33,
+        "amp_x_px": 0.3299,
+        "amp_y_px": 0.011
+      },
+      {
+        "frequency_hz": 1.75,
+        "rpm_equiv": 105.0,
+        "amp_total_px": 0.2624,
+        "amp_x_px": 0.2619,
+        "amp_y_px": 0.0165
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.30997,
+      "p2p_mps": 3.23818,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.32456
+    },
+    "cached": false,
+    "elapsed_s": 0.87,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set1",
+    "setup_class": "Setup 1",
+    "trial": "trail3",
+    "trial_num": 3
+  },
+  {
+    "sample_id": "On_set1_trail4",
+    "run_id": "099407e21176516ea426e3734b7d206b",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 1 \u00b7 T4",
+    "condition": "set1",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set1_trail4",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 2.0372,
+      "rms_y_px": 0.2128,
+      "rms_total_px": 2.0483,
+      "p2p_x_px": 13.9335,
+      "p2p_y_px": 2.9713,
+      "peak_hz": 6.75,
+      "peak_rpm_equiv": 405.0,
+      "peak_amp_px": 1.319
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.75,
+        "rpm_equiv": 405.0,
+        "amp_total_px": 1.319,
+        "amp_x_px": 1.319,
+        "amp_y_px": 0.0055
+      },
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.1455,
+        "amp_x_px": 0.0247,
+        "amp_y_px": 0.1433
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.1418,
+        "amp_x_px": 0.1417,
+        "amp_y_px": 0.0028
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.35508,
+      "p2p_mps": 3.64623,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.37821
+    },
+    "cached": false,
+    "elapsed_s": 1.09,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set1",
+    "setup_class": "Setup 1",
+    "trial": "trail4",
+    "trial_num": 4
+  },
+  {
+    "sample_id": "On_set1_trail5",
+    "run_id": "6d83016190e75ea78dd0b4ce1fdaaabd",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 1 \u00b7 T5",
+    "condition": "set1",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set1_trail5",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.5156,
+      "rms_y_px": 0.2627,
+      "rms_total_px": 1.5382,
+      "p2p_x_px": 9.0616,
+      "p2p_y_px": 3.3058,
+      "peak_hz": 6.75,
+      "peak_rpm_equiv": 405.0,
+      "peak_amp_px": 1.0855
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.75,
+        "rpm_equiv": 405.0,
+        "amp_total_px": 1.0855,
+        "amp_x_px": 1.0854,
+        "amp_y_px": 0.0103
+      },
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.1489,
+        "amp_x_px": 0.0165,
+        "amp_y_px": 0.1479
+      },
+      {
+        "frequency_hz": 20.25,
+        "rpm_equiv": 1215.0,
+        "amp_total_px": 0.136,
+        "amp_x_px": 0.136,
+        "amp_y_px": 0.0021
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.45669,
+      "p2p_mps": 4.17155,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.50784
+    },
+    "cached": false,
+    "elapsed_s": 1.31,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set1",
+    "setup_class": "Setup 1",
+    "trial": "trail5",
+    "trial_num": 5
+  },
+  {
+    "sample_id": "On_set2_trail1",
+    "run_id": "3c916604abeb5e6786ede05cba31b1dd",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 2 \u00b7 T1",
+    "condition": "set2",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set2_trail1",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.4931,
+      "rms_y_px": 0.2832,
+      "rms_total_px": 1.5198,
+      "p2p_x_px": 7.4341,
+      "p2p_y_px": 2.6566,
+      "peak_hz": 6.75,
+      "peak_rpm_equiv": 405.0,
+      "peak_amp_px": 1.8533
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.75,
+        "rpm_equiv": 405.0,
+        "amp_total_px": 1.8533,
+        "amp_x_px": 1.853,
+        "amp_y_px": 0.0317
+      },
+      {
+        "frequency_hz": 20.75,
+        "rpm_equiv": 1245.0,
+        "amp_total_px": 0.376,
+        "amp_x_px": 0.3759,
+        "amp_y_px": 0.0096
+      },
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.3564,
+        "amp_x_px": 0.0367,
+        "amp_y_px": 0.3545
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.47379,
+      "p2p_mps": 4.7007,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.55382
+    },
+    "cached": false,
+    "elapsed_s": 1.54,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set2",
+    "setup_class": "Setup 2",
+    "trial": "trail1",
+    "trial_num": 1
+  },
+  {
+    "sample_id": "On_set2_trail2",
+    "run_id": "1a42737843c4515ea9795d4b35dda1a9",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 2 \u00b7 T2",
+    "condition": "set2",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set2_trail2",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.7564,
+      "rms_y_px": 0.2363,
+      "rms_total_px": 1.7723,
+      "p2p_x_px": 10.1351,
+      "p2p_y_px": 2.4819,
+      "peak_hz": 6.75,
+      "peak_rpm_equiv": 405.0,
+      "peak_amp_px": 1.225
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.75,
+        "rpm_equiv": 405.0,
+        "amp_total_px": 1.225,
+        "amp_x_px": 1.2249,
+        "amp_y_px": 0.0071
+      },
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.2134,
+        "amp_x_px": 0.03,
+        "amp_y_px": 0.2113
+      },
+      {
+        "frequency_hz": 20.5,
+        "rpm_equiv": 1230.0,
+        "amp_total_px": 0.1485,
+        "amp_x_px": 0.1485,
+        "amp_y_px": 0.0034
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.36456,
+      "p2p_mps": 3.66175,
+      "peak_hz": 6.875,
+      "peak_amp_mps": 0.31407
+    },
+    "cached": false,
+    "elapsed_s": 1.23,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set2",
+    "setup_class": "Setup 2",
+    "trial": "trail2",
+    "trial_num": 2
+  },
+  {
+    "sample_id": "On_set2_trail3",
+    "run_id": "d66e5ad9aa2e564799b74ea141bc9c66",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 2 \u00b7 T3",
+    "condition": "set2",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set2_trail3",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 2.6586,
+      "rms_y_px": 0.1979,
+      "rms_total_px": 2.666,
+      "p2p_x_px": 17.5877,
+      "p2p_y_px": 2.1649,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.8235
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.8235,
+        "amp_x_px": 0.8235,
+        "amp_y_px": 0.0022
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.2436,
+        "amp_x_px": 0.2436,
+        "amp_y_px": 0.0015
+      },
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.1378,
+        "amp_x_px": 0.0281,
+        "amp_y_px": 0.1349
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.26203,
+      "p2p_mps": 3.04297,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.24785
+    },
+    "cached": false,
+    "elapsed_s": 0.81,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set2",
+    "setup_class": "Setup 2",
+    "trial": "trail3",
+    "trial_num": 3
+  },
+  {
+    "sample_id": "On_set2_trail4",
+    "run_id": "70eb45e9827156fe837b94ee5ded46e7",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 2 \u00b7 T4",
+    "condition": "set2",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set2_trail4",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 2.037,
+      "rms_y_px": 0.2128,
+      "rms_total_px": 2.048,
+      "p2p_x_px": 13.5271,
+      "p2p_y_px": 2.7883,
+      "peak_hz": 6.5,
+      "peak_rpm_equiv": 390.0,
+      "peak_amp_px": 0.6042
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.6042,
+        "amp_x_px": 0.6042,
+        "amp_y_px": 0.0026
+      },
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.1442,
+        "amp_x_px": 0.0242,
+        "amp_y_px": 0.1422
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.1399,
+        "amp_x_px": 0.1399,
+        "amp_y_px": 0.0013
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.26184,
+      "p2p_mps": 3.01797,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.2221
+    },
+    "cached": false,
+    "elapsed_s": 0.55,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set2",
+    "setup_class": "Setup 2",
+    "trial": "trail4",
+    "trial_num": 4
+  },
+  {
+    "sample_id": "On_set2_trail5",
+    "run_id": "9b60e58d81685f6390b2987c454b9a97",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 2 \u00b7 T5",
+    "condition": "set2",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set2_trail5",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 2.1324,
+      "rms_y_px": 0.2265,
+      "rms_total_px": 2.1444,
+      "p2p_x_px": 12.8886,
+      "p2p_y_px": 2.396,
+      "peak_hz": 6.75,
+      "peak_rpm_equiv": 405.0,
+      "peak_amp_px": 2.4212
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.75,
+        "rpm_equiv": 405.0,
+        "amp_total_px": 2.4212,
+        "amp_x_px": 2.4211,
+        "amp_y_px": 0.0227
+      },
+      {
+        "frequency_hz": 20.75,
+        "rpm_equiv": 1245.0,
+        "amp_total_px": 0.399,
+        "amp_x_px": 0.3988,
+        "amp_y_px": 0.0126
+      },
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.269,
+        "amp_x_px": 0.047,
+        "amp_y_px": 0.2648
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.31995,
+      "p2p_mps": 3.27659,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.33654
+    },
+    "cached": false,
+    "elapsed_s": 0.62,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set2",
+    "setup_class": "Setup 2",
+    "trial": "trail5",
+    "trial_num": 5
+  },
+  {
+    "sample_id": "On_set3_trail1",
+    "run_id": "c15b259afa96500293538c610f053061",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 3 \u00b7 T1",
+    "condition": "set3",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set3_trail1",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.9931,
+      "rms_y_px": 0.5948,
+      "rms_total_px": 1.1576,
+      "p2p_x_px": 8.6401,
+      "p2p_y_px": 4.284,
+      "peak_hz": 100.0,
+      "peak_rpm_equiv": 6000.0,
+      "peak_amp_px": 0.6755
+    },
+    "peaks": [
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.6755,
+        "amp_x_px": 0.0357,
+        "amp_y_px": 0.6746
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.2219,
+        "amp_x_px": 0.2218,
+        "amp_y_px": 0.0045
+      },
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.215,
+        "amp_x_px": 0.2149,
+        "amp_y_px": 0.0071
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.23451,
+      "p2p_mps": 2.9093,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.2159
+    },
+    "cached": false,
+    "elapsed_s": 2.32,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set3",
+    "setup_class": "Setup 3",
+    "trial": "trail1",
+    "trial_num": 1
+  },
+  {
+    "sample_id": "On_set3_trail2",
+    "run_id": "37358cadf951581896c162e940409c8f",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 3 \u00b7 T2",
+    "condition": "set3",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set3_trail2",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.0531,
+      "rms_y_px": 0.5887,
+      "rms_total_px": 1.2064,
+      "p2p_x_px": 8.2215,
+      "p2p_y_px": 4.5094,
+      "peak_hz": 100.0,
+      "peak_rpm_equiv": 6000.0,
+      "peak_amp_px": 0.6664
+    },
+    "peaks": [
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.6664,
+        "amp_x_px": 0.0338,
+        "amp_y_px": 0.6655
+      },
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.3074,
+        "amp_x_px": 0.3074,
+        "amp_y_px": 0.0048
+      },
+      {
+        "frequency_hz": 13.25,
+        "rpm_equiv": 795.0,
+        "amp_total_px": 0.0891,
+        "amp_x_px": 0.0811,
+        "amp_y_px": 0.0369
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.27046,
+      "p2p_mps": 3.04357,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.23236
+    },
+    "cached": false,
+    "elapsed_s": 2.45,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set3",
+    "setup_class": "Setup 3",
+    "trial": "trail2",
+    "trial_num": 2
+  },
+  {
+    "sample_id": "On_set3_trail3",
+    "run_id": "f3a2bc7db14e5454a3ef91b87385775f",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 3 \u00b7 T3",
+    "condition": "set3",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set3_trail3",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.1173,
+      "rms_y_px": 0.5973,
+      "rms_total_px": 1.2669,
+      "p2p_x_px": 8.9375,
+      "p2p_y_px": 5.6986,
+      "peak_hz": 100.0,
+      "peak_rpm_equiv": 6000.0,
+      "peak_amp_px": 0.6311
+    },
+    "peaks": [
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.6311,
+        "amp_x_px": 0.0338,
+        "amp_y_px": 0.6302
+      },
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.3339,
+        "amp_x_px": 0.3339,
+        "amp_y_px": 0.004
+      },
+      {
+        "frequency_hz": 8.0,
+        "rpm_equiv": 480.0,
+        "amp_total_px": 0.079,
+        "amp_x_px": 0.0789,
+        "amp_y_px": 0.0037
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.26428,
+      "p2p_mps": 2.98486,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.24156
+    },
+    "cached": false,
+    "elapsed_s": 2.43,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set3",
+    "setup_class": "Setup 3",
+    "trial": "trail3",
+    "trial_num": 3
+  },
+  {
+    "sample_id": "On_set3_trail4",
+    "run_id": "5342e5121fd8532ab4b97d7b2ce0aa4f",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 3 \u00b7 T4",
+    "condition": "set3",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set3_trail4",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.0505,
+      "rms_y_px": 0.601,
+      "rms_total_px": 1.2103,
+      "p2p_x_px": 8.502,
+      "p2p_y_px": 4.8987,
+      "peak_hz": 100.0,
+      "peak_rpm_equiv": 6000.0,
+      "peak_amp_px": 0.6608
+    },
+    "peaks": [
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.6608,
+        "amp_x_px": 0.0364,
+        "amp_y_px": 0.6598
+      },
+      {
+        "frequency_hz": 6.5,
+        "rpm_equiv": 390.0,
+        "amp_total_px": 0.3208,
+        "amp_x_px": 0.3208,
+        "amp_y_px": 0.0035
+      },
+      {
+        "frequency_hz": 7.5,
+        "rpm_equiv": 450.0,
+        "amp_total_px": 0.1183,
+        "amp_x_px": 0.1181,
+        "amp_y_px": 0.0064
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.27615,
+      "p2p_mps": 3.0869,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.28193
+    },
+    "cached": false,
+    "elapsed_s": 2.41,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set3",
+    "setup_class": "Setup 3",
+    "trial": "trail4",
+    "trial_num": 4
+  },
+  {
+    "sample_id": "On_set3_trail5",
+    "run_id": "76387cde68e45d7e87f76567110649ab",
+    "label": "Beam \u00b7 Lights On \u00b7 Setup 3 \u00b7 T5",
+    "condition": "set3",
+    "regime_type": "transient",
+    "rpm": null,
+    "ramp_duration_s": null,
+    "speed_class": "",
+    "state_label": "On_set3_trail5",
+    "target_roi": [
+      0.3906,
+      0.0556,
+      0.1562,
+      0.3889
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 1536,
+      "duration_s": 5.996,
+      "fs_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 1.0467,
+      "rms_y_px": 0.6217,
+      "rms_total_px": 1.2174,
+      "p2p_x_px": 8.0169,
+      "p2p_y_px": 4.9626,
+      "peak_hz": 6.75,
+      "peak_rpm_equiv": 405.0,
+      "peak_amp_px": 1.0478
+    },
+    "peaks": [
+      {
+        "frequency_hz": 6.75,
+        "rpm_equiv": 405.0,
+        "amp_total_px": 1.0478,
+        "amp_x_px": 1.0475,
+        "amp_y_px": 0.0238
+      },
+      {
+        "frequency_hz": 100.0,
+        "rpm_equiv": 6000.0,
+        "amp_total_px": 0.8285,
+        "amp_x_px": 0.0397,
+        "amp_y_px": 0.8275
+      },
+      {
+        "frequency_hz": 5.75,
+        "rpm_equiv": 345.0,
+        "amp_total_px": 0.2958,
+        "amp_x_px": 0.2953,
+        "amp_y_px": 0.0182
+      }
+    ],
+    "sensor_summary": {
+      "sensor_type": "ldv_velocity",
+      "samples": 2048,
+      "duration_s": 7.996,
+      "fs_hz": 256.016,
+      "rms_mps": 0.3036,
+      "p2p_mps": 3.18405,
+      "peak_hz": 6.75,
+      "peak_amp_mps": 0.30472
+    },
+    "cached": false,
+    "elapsed_s": 2.19,
+    "lighting": "On",
+    "lighting_class": "Lights On",
+    "setup": "set3",
+    "setup_class": "Setup 3",
+    "trial": "trail5",
+    "trial_num": 5
+  }
+]

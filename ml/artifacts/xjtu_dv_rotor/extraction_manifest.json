@@ -1,0 +1,1586 @@
+[
+  {
+    "sample_id": "angle1_Ball_1000",
+    "run_id": "e7aed536b1c05b8b935e7a5d75a2f0eb",
+    "label": "DV-Rotor \u00b7 Ball \u00b7 1000 RPM \u00b7 angle1",
+    "condition": "Ball",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle1_Ball_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 65.4946,
+      "rms_y_px": 24.9288,
+      "rms_total_px": 70.0784,
+      "p2p_x_px": 468.6167,
+      "p2p_y_px": 109.6395,
+      "peak_hz": 16.602,
+      "peak_rpm_equiv": 996.1,
+      "peak_amp_px": 72.4494
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 72.4494,
+        "amp_x_px": 68.0478,
+        "amp_y_px": 24.8679
+      },
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 31.4183,
+        "amp_x_px": 30.1167,
+        "amp_y_px": 8.9498
+      },
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 22.4084,
+        "amp_x_px": 17.9824,
+        "amp_y_px": 13.3705
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 8.07,
+    "angle": "angle1",
+    "angle_num": 1,
+    "fault_class": "Ball",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle2_Ball_1000",
+    "run_id": "a6646df5c713585f976fae266aefc269",
+    "label": "DV-Rotor \u00b7 Ball \u00b7 1000 RPM \u00b7 angle2",
+    "condition": "Ball",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle2_Ball_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 94.7468,
+      "rms_y_px": 27.9912,
+      "rms_total_px": 98.7951,
+      "p2p_x_px": 358.0794,
+      "p2p_y_px": 170.9133,
+      "peak_hz": 16.602,
+      "peak_rpm_equiv": 996.1,
+      "peak_amp_px": 114.7315
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 114.7315,
+        "amp_x_px": 110.6204,
+        "amp_y_px": 30.4377
+      },
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 28.0558,
+        "amp_x_px": 27.5392,
+        "amp_y_px": 5.3588
+      },
+      {
+        "frequency_hz": 116.943,
+        "rpm_equiv": 7016.6,
+        "amp_total_px": 20.4698,
+        "amp_x_px": 19.2113,
+        "amp_y_px": 7.0667
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 4.96,
+    "angle": "angle2",
+    "angle_num": 2,
+    "fault_class": "Ball",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle3_Ball_1000",
+    "run_id": "b53ecf77d2a95584aab67f9d80e8a8a0",
+    "label": "DV-Rotor \u00b7 Ball \u00b7 1000 RPM \u00b7 angle3",
+    "condition": "Ball",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle3_Ball_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 65.3023,
+      "rms_y_px": 19.2557,
+      "rms_total_px": 68.0821,
+      "p2p_x_px": 337.8888,
+      "p2p_y_px": 100.2634,
+      "peak_hz": 16.602,
+      "peak_rpm_equiv": 996.1,
+      "peak_amp_px": 70.8278
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 70.8278,
+        "amp_x_px": 67.8237,
+        "amp_y_px": 20.4089
+      },
+      {
+        "frequency_hz": 183.594,
+        "rpm_equiv": 11015.6,
+        "amp_total_px": 24.7624,
+        "amp_x_px": 24.0034,
+        "amp_y_px": 6.0841
+      },
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 22.2838,
+        "amp_x_px": 21.6099,
+        "amp_y_px": 5.4387
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 4.5,
+    "angle": "angle3",
+    "angle_num": 3,
+    "fault_class": "Ball",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle1_Ball_2000",
+    "run_id": "4fcd75bed4dd59fba8d32ada955a6964",
+    "label": "DV-Rotor \u00b7 Ball \u00b7 2000 RPM \u00b7 angle1",
+    "condition": "Ball",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle1_Ball_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 40.0397,
+      "rms_y_px": 24.7519,
+      "rms_total_px": 47.0726,
+      "p2p_x_px": 236.4486,
+      "p2p_y_px": 93.3199,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 50.2267
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 50.2267,
+        "amp_x_px": 42.5443,
+        "amp_y_px": 26.6964
+      },
+      {
+        "frequency_hz": 100.098,
+        "rpm_equiv": 6005.9,
+        "amp_total_px": 19.4918,
+        "amp_x_px": 17.2086,
+        "amp_y_px": 9.154
+      },
+      {
+        "frequency_hz": 66.65,
+        "rpm_equiv": 3999.0,
+        "amp_total_px": 14.2788,
+        "amp_x_px": 10.9589,
+        "amp_y_px": 9.1534
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 11.64,
+    "angle": "angle1",
+    "angle_num": 1,
+    "fault_class": "Ball",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle2_Ball_2000",
+    "run_id": "62d2a718a20054a39d94fdd16cc154e7",
+    "label": "DV-Rotor \u00b7 Ball \u00b7 2000 RPM \u00b7 angle2",
+    "condition": "Ball",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle2_Ball_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 87.7539,
+      "rms_y_px": 26.0742,
+      "rms_total_px": 91.5456,
+      "p2p_x_px": 317.1949,
+      "p2p_y_px": 105.7889,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 102.9616
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 102.9616,
+        "amp_x_px": 99.4942,
+        "amp_y_px": 26.4956
+      },
+      {
+        "frequency_hz": 100.098,
+        "rpm_equiv": 6005.9,
+        "amp_total_px": 25.7704,
+        "amp_x_px": 25.0722,
+        "amp_y_px": 5.9579
+      },
+      {
+        "frequency_hz": 233.398,
+        "rpm_equiv": 14003.9,
+        "amp_total_px": 21.7612,
+        "amp_x_px": 20.2447,
+        "amp_y_px": 7.9816
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 7.39,
+    "angle": "angle2",
+    "angle_num": 2,
+    "fault_class": "Ball",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle3_Ball_2000",
+    "run_id": "afa4dbb0e98f5ff6a6cae062bd1e5b3e",
+    "label": "DV-Rotor \u00b7 Ball \u00b7 2000 RPM \u00b7 angle3",
+    "condition": "Ball",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle3_Ball_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 72.0135,
+      "rms_y_px": 17.1357,
+      "rms_total_px": 74.0242,
+      "p2p_x_px": 267.1534,
+      "p2p_y_px": 71.8788,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 73.6807
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 73.6807,
+        "amp_x_px": 71.0983,
+        "amp_y_px": 19.336
+      },
+      {
+        "frequency_hz": 66.65,
+        "rpm_equiv": 3999.0,
+        "amp_total_px": 30.3433,
+        "amp_x_px": 30.243,
+        "amp_y_px": 2.4658
+      },
+      {
+        "frequency_hz": 100.098,
+        "rpm_equiv": 6005.9,
+        "amp_total_px": 28.8923,
+        "amp_x_px": 28.7451,
+        "amp_y_px": 2.9136
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 7.43,
+    "angle": "angle3",
+    "angle_num": 3,
+    "fault_class": "Ball",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle1_Healthy_1000",
+    "run_id": "adb088dcb72c50a7b621f2c5f7166a55",
+    "label": "DV-Rotor \u00b7 Healthy \u00b7 1000 RPM \u00b7 angle1",
+    "condition": "Healthy",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle1_Healthy_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 49.1794,
+      "rms_y_px": 30.4047,
+      "rms_total_px": 57.8192,
+      "p2p_x_px": 349.5711,
+      "p2p_y_px": 121.0403,
+      "peak_hz": 16.846,
+      "peak_rpm_equiv": 1010.7,
+      "peak_amp_px": 53.8775
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.846,
+        "rpm_equiv": 1010.7,
+        "amp_total_px": 53.8775,
+        "amp_x_px": 44.3312,
+        "amp_y_px": 30.6191
+      },
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 23.5595,
+        "amp_x_px": 18.1133,
+        "amp_y_px": 15.0653
+      },
+      {
+        "frequency_hz": 50.293,
+        "rpm_equiv": 3017.6,
+        "amp_total_px": 22.8868,
+        "amp_x_px": 20.1638,
+        "amp_y_px": 10.8272
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 7.57,
+    "angle": "angle1",
+    "angle_num": 1,
+    "fault_class": "Healthy",
+    "health_binary": "Healthy"
+  },
+  {
+    "sample_id": "angle2_Healthy_1000",
+    "run_id": "b666f63dca105406867f8cdbfe1a41f4",
+    "label": "DV-Rotor \u00b7 Healthy \u00b7 1000 RPM \u00b7 angle2",
+    "condition": "Healthy",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle2_Healthy_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 87.15,
+      "rms_y_px": 28.3358,
+      "rms_total_px": 91.6408,
+      "p2p_x_px": 340.3293,
+      "p2p_y_px": 186.8336,
+      "peak_hz": 16.846,
+      "peak_rpm_equiv": 1010.7,
+      "peak_amp_px": 103.1494
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.846,
+        "rpm_equiv": 1010.7,
+        "amp_total_px": 103.1494,
+        "amp_x_px": 99.7183,
+        "amp_y_px": 26.3827
+      },
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 20.5224,
+        "amp_x_px": 19.285,
+        "amp_y_px": 7.0184
+      },
+      {
+        "frequency_hz": 50.293,
+        "rpm_equiv": 3017.6,
+        "amp_total_px": 16.0761,
+        "amp_x_px": 15.3135,
+        "amp_y_px": 4.8927
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 4.55,
+    "angle": "angle2",
+    "angle_num": 2,
+    "fault_class": "Healthy",
+    "health_binary": "Healthy"
+  },
+  {
+    "sample_id": "angle3_Healthy_1000",
+    "run_id": "5af1d342e26554d98b411a9148c0b7eb",
+    "label": "DV-Rotor \u00b7 Healthy \u00b7 1000 RPM \u00b7 angle3",
+    "condition": "Healthy",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle3_Healthy_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 56.8409,
+      "rms_y_px": 20.8937,
+      "rms_total_px": 60.5593,
+      "p2p_x_px": 228.1741,
+      "p2p_y_px": 108.1475,
+      "peak_hz": 16.846,
+      "peak_rpm_equiv": 1010.7,
+      "peak_amp_px": 65.7802
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.846,
+        "rpm_equiv": 1010.7,
+        "amp_total_px": 65.7802,
+        "amp_x_px": 63.5214,
+        "amp_y_px": 17.0897
+      },
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 25.2494,
+        "amp_x_px": 17.9126,
+        "amp_y_px": 17.7952
+      },
+      {
+        "frequency_hz": 50.293,
+        "rpm_equiv": 3017.6,
+        "amp_total_px": 12.6101,
+        "amp_x_px": 11.9752,
+        "amp_y_px": 3.9506
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 3.47,
+    "angle": "angle3",
+    "angle_num": 3,
+    "fault_class": "Healthy",
+    "health_binary": "Healthy"
+  },
+  {
+    "sample_id": "angle1_Healthy_2000",
+    "run_id": "d1ee27c66ae85a4c8fb1112f005e7969",
+    "label": "DV-Rotor \u00b7 Healthy \u00b7 2000 RPM \u00b7 angle1",
+    "condition": "Healthy",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle1_Healthy_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 33.5403,
+      "rms_y_px": 25.5522,
+      "rms_total_px": 42.1648,
+      "p2p_x_px": 229.8868,
+      "p2p_y_px": 109.7594,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 47.9164
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 47.9164,
+        "amp_x_px": 36.7492,
+        "amp_y_px": 30.7487
+      },
+      {
+        "frequency_hz": 100.098,
+        "rpm_equiv": 6005.9,
+        "amp_total_px": 16.3012,
+        "amp_x_px": 14.0274,
+        "amp_y_px": 8.3042
+      },
+      {
+        "frequency_hz": 66.895,
+        "rpm_equiv": 4013.7,
+        "amp_total_px": 13.1316,
+        "amp_x_px": 11.0582,
+        "amp_y_px": 7.082
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 9.77,
+    "angle": "angle1",
+    "angle_num": 1,
+    "fault_class": "Healthy",
+    "health_binary": "Healthy"
+  },
+  {
+    "sample_id": "angle2_Healthy_2000",
+    "run_id": "136c08d841f35334a408d3c6b28b61d0",
+    "label": "DV-Rotor \u00b7 Healthy \u00b7 2000 RPM \u00b7 angle2",
+    "condition": "Healthy",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle2_Healthy_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 77.1486,
+      "rms_y_px": 15.9907,
+      "rms_total_px": 78.7884,
+      "p2p_x_px": 336.7902,
+      "p2p_y_px": 103.4204,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 99.2526
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 99.2526,
+        "amp_x_px": 97.8151,
+        "amp_y_px": 16.8311
+      },
+      {
+        "frequency_hz": 100.098,
+        "rpm_equiv": 6005.9,
+        "amp_total_px": 15.8407,
+        "amp_x_px": 15.7279,
+        "amp_y_px": 1.8868
+      },
+      {
+        "frequency_hz": 66.895,
+        "rpm_equiv": 4013.7,
+        "amp_total_px": 13.9515,
+        "amp_x_px": 13.5987,
+        "amp_y_px": 3.1176
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 6.73,
+    "angle": "angle2",
+    "angle_num": 2,
+    "fault_class": "Healthy",
+    "health_binary": "Healthy"
+  },
+  {
+    "sample_id": "angle3_Healthy_2000",
+    "run_id": "2719ff6123fb5e8dafba208c92843084",
+    "label": "DV-Rotor \u00b7 Healthy \u00b7 2000 RPM \u00b7 angle3",
+    "condition": "Healthy",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle3_Healthy_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 68.4475,
+      "rms_y_px": 11.8241,
+      "rms_total_px": 69.4613,
+      "p2p_x_px": 254.2275,
+      "p2p_y_px": 69.4971,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 89.4062
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 89.4062,
+        "amp_x_px": 88.5681,
+        "amp_y_px": 12.2132
+      },
+      {
+        "frequency_hz": 66.895,
+        "rpm_equiv": 4013.7,
+        "amp_total_px": 15.3043,
+        "amp_x_px": 13.9892,
+        "amp_y_px": 6.2068
+      },
+      {
+        "frequency_hz": 133.545,
+        "rpm_equiv": 8012.7,
+        "amp_total_px": 13.2346,
+        "amp_x_px": 13.184,
+        "amp_y_px": 1.1558
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 4.7,
+    "angle": "angle3",
+    "angle_num": 3,
+    "fault_class": "Healthy",
+    "health_binary": "Healthy"
+  },
+  {
+    "sample_id": "angle1_Inner_1000",
+    "run_id": "31391c21df0a540a866e8613fede9c4f",
+    "label": "DV-Rotor \u00b7 Inner \u00b7 1000 RPM \u00b7 angle1",
+    "condition": "Inner",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle1_Inner_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 52.2837,
+      "rms_y_px": 34.4801,
+      "rms_total_px": 62.6296,
+      "p2p_x_px": 312.8884,
+      "p2p_y_px": 170.9177,
+      "peak_hz": 16.602,
+      "peak_rpm_equiv": 996.1,
+      "peak_amp_px": 56.6495
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 56.6495,
+        "amp_x_px": 47.6261,
+        "amp_y_px": 30.6745
+      },
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 33.6634,
+        "amp_x_px": 21.8625,
+        "amp_y_px": 25.598
+      },
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 28.7777,
+        "amp_x_px": 23.9593,
+        "amp_y_px": 15.9407
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 5.28,
+    "angle": "angle1",
+    "angle_num": 1,
+    "fault_class": "Inner",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle2_Inner_1000",
+    "run_id": "9c3105d688fa5ecdaa8852164cd73253",
+    "label": "DV-Rotor \u00b7 Inner \u00b7 1000 RPM \u00b7 angle2",
+    "condition": "Inner",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle2_Inner_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 76.3103,
+      "rms_y_px": 41.0306,
+      "rms_total_px": 86.6416,
+      "p2p_x_px": 368.3663,
+      "p2p_y_px": 169.8128,
+      "peak_hz": 16.602,
+      "peak_rpm_equiv": 996.1,
+      "peak_amp_px": 99.1233
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 99.1233,
+        "amp_x_px": 90.8431,
+        "amp_y_px": 39.6604
+      },
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 38.0416,
+        "amp_x_px": 21.2794,
+        "amp_y_px": 31.5333
+      },
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 17.9434,
+        "amp_x_px": 8.632,
+        "amp_y_px": 15.7306
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 4.0,
+    "angle": "angle2",
+    "angle_num": 2,
+    "fault_class": "Inner",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle3_Inner_1000",
+    "run_id": "c42e2cd2406e5a9c8133caa4732e24ad",
+    "label": "DV-Rotor \u00b7 Inner \u00b7 1000 RPM \u00b7 angle3",
+    "condition": "Inner",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle3_Inner_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 51.1042,
+      "rms_y_px": 25.0936,
+      "rms_total_px": 56.9327,
+      "p2p_x_px": 236.1182,
+      "p2p_y_px": 120.3401,
+      "peak_hz": 16.602,
+      "peak_rpm_equiv": 996.1,
+      "peak_amp_px": 48.7323
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 48.7323,
+        "amp_x_px": 46.1459,
+        "amp_y_px": 15.6651
+      },
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 29.3466,
+        "amp_x_px": 12.9232,
+        "amp_y_px": 26.3479
+      },
+      {
+        "frequency_hz": 133.545,
+        "rpm_equiv": 8012.7,
+        "amp_total_px": 25.7753,
+        "amp_x_px": 25.6159,
+        "amp_y_px": 2.862
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 3.78,
+    "angle": "angle3",
+    "angle_num": 3,
+    "fault_class": "Inner",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle1_Inner_2000",
+    "run_id": "059ed066ffb8503cb1daf65a2aaf2697",
+    "label": "DV-Rotor \u00b7 Inner \u00b7 2000 RPM \u00b7 angle1",
+    "condition": "Inner",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle1_Inner_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 35.5864,
+      "rms_y_px": 25.0123,
+      "rms_total_px": 43.4972,
+      "p2p_x_px": 245.3726,
+      "p2p_y_px": 99.4482,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 43.8402
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 43.8402,
+        "amp_x_px": 34.9402,
+        "amp_y_px": 26.4792
+      },
+      {
+        "frequency_hz": 66.65,
+        "rpm_equiv": 3999.0,
+        "amp_total_px": 17.3226,
+        "amp_x_px": 15.4145,
+        "amp_y_px": 7.9036
+      },
+      {
+        "frequency_hz": 100.098,
+        "rpm_equiv": 6005.9,
+        "amp_total_px": 15.5165,
+        "amp_x_px": 13.4001,
+        "amp_y_px": 7.8229
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 9.05,
+    "angle": "angle1",
+    "angle_num": 1,
+    "fault_class": "Inner",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle2_Inner_2000",
+    "run_id": "aa9ccfe9332a51bf9a55d1d9143fadec",
+    "label": "DV-Rotor \u00b7 Inner \u00b7 2000 RPM \u00b7 angle2",
+    "condition": "Inner",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle2_Inner_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 80.6644,
+      "rms_y_px": 24.3882,
+      "rms_total_px": 84.2706,
+      "p2p_x_px": 301.0977,
+      "p2p_y_px": 106.6792,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 93.1156
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 93.1156,
+        "amp_x_px": 89.8854,
+        "amp_y_px": 24.3132
+      },
+      {
+        "frequency_hz": 66.65,
+        "rpm_equiv": 3999.0,
+        "amp_total_px": 28.3586,
+        "amp_x_px": 26.2938,
+        "amp_y_px": 10.623
+      },
+      {
+        "frequency_hz": 100.098,
+        "rpm_equiv": 6005.9,
+        "amp_total_px": 20.9099,
+        "amp_x_px": 19.059,
+        "amp_y_px": 8.6011
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 5.2,
+    "angle": "angle2",
+    "angle_num": 2,
+    "fault_class": "Inner",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle3_Inner_2000",
+    "run_id": "63511fb9d51158b1b44106c251cdf50d",
+    "label": "DV-Rotor \u00b7 Inner \u00b7 2000 RPM \u00b7 angle3",
+    "condition": "Inner",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle3_Inner_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 56.2526,
+      "rms_y_px": 17.9685,
+      "rms_total_px": 59.0527,
+      "p2p_x_px": 254.8788,
+      "p2p_y_px": 91.268,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 54.2654
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 54.2654,
+        "amp_x_px": 52.3714,
+        "amp_y_px": 14.2115
+      },
+      {
+        "frequency_hz": 133.301,
+        "rpm_equiv": 7998.0,
+        "amp_total_px": 23.6379,
+        "amp_x_px": 23.6304,
+        "amp_y_px": 0.593
+      },
+      {
+        "frequency_hz": 66.65,
+        "rpm_equiv": 3999.0,
+        "amp_total_px": 21.8067,
+        "amp_x_px": 13.8734,
+        "amp_y_px": 16.8245
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 5.15,
+    "angle": "angle3",
+    "angle_num": 3,
+    "fault_class": "Inner",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle1_Outer_1000",
+    "run_id": "14a31a9bdc1359728c5e9fb9027bd20d",
+    "label": "DV-Rotor \u00b7 Outer \u00b7 1000 RPM \u00b7 angle1",
+    "condition": "Outer",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle1_Outer_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 57.4407,
+      "rms_y_px": 25.4369,
+      "rms_total_px": 62.821,
+      "p2p_x_px": 348.4916,
+      "p2p_y_px": 137.9931,
+      "peak_hz": 16.602,
+      "peak_rpm_equiv": 996.1,
+      "peak_amp_px": 67.539
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 67.539,
+        "amp_x_px": 62.3759,
+        "amp_y_px": 25.899
+      },
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 21.9974,
+        "amp_x_px": 20.0618,
+        "amp_y_px": 9.0228
+      },
+      {
+        "frequency_hz": 33.203,
+        "rpm_equiv": 1992.2,
+        "amp_total_px": 20.0709,
+        "amp_x_px": 15.6477,
+        "amp_y_px": 12.5693
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 5.02,
+    "angle": "angle1",
+    "angle_num": 1,
+    "fault_class": "Outer",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle2_Outer_1000",
+    "run_id": "79e44a39f0bb5bfcbcc109c0df48be3c",
+    "label": "DV-Rotor \u00b7 Outer \u00b7 1000 RPM \u00b7 angle2",
+    "condition": "Outer",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle2_Outer_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 93.6294,
+      "rms_y_px": 26.4017,
+      "rms_total_px": 97.2806,
+      "p2p_x_px": 329.2325,
+      "p2p_y_px": 129.2748,
+      "peak_hz": 16.602,
+      "peak_rpm_equiv": 996.1,
+      "peak_amp_px": 121.9763
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 121.9763,
+        "amp_x_px": 119.1319,
+        "amp_y_px": 26.1881
+      },
+      {
+        "frequency_hz": 116.699,
+        "rpm_equiv": 7002.0,
+        "amp_total_px": 22.1786,
+        "amp_x_px": 21.1188,
+        "amp_y_px": 6.7739
+      },
+      {
+        "frequency_hz": 133.301,
+        "rpm_equiv": 7998.0,
+        "amp_total_px": 21.2268,
+        "amp_x_px": 20.0923,
+        "amp_y_px": 6.8467
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 4.04,
+    "angle": "angle2",
+    "angle_num": 2,
+    "fault_class": "Outer",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle3_Outer_1000",
+    "run_id": "1e9a7538e0c1534d88ee7626d0712f39",
+    "label": "DV-Rotor \u00b7 Outer \u00b7 1000 RPM \u00b7 angle3",
+    "condition": "Outer",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "angle3_Outer_1000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 79.7724,
+      "rms_y_px": 21.5361,
+      "rms_total_px": 82.6283,
+      "p2p_x_px": 345.8851,
+      "p2p_y_px": 134.5132,
+      "peak_hz": 16.602,
+      "peak_rpm_equiv": 996.1,
+      "peak_amp_px": 102.46
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 102.46,
+        "amp_x_px": 99.7434,
+        "amp_y_px": 23.4373
+      },
+      {
+        "frequency_hz": 33.203,
+        "rpm_equiv": 1992.2,
+        "amp_total_px": 19.4117,
+        "amp_x_px": 16.816,
+        "amp_y_px": 9.6972
+      },
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 16.9742,
+        "amp_x_px": 16.0587,
+        "amp_y_px": 5.4993
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 3.49,
+    "angle": "angle3",
+    "angle_num": 3,
+    "fault_class": "Outer",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle1_Outer_2000",
+    "run_id": "5f35e5d618f350c4bf053a902dd30454",
+    "label": "DV-Rotor \u00b7 Outer \u00b7 2000 RPM \u00b7 angle1",
+    "condition": "Outer",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle1_Outer_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 33.7357,
+      "rms_y_px": 23.8241,
+      "rms_total_px": 41.2999,
+      "p2p_x_px": 173.3804,
+      "p2p_y_px": 92.2265,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 47.7949
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 47.7949,
+        "amp_x_px": 39.6541,
+        "amp_y_px": 26.6816
+      },
+      {
+        "frequency_hz": 100.098,
+        "rpm_equiv": 6005.9,
+        "amp_total_px": 10.265,
+        "amp_x_px": 6.3759,
+        "amp_y_px": 8.0447
+      },
+      {
+        "frequency_hz": 66.65,
+        "rpm_equiv": 3999.0,
+        "amp_total_px": 8.8893,
+        "amp_x_px": 3.7134,
+        "amp_y_px": 8.0765
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 4.78,
+    "angle": "angle1",
+    "angle_num": 1,
+    "fault_class": "Outer",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle2_Outer_2000",
+    "run_id": "8c86acef11e55dc8b9fded14c3cef529",
+    "label": "DV-Rotor \u00b7 Outer \u00b7 2000 RPM \u00b7 angle2",
+    "condition": "Outer",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle2_Outer_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 93.0238,
+      "rms_y_px": 23.4047,
+      "rms_total_px": 95.9229,
+      "p2p_x_px": 307.5517,
+      "p2p_y_px": 109.9387,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 111.2066
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 111.2066,
+        "amp_x_px": 108.6786,
+        "amp_y_px": 23.577
+      },
+      {
+        "frequency_hz": 66.65,
+        "rpm_equiv": 3999.0,
+        "amp_total_px": 27.1055,
+        "amp_x_px": 25.7151,
+        "amp_y_px": 8.5698
+      },
+      {
+        "frequency_hz": 233.398,
+        "rpm_equiv": 14003.9,
+        "amp_total_px": 21.5766,
+        "amp_x_px": 20.0332,
+        "amp_y_px": 8.0138
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 2.82,
+    "angle": "angle2",
+    "angle_num": 2,
+    "fault_class": "Outer",
+    "health_binary": "Faulty"
+  },
+  {
+    "sample_id": "angle3_Outer_2000",
+    "run_id": "ba3d4d2c048b54c3aafe658028a0ce11",
+    "label": "DV-Rotor \u00b7 Outer \u00b7 2000 RPM \u00b7 angle3",
+    "condition": "Outer",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "angle3_Outer_2000",
+    "target_roi": [
+      0.15,
+      0.15,
+      0.7,
+      0.7
+    ],
+    "reference_roi": null,
+    "metrics": {
+      "frames": 9001,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "nyquist_hz": 500.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 79.179,
+      "rms_y_px": 15.4411,
+      "rms_total_px": 80.6705,
+      "p2p_x_px": 268.3675,
+      "p2p_y_px": 60.0829,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 94.074
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 94.074,
+        "amp_x_px": 92.3655,
+        "amp_y_px": 17.8479
+      },
+      {
+        "frequency_hz": 66.65,
+        "rpm_equiv": 3999.0,
+        "amp_total_px": 24.3811,
+        "amp_x_px": 24.2936,
+        "amp_y_px": 2.0627
+      },
+      {
+        "frequency_hz": 100.098,
+        "rpm_equiv": 6005.9,
+        "amp_total_px": 21.9536,
+        "amp_x_px": 21.4817,
+        "amp_y_px": 4.5273
+      }
+    ],
+    "sensor_summary": null,
+    "cached": false,
+    "elapsed_s": 1.62,
+    "angle": "angle3",
+    "angle_num": 3,
+    "fault_class": "Outer",
+    "health_binary": "Faulty"
+  }
+]

@@ -1,0 +1,78 @@
+{
+  "id": "e7b04ee6af9a",
+  "name": "XJTU-DV-Rotor Health Binary Classifier (Healthy vs Faulty)",
+  "kind": "classifier",
+  "format": "npz",
+  "file_name": "e7b04ee6af9a.npz",
+  "file_size_bytes": 4124,
+  "architecture": "Softmax MLP (14 \u2192 16 \u2192 2)",
+  "backend": "NumPy CPU (MLP)",
+  "created_at": 1796805439.1,
+  "window_s": 1.0,
+  "classes": [
+    "Faulty",
+    "Healthy"
+  ],
+  "train_accuracy_pct": 100.0,
+  "test_accuracy_pct": 98.6,
+  "macro_f1_pct": 98.2,
+  "ckpt_extras": {
+    "classes": [
+      "Faulty",
+      "Healthy"
+    ],
+    "train_accuracy_pct": 100.0,
+    "test_accuracy_pct": 98.6,
+    "macro_f1_pct": 98.2,
+    "feature_importance": [
+      {
+        "feature": "p2p_y",
+        "label": "Peak-to-Peak Y",
+        "importance": 1.1111,
+        "importance_pct": 100.0
+      },
+      {
+        "feature": "low_band_ratio",
+        "label": "Low-Band Energy",
+        "importance": 0.8128,
+        "importance_pct": 73.2
+      },
+      {
+        "feature": "spectral_entropy",
+        "label": "Spectral Entropy",
+        "importance": 0.7561,
+        "importance_pct": 68.0
+      },
+      {
+        "feature": "rms_y",
+        "label": "RMS Y (px)",
+        "importance": 0.7214,
+        "importance_pct": 64.9
+      },
+      {
+        "feature": "spectral_centroid",
+        "label": "Spectral Centroid",
+        "importance": 0.6872,
+        "importance_pct": 61.8
+      },
+      {
+        "feature": "high_band_ratio",
+        "label": "High-Band Energy",
+        "importance": 0.2078,
+        "importance_pct": 18.7
+      },
+      {
+        "feature": "crest_factor",
+        "label": "Crest Factor",
+        "importance": 0.1944,
+        "importance_pct": 17.5
+      },
+      {
+        "feature": "kurtosis",
+        "label": "Kurtosis",
+        "importance": 0.1367,
+        "importance_pct": 12.3
+      }
+    ]
+  }
+}

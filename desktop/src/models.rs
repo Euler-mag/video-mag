@@ -1036,4 +1036,64 @@ mod tests {
         assert_eq!(parsed.pca.test.len(), 1);
         assert!(parsed.pca.test[0].2);
     }
+
+    #[test]
+    fn deserialize_persisted_mendeley_checkpoints() {
+        let ckpt_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .expect("repo root")
+            .join("ml/checkpoints/mendeley_rotor");
+        if !ckpt_dir.is_dir() {
+            return;
+        }
+        let mut count = 0usize;
+        for entry in std::fs::read_dir(&ckpt_dir).expect("read checkpoint dir") {
+            let path = entry.expect("dir entry").path();
+            if path.extension().and_then(|e| e.to_str()) == Some("json") {
+                let raw = std::fs::read_to_string(&path).expect("read sidecar json");
+                let summary: SavedModelSummary =
+                    serde_json::from_str(&raw).expect("valid SavedModelSummary JSON");
+                assert!(!summary.id.is_empty());
+                assert!(!summary.name.is_empty());
+                assert!(summary.kind == "classifier" || summary.kind == "autoencoder");
+                assert!(summary.format == "pt" || summary.format == "npz");
+                assert!(ckpt_dir.join(&summary.file_name).is_file());
+                count += 1;
+            }
+        }
+        assert_eq!(count, 5, "expected 5 Mendeley checkpoints in ml/checkpoints/mendeley_rotor");
+    }
+
+    #[test]
+    fn deserialize_persisted_xjtu_checkpoints() {
+        let repo_root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .expect("repo root")
+            .to_path_buf();
+        for (subdir, expected) in [
+            ("ml/checkpoints/xjtu_dv_beam", 3usize),
+            ("ml/checkpoints/xjtu_dv_rotor", 5usize),
+        ] {
+            let ckpt_dir = repo_root.join(subdir);
+            if !ckpt_dir.is_dir() {
+                continue;
+            }
+            let mut count = 0usize;
+            for entry in std::fs::read_dir(&ckpt_dir).expect("read checkpoint dir") {
+                let path = entry.expect("dir entry").path();
+                if path.extension().and_then(|e| e.to_str()) == Some("json") {
+                    let raw = std::fs::read_to_string(&path).expect("read sidecar json");
+                    let summary: SavedModelSummary =
+                        serde_json::from_str(&raw).expect("valid SavedModelSummary JSON");
+                    assert!(!summary.id.is_empty());
+                    assert!(!summary.name.is_empty());
+                    assert!(summary.kind == "classifier" || summary.kind == "autoencoder");
+                    assert!(summary.format == "pt" || summary.format == "npz");
+                    assert!(ckpt_dir.join(&summary.file_name).is_file());
+                    count += 1;
+                }
+            }
+            assert_eq!(count, expected, "expected {expected} checkpoints in {subdir}");
+        }
+    }
 }

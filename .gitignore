@@ -24,3 +24,12 @@ backend/.venv-gpu/
 
 # Rust desktop UI build artifacts
 desktop/target/
+
+# Python bytecode anywhere in repo (e.g. ml/)
+**/*.pyc
+
+# Raw offline training datasets (large local videos/sensors)
+Vibration Displacement Dataset of Rotors under Various Operational Conditions*/
+XJTU-DV-Beam/
+XJTU-DV-Rotor/
+XJTU-DV-*.zip

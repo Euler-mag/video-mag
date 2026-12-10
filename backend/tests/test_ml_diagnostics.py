@@ -288,3 +288,37 @@ def test_persistent_model_save_load_predict_and_delete(tmp_path, monkeypatch):
     assert del_resp.status_code == 200
     assert not (models_dir / ae_saved["file_name"]).is_file()
     assert len(client.get("/api/ml/models").json()["models"]) == 1
+
+
+def test_classifier_chronological_holdout_has_zero_frame_overlap(tmp_path, monkeypatch):
+    """Ensure train and test windows in run_state_classifier share zero raw frames on both 30fps and 500fps clips."""
+    monkeypatch.setattr(ana_mod, "RUNS_DIR", tmp_path)
+
+    for fps, dur, win_s in ((30.0, 10.0, 2.0), (500.0, 1.0, 0.5), (500.0, 1.0, 0.3)):
+        r1 = _save_synthetic_run(
+            tmp_path, label=f"A_{fps}_{win_s}", fps=fps, duration_s=dur, seed=71,
+            fn=lambda t, rng: (0.2 * np.sin(2 * np.pi * 10.0 * t), 0.1 * np.cos(2 * np.pi * 10.0 * t)),
+        )
+        r2 = _save_synthetic_run(
+            tmp_path, label=f"B_{fps}_{win_s}", fps=fps, duration_s=dur, seed=72,
+            fn=lambda t, rng: (1.2 * np.sin(2 * np.pi * 12.0 * t), 0.8 * np.cos(2 * np.pi * 12.0 * t)),
+        )
+        t, x, y, fs, _ = ml_mod.load_run_trace(r1)
+        _, _, _, starts, ends = ml_mod._extract_window_features_with_bounds(t, x, y, fs, window_s=win_s)
+        cut = min(max(int(round(len(t) * 0.65)), ends[0]), starts[-1])
+        tr_idx = [i for i, e in enumerate(ends) if e <= cut]
+        te_idx = [i for i, s in enumerate(starts) if s >= cut]
+        assert tr_idx and te_idx
+        assert max(ends[i] for i in tr_idx) <= min(starts[i] for i in te_idx)
+
+        res = ml_mod.run_state_classifier(
+            labeled_runs=[{"run_id": r1, "label": "ClassA"}, {"run_id": r2, "label": "ClassB"}],
+            window_s=win_s,
+            epochs=40,
+        )
+        assert res["train_windows"] == 2 * len(tr_idx)
+        assert res["test_windows"] == 2 * len(te_idx)
+        assert res["test_accuracy_pct"] == 100.0
+
+    with pytest.raises(ValueError, match="0.25 and 8"):
+        ml_mod.run_state_classifier([{"run_id": r1, "label": "A"}, {"run_id": r2, "label": "B"}], window_s=0.1)

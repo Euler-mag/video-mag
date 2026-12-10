@@ -587,7 +587,7 @@ def run_and_save_analysis(
     return record
 
 
-def list_analyses(limit: int = 50) -> list[dict]:
+def list_analyses(limit: int = 200) -> list[dict]:
     if not RUNS_DIR.is_dir():
         return []
     runs = []

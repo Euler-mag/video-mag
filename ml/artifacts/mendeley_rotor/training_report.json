@@ -1,0 +1,1895 @@
+{
+  "dataset": "mendeley_rotor",
+  "roi_preset": "mid_shaft",
+  "capture_fps": 500.0,
+  "requested_window_s": 0.5,
+  "window_s": 0.45,
+  "backend": "NumPy CPU (MLP)",
+  "n_clips": 15,
+  "n_steady": 9,
+  "n_ramp": 6,
+  "elapsed_s": 2.35,
+  "sensor_cross_validation": {
+    "steady_runs_compared": 9,
+    "optical_vs_sensor_s4_rms_pearson_r": 0.9949,
+    "steady_median_peak_diff_hz": 0.244,
+    "estimated_px_per_sensor_unit": 3.451,
+    "per_run": [
+      {
+        "sample_id": "1000rpm-Unb1",
+        "regime_type": "steady",
+        "rpm": 1000.0,
+        "condition": "Unb1",
+        "expected_1x_hz": 16.667,
+        "optical_peak_hz": 16.602,
+        "optical_rms_y_px": 0.0673,
+        "optical_rms_total_px": 0.0753,
+        "sensor_ref_channel": 3,
+        "sensor_peak_hz": 33.203,
+        "sensor_ref_rms": 0.04269,
+        "sensor_s4_rms": 0.02112,
+        "peak_diff_vs_sensor_hz": 16.601,
+        "peak_diff_vs_1x_hz": 0.065
+      },
+      {
+        "sample_id": "1000rpm-Unb2",
+        "regime_type": "steady",
+        "rpm": 1000.0,
+        "condition": "Unb2",
+        "expected_1x_hz": 16.667,
+        "optical_peak_hz": 16.602,
+        "optical_rms_y_px": 0.0749,
+        "optical_rms_total_px": 0.0803,
+        "sensor_ref_channel": 3,
+        "sensor_peak_hz": 33.203,
+        "sensor_ref_rms": 0.04741,
+        "sensor_s4_rms": 0.02291,
+        "peak_diff_vs_sensor_hz": 16.601,
+        "peak_diff_vs_1x_hz": 0.065
+      },
+      {
+        "sample_id": "1000rpm-Unb3",
+        "regime_type": "steady",
+        "rpm": 1000.0,
+        "condition": "Unb3",
+        "expected_1x_hz": 16.667,
+        "optical_peak_hz": 33.447,
+        "optical_rms_y_px": 0.0749,
+        "optical_rms_total_px": 0.0804,
+        "sensor_ref_channel": 3,
+        "sensor_peak_hz": 33.203,
+        "sensor_ref_rms": 0.04396,
+        "sensor_s4_rms": 0.0216,
+        "peak_diff_vs_sensor_hz": 0.244,
+        "peak_diff_vs_1x_hz": 16.78
+      },
+      {
+        "sample_id": "2000rpm-Unb1",
+        "regime_type": "steady",
+        "rpm": 2000.0,
+        "condition": "Unb1",
+        "expected_1x_hz": 33.333,
+        "optical_peak_hz": 33.447,
+        "optical_rms_y_px": 0.4404,
+        "optical_rms_total_px": 0.4413,
+        "sensor_ref_channel": 4,
+        "sensor_peak_hz": 33.203,
+        "sensor_ref_rms": 0.12947,
+        "sensor_s4_rms": 0.12947,
+        "peak_diff_vs_sensor_hz": 0.244,
+        "peak_diff_vs_1x_hz": 0.114
+      },
+      {
+        "sample_id": "2000rpm-Unb2",
+        "regime_type": "steady",
+        "rpm": 2000.0,
+        "condition": "Unb2",
+        "expected_1x_hz": 33.333,
+        "optical_peak_hz": 33.447,
+        "optical_rms_y_px": 0.5967,
+        "optical_rms_total_px": 0.5969,
+        "sensor_ref_channel": 4,
+        "sensor_peak_hz": 33.203,
+        "sensor_ref_rms": 0.16782,
+        "sensor_s4_rms": 0.16782,
+        "peak_diff_vs_sensor_hz": 0.244,
+        "peak_diff_vs_1x_hz": 0.114
+      },
+      {
+        "sample_id": "2000rpm-Unb3",
+        "regime_type": "steady",
+        "rpm": 2000.0,
+        "condition": "Unb3",
+        "expected_1x_hz": 33.333,
+        "optical_peak_hz": 33.447,
+        "optical_rms_y_px": 0.5519,
+        "optical_rms_total_px": 0.5522,
+        "sensor_ref_channel": 4,
+        "sensor_peak_hz": 33.203,
+        "sensor_ref_rms": 0.15735,
+        "sensor_s4_rms": 0.15735,
+        "peak_diff_vs_sensor_hz": 0.244,
+        "peak_diff_vs_1x_hz": 0.114
+      },
+      {
+        "sample_id": "3000rpm-Unb1",
+        "regime_type": "steady",
+        "rpm": 3000.0,
+        "condition": "Unb1",
+        "expected_1x_hz": 50.0,
+        "optical_peak_hz": 50.049,
+        "optical_rms_y_px": 0.0633,
+        "optical_rms_total_px": 0.0692,
+        "sensor_ref_channel": 3,
+        "sensor_peak_hz": 49.805,
+        "sensor_ref_rms": 0.03118,
+        "sensor_s4_rms": 0.03463,
+        "peak_diff_vs_sensor_hz": 0.244,
+        "peak_diff_vs_1x_hz": 0.049
+      },
+      {
+        "sample_id": "3000rpm-Unb2",
+        "regime_type": "steady",
+        "rpm": 3000.0,
+        "condition": "Unb2",
+        "expected_1x_hz": 50.0,
+        "optical_peak_hz": 50.049,
+        "optical_rms_y_px": 0.0774,
+        "optical_rms_total_px": 0.0786,
+        "sensor_ref_channel": 3,
+        "sensor_peak_hz": 49.805,
+        "sensor_ref_rms": 0.04564,
+        "sensor_s4_rms": 0.01786,
+        "peak_diff_vs_sensor_hz": 0.244,
+        "peak_diff_vs_1x_hz": 0.049
+      },
+      {
+        "sample_id": "3000rpm-Unb3",
+        "regime_type": "steady",
+        "rpm": 3000.0,
+        "condition": "Unb3",
+        "expected_1x_hz": 50.0,
+        "optical_peak_hz": 50.049,
+        "optical_rms_y_px": 0.094,
+        "optical_rms_total_px": 0.0944,
+        "sensor_ref_channel": 3,
+        "sensor_peak_hz": 49.805,
+        "sensor_ref_rms": 0.05053,
+        "sensor_s4_rms": 0.03932,
+        "peak_diff_vs_sensor_hz": 0.244,
+        "peak_diff_vs_1x_hz": 0.049
+      },
+      {
+        "sample_id": "4s-Unb1",
+        "regime_type": "ramp",
+        "rpm": null,
+        "condition": "Unb1",
+        "expected_1x_hz": null,
+        "optical_peak_hz": 35.645,
+        "optical_rms_y_px": 0.2147,
+        "optical_rms_total_px": 0.2153,
+        "sensor_ref_channel": 4,
+        "sensor_peak_hz": 35.645,
+        "sensor_ref_rms": 0.03525,
+        "sensor_s4_rms": 0.03525,
+        "peak_diff_vs_sensor_hz": 0.0,
+        "peak_diff_vs_1x_hz": null
+      },
+      {
+        "sample_id": "4s-Unb2",
+        "regime_type": "ramp",
+        "rpm": null,
+        "condition": "Unb2",
+        "expected_1x_hz": null,
+        "optical_peak_hz": 35.645,
+        "optical_rms_y_px": 0.2415,
+        "optical_rms_total_px": 0.2416,
+        "sensor_ref_channel": 4,
+        "sensor_peak_hz": 35.645,
+        "sensor_ref_rms": 0.0331,
+        "sensor_s4_rms": 0.0331,
+        "peak_diff_vs_sensor_hz": 0.0,
+        "peak_diff_vs_1x_hz": null
+      },
+      {
+        "sample_id": "4s-Unb3",
+        "regime_type": "ramp",
+        "rpm": null,
+        "condition": "Unb3",
+        "expected_1x_hz": null,
+        "optical_peak_hz": 35.645,
+        "optical_rms_y_px": 0.2618,
+        "optical_rms_total_px": 0.2622,
+        "sensor_ref_channel": 4,
+        "sensor_peak_hz": 35.645,
+        "sensor_ref_rms": 0.04844,
+        "sensor_s4_rms": 0.04844,
+        "peak_diff_vs_sensor_hz": 0.0,
+        "peak_diff_vs_1x_hz": null
+      },
+      {
+        "sample_id": "6s-Unb1",
+        "regime_type": "ramp",
+        "rpm": null,
+        "condition": "Unb1",
+        "expected_1x_hz": null,
+        "optical_peak_hz": 35.645,
+        "optical_rms_y_px": 0.2596,
+        "optical_rms_total_px": 0.2613,
+        "sensor_ref_channel": 4,
+        "sensor_peak_hz": 35.645,
+        "sensor_ref_rms": 0.03854,
+        "sensor_s4_rms": 0.03854,
+        "peak_diff_vs_sensor_hz": 0.0,
+        "peak_diff_vs_1x_hz": null
+      },
+      {
+        "sample_id": "6s-Unb2",
+        "regime_type": "ramp",
+        "rpm": null,
+        "condition": "Unb2",
+        "expected_1x_hz": null,
+        "optical_peak_hz": 35.4,
+        "optical_rms_y_px": 0.2775,
+        "optical_rms_total_px": 0.2776,
+        "sensor_ref_channel": 4,
+        "sensor_peak_hz": 35.645,
+        "sensor_ref_rms": 0.03895,
+        "sensor_s4_rms": 0.03895,
+        "peak_diff_vs_sensor_hz": 0.245,
+        "peak_diff_vs_1x_hz": null
+      },
+      {
+        "sample_id": "6s-Unb3",
+        "regime_type": "ramp",
+        "rpm": null,
+        "condition": "Unb3",
+        "expected_1x_hz": null,
+        "optical_peak_hz": 35.645,
+        "optical_rms_y_px": 0.3007,
+        "optical_rms_total_px": 0.301,
+        "sensor_ref_channel": 4,
+        "sensor_peak_hz": 35.645,
+        "sensor_ref_rms": 0.05173,
+        "sensor_s4_rms": 0.05173,
+        "peak_diff_vs_sensor_hz": 0.0,
+        "peak_diff_vs_1x_hz": null
+      }
+    ]
+  },
+  "saved_models": [
+    {
+      "id": "e0ba725ffc95",
+      "name": "Mendeley Rotor Speed Classifier (1000/2000/3000 RPM)",
+      "kind": "classifier",
+      "format": "npz",
+      "file_name": "e0ba725ffc95.npz",
+      "file_size_bytes": 4260,
+      "architecture": "Softmax MLP (14 \u2192 16 \u2192 3)",
+      "backend": "NumPy CPU (MLP)",
+      "created_at": 1796796711.57,
+      "window_s": 0.45,
+      "classes": [
+        "1000 RPM",
+        "2000 RPM",
+        "3000 RPM"
+      ],
+      "train_accuracy_pct": 100.0,
+      "test_accuracy_pct": 100.0,
+      "macro_f1_pct": 100.0,
+      "checkpoint_path": "ml/checkpoints/mendeley_rotor/e0ba725ffc95.npz"
+    },
+    {
+      "id": "018c2ed4f367",
+      "name": "Mendeley Critical-Speed Resonance Classifier",
+      "kind": "classifier",
+      "format": "npz",
+      "file_name": "018c2ed4f367.npz",
+      "file_size_bytes": 4124,
+      "architecture": "Softmax MLP (14 \u2192 16 \u2192 2)",
+      "backend": "NumPy CPU (MLP)",
+      "created_at": 1796796711.45,
+      "window_s": 0.45,
+      "classes": [
+        "Critical Resonance (2000 RPM)",
+        "Normal Non-Resonant"
+      ],
+      "train_accuracy_pct": 100.0,
+      "test_accuracy_pct": 100.0,
+      "macro_f1_pct": 100.0,
+      "checkpoint_path": "ml/checkpoints/mendeley_rotor/018c2ed4f367.npz"
+    },
+    {
+      "id": "1a47d48754dd",
+      "name": "Mendeley Rotor Unbalance Classifier (Unb1/Unb2/Unb3)",
+      "kind": "classifier",
+      "format": "npz",
+      "file_name": "1a47d48754dd.npz",
+      "file_size_bytes": 4260,
+      "architecture": "Softmax MLP (14 \u2192 16 \u2192 3)",
+      "backend": "NumPy CPU (MLP)",
+      "created_at": 1796796711.4,
+      "window_s": 0.45,
+      "classes": [
+        "Unb1",
+        "Unb2",
+        "Unb3"
+      ],
+      "train_accuracy_pct": 100.0,
+      "test_accuracy_pct": 100.0,
+      "macro_f1_pct": 100.0,
+      "checkpoint_path": "ml/checkpoints/mendeley_rotor/1a47d48754dd.npz"
+    },
+    {
+      "id": "b0909d10dabe",
+      "name": "Mendeley Nominal 3000 RPM Unb1 Autoencoder",
+      "kind": "autoencoder",
+      "format": "npz",
+      "file_name": "b0909d10dabe.npz",
+      "file_size_bytes": 6086,
+      "architecture": "Autoencoder (14 \u2192 8 \u2192 3 \u2192 8 \u2192 14)",
+      "backend": "NumPy CPU (Autoencoder)",
+      "created_at": 1796796711.15,
+      "window_s": 0.45,
+      "threshold": 0.3524,
+      "baseline_labels": [
+        "Rotor \u00b7 3000 RPM \u00b7 Unb1"
+      ],
+      "baseline_windows": 9,
+      "checkpoint_path": "ml/checkpoints/mendeley_rotor/b0909d10dabe.npz"
+    },
+    {
+      "id": "5c94761fccd2",
+      "name": "Mendeley Non-Resonant Baseline Autoencoder",
+      "kind": "autoencoder",
+      "format": "npz",
+      "file_name": "5c94761fccd2.npz",
+      "file_size_bytes": 6590,
+      "architecture": "Autoencoder (14 \u2192 8 \u2192 3 \u2192 8 \u2192 14)",
+      "backend": "NumPy CPU (Autoencoder)",
+      "created_at": 1796796711.2,
+      "window_s": 0.45,
+      "threshold": 0.355,
+      "baseline_labels": [
+        "Rotor \u00b7 1000 RPM \u00b7 Unb1",
+        "Rotor \u00b7 3000 RPM \u00b7 Unb1"
+      ],
+      "baseline_windows": 18,
+      "checkpoint_path": "ml/checkpoints/mendeley_rotor/5c94761fccd2.npz"
+    }
+  ],
+  "roundtrip_inference_checks": [
+    {
+      "model_id": "e0ba725ffc95",
+      "name": "Mendeley Rotor Speed Classifier (1000/2000/3000 RPM)",
+      "kind": "classifier",
+      "probe_clip": "2000rpm-Unb2",
+      "outcome": "2000 RPM (99.8%)"
+    },
+    {
+      "model_id": "018c2ed4f367",
+      "name": "Mendeley Critical-Speed Resonance Classifier",
+      "kind": "classifier",
+      "probe_clip": "2000rpm-Unb2",
+      "outcome": "Critical Resonance (2000 RPM) (99.9%)"
+    },
+    {
+      "model_id": "1a47d48754dd",
+      "name": "Mendeley Rotor Unbalance Classifier (Unb1/Unb2/Unb3)",
+      "kind": "classifier",
+      "probe_clip": "2000rpm-Unb2",
+      "outcome": "Unb2 (98.2%)"
+    },
+    {
+      "model_id": "b0909d10dabe",
+      "name": "Mendeley Nominal 3000 RPM Unb1 Autoencoder",
+      "kind": "autoencoder",
+      "probe_clip": "2000rpm-Unb2",
+      "outcome": "anomaly_detected (100.0%)"
+    },
+    {
+      "model_id": "5c94761fccd2",
+      "name": "Mendeley Non-Resonant Baseline Autoencoder",
+      "kind": "autoencoder",
+      "probe_clip": "2000rpm-Unb2",
+      "outcome": "anomaly_detected (100.0%)"
+    }
+  ],
+  "classifiers": {
+    "speed_3class": {
+      "title": "Steady-State Speed Classifier (1000 / 2000 / 3000 RPM)",
+      "holdout": {
+        "classes": [
+          "1000 RPM",
+          "2000 RPM",
+          "3000 RPM"
+        ],
+        "train_windows": 18,
+        "test_windows": 9,
+        "train_accuracy_pct": 100.0,
+        "test_accuracy_pct": 100.0,
+        "macro_f1_pct": 100.0,
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            3
+          ]
+        ],
+        "per_class": [
+          {
+            "label": "1000 RPM",
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 3
+          },
+          {
+            "label": "2000 RPM",
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 3
+          },
+          {
+            "label": "3000 RPM",
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 3
+          }
+        ],
+        "feature_importance": [
+          {
+            "feature": "peak_hz",
+            "label": "Dominant Freq (Hz)",
+            "importance": 0.019,
+            "importance_pct": 100.0
+          },
+          {
+            "feature": "spectral_centroid",
+            "label": "Spectral Centroid",
+            "importance": 0.0077,
+            "importance_pct": 40.5
+          },
+          {
+            "feature": "p2p_x",
+            "label": "Peak-to-Peak X",
+            "importance": 0.003,
+            "importance_pct": 15.8
+          },
+          {
+            "feature": "spectral_entropy",
+            "label": "Spectral Entropy",
+            "importance": 0.0019,
+            "importance_pct": 10.0
+          },
+          {
+            "feature": "rms_y",
+            "label": "RMS Y (px)",
+            "importance": 0.0017,
+            "importance_pct": 8.9
+          },
+          {
+            "feature": "rms_total",
+            "label": "Total RMS (px)",
+            "importance": 0.0016,
+            "importance_pct": 8.4
+          },
+          {
+            "feature": "xy_anisotropy",
+            "label": "X/Y Anisotropy",
+            "importance": 0.0013,
+            "importance_pct": 6.8
+          },
+          {
+            "feature": "p2p_y",
+            "label": "Peak-to-Peak Y",
+            "importance": 0.001,
+            "importance_pct": 5.3
+          }
+        ]
+      },
+      "logo_cv": {
+        "scheme": "Leave-One-condition-Out (3 folds, zero video leakage)",
+        "classes": [
+          "1000 RPM",
+          "2000 RPM",
+          "3000 RPM"
+        ],
+        "window_accuracy_pct": 100.0,
+        "window_macro_f1_pct": 100.0,
+        "video_accuracy_pct": 100.0,
+        "confusion_matrix": [
+          [
+            27,
+            0,
+            0
+          ],
+          [
+            0,
+            27,
+            0
+          ],
+          [
+            0,
+            0,
+            27
+          ]
+        ],
+        "folds": [
+          {
+            "held_out_group": "Unb1",
+            "test_videos": 3,
+            "video_correct": 3,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "held_out_group": "Unb2",
+            "test_videos": 3,
+            "video_correct": 3,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "held_out_group": "Unb3",
+            "test_videos": 3,
+            "video_correct": 3,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 100.0
+          }
+        ],
+        "per_video": [
+          {
+            "fold": "Unb1",
+            "sample_id": "1000rpm-Unb1",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb1",
+            "sample_id": "2000rpm-Unb1",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 97.7,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb1",
+            "sample_id": "3000rpm-Unb1",
+            "true_class": "3000 RPM",
+            "predicted_class": "3000 RPM",
+            "confidence_pct": 68.2,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb2",
+            "sample_id": "1000rpm-Unb2",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb2",
+            "sample_id": "2000rpm-Unb2",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.8,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb2",
+            "sample_id": "3000rpm-Unb2",
+            "true_class": "3000 RPM",
+            "predicted_class": "3000 RPM",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb3",
+            "sample_id": "1000rpm-Unb3",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.1,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb3",
+            "sample_id": "2000rpm-Unb3",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.8,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb3",
+            "sample_id": "3000rpm-Unb3",
+            "true_class": "3000 RPM",
+            "predicted_class": "3000 RPM",
+            "confidence_pct": 62.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          }
+        ]
+      }
+    },
+    "resonance_2class": {
+      "title": "Critical-Speed Resonance Fault Classifier (Normal vs. 2000 RPM Resonance)",
+      "holdout": {
+        "classes": [
+          "Critical Resonance (2000 RPM)",
+          "Normal Non-Resonant"
+        ],
+        "train_windows": 18,
+        "test_windows": 9,
+        "train_accuracy_pct": 100.0,
+        "test_accuracy_pct": 100.0,
+        "macro_f1_pct": 100.0,
+        "confusion_matrix": [
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "per_class": [
+          {
+            "label": "Critical Resonance (2000 RPM)",
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 3
+          },
+          {
+            "label": "Normal Non-Resonant",
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 6
+          }
+        ],
+        "feature_importance": [
+          {
+            "feature": "rms_y",
+            "label": "RMS Y (px)",
+            "importance": 0.0042,
+            "importance_pct": 100.0
+          },
+          {
+            "feature": "p2p_y",
+            "label": "Peak-to-Peak Y",
+            "importance": 0.0027,
+            "importance_pct": 64.3
+          },
+          {
+            "feature": "peak_amp",
+            "label": "Peak Amplitude (px)",
+            "importance": 0.0013,
+            "importance_pct": 31.0
+          },
+          {
+            "feature": "rms_total",
+            "label": "Total RMS (px)",
+            "importance": 0.0012,
+            "importance_pct": 28.6
+          },
+          {
+            "feature": "xy_anisotropy",
+            "label": "X/Y Anisotropy",
+            "importance": 0.0006,
+            "importance_pct": 14.3
+          },
+          {
+            "feature": "crest_factor",
+            "label": "Crest Factor",
+            "importance": 0.0004,
+            "importance_pct": 9.5
+          },
+          {
+            "feature": "spectral_entropy",
+            "label": "Spectral Entropy",
+            "importance": 0.0004,
+            "importance_pct": 9.5
+          },
+          {
+            "feature": "spectral_centroid",
+            "label": "Spectral Centroid",
+            "importance": 0.0002,
+            "importance_pct": 4.8
+          }
+        ]
+      },
+      "logo_cv": {
+        "scheme": "Leave-One-condition-Out (3 folds, zero video leakage)",
+        "classes": [
+          "Critical Resonance (2000 RPM)",
+          "Normal Non-Resonant"
+        ],
+        "window_accuracy_pct": 93.8,
+        "window_macro_f1_pct": 93.3,
+        "video_accuracy_pct": 100.0,
+        "confusion_matrix": [
+          [
+            27,
+            0
+          ],
+          [
+            5,
+            49
+          ]
+        ],
+        "folds": [
+          {
+            "held_out_group": "Unb1",
+            "test_videos": 3,
+            "video_correct": 3,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "held_out_group": "Unb2",
+            "test_videos": 3,
+            "video_correct": 3,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "held_out_group": "Unb3",
+            "test_videos": 3,
+            "video_correct": 3,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 81.5
+          }
+        ],
+        "per_video": [
+          {
+            "fold": "Unb1",
+            "sample_id": "1000rpm-Unb1",
+            "true_class": "Normal Non-Resonant",
+            "predicted_class": "Normal Non-Resonant",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb1",
+            "sample_id": "2000rpm-Unb1",
+            "true_class": "Critical Resonance (2000 RPM)",
+            "predicted_class": "Critical Resonance (2000 RPM)",
+            "confidence_pct": 99.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb1",
+            "sample_id": "3000rpm-Unb1",
+            "true_class": "Normal Non-Resonant",
+            "predicted_class": "Normal Non-Resonant",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb2",
+            "sample_id": "1000rpm-Unb2",
+            "true_class": "Normal Non-Resonant",
+            "predicted_class": "Normal Non-Resonant",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb2",
+            "sample_id": "2000rpm-Unb2",
+            "true_class": "Critical Resonance (2000 RPM)",
+            "predicted_class": "Critical Resonance (2000 RPM)",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb2",
+            "sample_id": "3000rpm-Unb2",
+            "true_class": "Normal Non-Resonant",
+            "predicted_class": "Normal Non-Resonant",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb3",
+            "sample_id": "1000rpm-Unb3",
+            "true_class": "Normal Non-Resonant",
+            "predicted_class": "Normal Non-Resonant",
+            "confidence_pct": 99.6,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb3",
+            "sample_id": "2000rpm-Unb3",
+            "true_class": "Critical Resonance (2000 RPM)",
+            "predicted_class": "Critical Resonance (2000 RPM)",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Unb3",
+            "sample_id": "3000rpm-Unb3",
+            "true_class": "Normal Non-Resonant",
+            "predicted_class": "Normal Non-Resonant",
+            "confidence_pct": 50.2,
+            "correct": true,
+            "window_accuracy_pct": 44.4
+          }
+        ]
+      }
+    },
+    "unbalance_3class": {
+      "title": "Unbalance Condition Classifier (Unb1 / Unb2 / Unb3, Steady-State)",
+      "holdout": {
+        "classes": [
+          "Unb1",
+          "Unb2",
+          "Unb3"
+        ],
+        "train_windows": 18,
+        "test_windows": 9,
+        "train_accuracy_pct": 100.0,
+        "test_accuracy_pct": 100.0,
+        "macro_f1_pct": 100.0,
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            3
+          ]
+        ],
+        "per_class": [
+          {
+            "label": "Unb1",
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 3
+          },
+          {
+            "label": "Unb2",
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 3
+          },
+          {
+            "label": "Unb3",
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 3
+          }
+        ],
+        "feature_importance": [
+          {
+            "feature": "p2p_x",
+            "label": "Peak-to-Peak X",
+            "importance": 1.3662,
+            "importance_pct": 100.0
+          },
+          {
+            "feature": "high_band_ratio",
+            "label": "High-Band Energy",
+            "importance": 1.1523,
+            "importance_pct": 84.3
+          },
+          {
+            "feature": "rms_x",
+            "label": "RMS X (px)",
+            "importance": 0.6105,
+            "importance_pct": 44.7
+          },
+          {
+            "feature": "spectral_centroid",
+            "label": "Spectral Centroid",
+            "importance": 0.31,
+            "importance_pct": 22.7
+          },
+          {
+            "feature": "p2p_y",
+            "label": "Peak-to-Peak Y",
+            "importance": 0.2016,
+            "importance_pct": 14.8
+          },
+          {
+            "feature": "spectral_entropy",
+            "label": "Spectral Entropy",
+            "importance": 0.1751,
+            "importance_pct": 12.8
+          },
+          {
+            "feature": "peak_hz",
+            "label": "Dominant Freq (Hz)",
+            "importance": 0.1286,
+            "importance_pct": 9.4
+          },
+          {
+            "feature": "crest_factor",
+            "label": "Crest Factor",
+            "importance": 0.1208,
+            "importance_pct": 8.8
+          }
+        ]
+      },
+      "logo_cv": {
+        "scheme": "Leave-One-speed_class-Out (3 folds, zero video leakage)",
+        "classes": [
+          "Unb1",
+          "Unb2",
+          "Unb3"
+        ],
+        "window_accuracy_pct": 35.8,
+        "window_macro_f1_pct": 30.9,
+        "video_accuracy_pct": 33.3,
+        "confusion_matrix": [
+          [
+            18,
+            0,
+            9
+          ],
+          [
+            16,
+            2,
+            9
+          ],
+          [
+            18,
+            0,
+            9
+          ]
+        ],
+        "folds": [
+          {
+            "held_out_group": "1000 RPM",
+            "test_videos": 3,
+            "video_correct": 1,
+            "video_accuracy_pct": 33.3,
+            "window_accuracy_pct": 33.3
+          },
+          {
+            "held_out_group": "2000 RPM",
+            "test_videos": 3,
+            "video_correct": 1,
+            "video_accuracy_pct": 33.3,
+            "window_accuracy_pct": 33.3
+          },
+          {
+            "held_out_group": "3000 RPM",
+            "test_videos": 3,
+            "video_correct": 1,
+            "video_accuracy_pct": 33.3,
+            "window_accuracy_pct": 40.7
+          }
+        ],
+        "per_video": [
+          {
+            "fold": "1000 RPM",
+            "sample_id": "1000rpm-Unb1",
+            "true_class": "Unb1",
+            "predicted_class": "Unb1",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "1000 RPM",
+            "sample_id": "1000rpm-Unb2",
+            "true_class": "Unb2",
+            "predicted_class": "Unb1",
+            "confidence_pct": 100.0,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "1000 RPM",
+            "sample_id": "1000rpm-Unb3",
+            "true_class": "Unb3",
+            "predicted_class": "Unb1",
+            "confidence_pct": 100.0,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "2000 RPM",
+            "sample_id": "2000rpm-Unb1",
+            "true_class": "Unb1",
+            "predicted_class": "Unb3",
+            "confidence_pct": 94.0,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "2000 RPM",
+            "sample_id": "2000rpm-Unb2",
+            "true_class": "Unb2",
+            "predicted_class": "Unb3",
+            "confidence_pct": 87.6,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "2000 RPM",
+            "sample_id": "2000rpm-Unb3",
+            "true_class": "Unb3",
+            "predicted_class": "Unb3",
+            "confidence_pct": 90.2,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "3000 RPM",
+            "sample_id": "3000rpm-Unb1",
+            "true_class": "Unb1",
+            "predicted_class": "Unb1",
+            "confidence_pct": 89.6,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "3000 RPM",
+            "sample_id": "3000rpm-Unb2",
+            "true_class": "Unb2",
+            "predicted_class": "Unb1",
+            "confidence_pct": 51.4,
+            "correct": false,
+            "window_accuracy_pct": 22.2
+          },
+          {
+            "fold": "3000 RPM",
+            "sample_id": "3000rpm-Unb3",
+            "true_class": "Unb3",
+            "predicted_class": "Unb1",
+            "confidence_pct": 79.5,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          }
+        ]
+      }
+    }
+  },
+  "autoencoders": {
+    "nominal_3000_unb1": {
+      "title": "Nominal 3000 RPM Unb1 Autoencoder",
+      "baseline_clips": [
+        "3000rpm-Unb1"
+      ],
+      "threshold": 0.3524,
+      "baseline_mean_score": 0.001,
+      "final_loss": 0.00095,
+      "all_clips_eval": [
+        {
+          "sample_id": "1000rpm-Unb1",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Unb1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 1.1848,
+          "test_max_score": 1.2032,
+          "threshold": 0.3524,
+          "top_feature": "spectral_centroid"
+        },
+        {
+          "sample_id": "1000rpm-Unb2",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Unb2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 2.1589,
+          "test_max_score": 2.2031,
+          "threshold": 0.3524,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "1000rpm-Unb3",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Unb3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 1.2259,
+          "test_max_score": 1.286,
+          "threshold": 0.3524,
+          "top_feature": "spectral_centroid"
+        },
+        {
+          "sample_id": "2000rpm-Unb1",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Unb1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 23.0623,
+          "test_max_score": 23.1493,
+          "threshold": 0.3524,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "2000rpm-Unb2",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Unb2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 38.5895,
+          "test_max_score": 38.6663,
+          "threshold": 0.3524,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "2000rpm-Unb3",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Unb3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 35.2135,
+          "test_max_score": 35.3466,
+          "threshold": 0.3524,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "3000rpm-Unb1",
+          "regime_type": "steady",
+          "rpm": 3000.0,
+          "condition": "Unb1",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.001,
+          "test_max_score": 0.0016,
+          "threshold": 0.3524,
+          "top_feature": "crest_factor"
+        },
+        {
+          "sample_id": "3000rpm-Unb2",
+          "regime_type": "steady",
+          "rpm": 3000.0,
+          "condition": "Unb2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 0.4527,
+          "test_max_score": 0.5172,
+          "threshold": 0.3524,
+          "top_feature": "xy_anisotropy"
+        },
+        {
+          "sample_id": "3000rpm-Unb3",
+          "regime_type": "steady",
+          "rpm": 3000.0,
+          "condition": "Unb3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 0.9074,
+          "test_max_score": 0.936,
+          "threshold": 0.3524,
+          "top_feature": "xy_anisotropy"
+        },
+        {
+          "sample_id": "4s-Unb1",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 61.9,
+          "test_mean_score": 6.0671,
+          "test_max_score": 42.8342,
+          "threshold": 0.3524,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "4s-Unb2",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 6.7553,
+          "test_max_score": 42.8449,
+          "threshold": 0.3524,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "4s-Unb3",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 7.3812,
+          "test_max_score": 42.9107,
+          "threshold": 0.3524,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "6s-Unb1",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 85.9,
+          "test_mean_score": 7.583,
+          "test_max_score": 42.7724,
+          "threshold": 0.3524,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "6s-Unb2",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 8.0805,
+          "test_max_score": 42.8702,
+          "threshold": 0.3524,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "6s-Unb3",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 8.1317,
+          "test_max_score": 42.9173,
+          "threshold": 0.3524,
+          "top_feature": "p2p_y"
+        }
+      ]
+    },
+    "non_resonant_unb1": {
+      "title": "Non-Resonant Baseline Autoencoder (1000 + 3000 RPM Unb1)",
+      "baseline_clips": [
+        "1000rpm-Unb1",
+        "3000rpm-Unb1"
+      ],
+      "threshold": 0.355,
+      "baseline_mean_score": 0.002,
+      "final_loss": 0.00209,
+      "all_clips_eval": [
+        {
+          "sample_id": "1000rpm-Unb1",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Unb1",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0022,
+          "test_max_score": 0.0033,
+          "threshold": 0.355,
+          "top_feature": "kurtosis"
+        },
+        {
+          "sample_id": "1000rpm-Unb2",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Unb2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 77.8,
+          "test_mean_score": 0.3919,
+          "test_max_score": 0.4615,
+          "threshold": 0.355,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "1000rpm-Unb3",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Unb3",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0617,
+          "test_max_score": 0.085,
+          "threshold": 0.355,
+          "top_feature": "xy_anisotropy"
+        },
+        {
+          "sample_id": "2000rpm-Unb1",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Unb1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 22.1445,
+          "test_max_score": 22.2441,
+          "threshold": 0.355,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "2000rpm-Unb2",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Unb2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 38.0762,
+          "test_max_score": 38.1508,
+          "threshold": 0.355,
+          "top_feature": "peak_amp"
+        },
+        {
+          "sample_id": "2000rpm-Unb3",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Unb3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 34.9185,
+          "test_max_score": 35.0526,
+          "threshold": 0.355,
+          "top_feature": "peak_amp"
+        },
+        {
+          "sample_id": "3000rpm-Unb1",
+          "regime_type": "steady",
+          "rpm": 3000.0,
+          "condition": "Unb1",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0019,
+          "test_max_score": 0.0036,
+          "threshold": 0.355,
+          "top_feature": "crest_factor"
+        },
+        {
+          "sample_id": "3000rpm-Unb2",
+          "regime_type": "steady",
+          "rpm": 3000.0,
+          "condition": "Unb2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 0.5247,
+          "test_max_score": 0.6075,
+          "threshold": 0.355,
+          "top_feature": "xy_anisotropy"
+        },
+        {
+          "sample_id": "3000rpm-Unb3",
+          "regime_type": "steady",
+          "rpm": 3000.0,
+          "condition": "Unb3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 0.9247,
+          "test_max_score": 0.957,
+          "threshold": 0.355,
+          "top_feature": "xy_anisotropy"
+        },
+        {
+          "sample_id": "4s-Unb1",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 61.9,
+          "test_mean_score": 5.3173,
+          "test_max_score": 42.4593,
+          "threshold": 0.355,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "4s-Unb2",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 6.0247,
+          "test_max_score": 42.4691,
+          "threshold": 0.355,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "4s-Unb3",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 6.537,
+          "test_max_score": 42.6527,
+          "threshold": 0.355,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "6s-Unb1",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb1",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 85.9,
+          "test_mean_score": 6.385,
+          "test_max_score": 42.3031,
+          "threshold": 0.355,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "6s-Unb2",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb2",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 7.0552,
+          "test_max_score": 42.5575,
+          "threshold": 0.355,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "6s-Unb3",
+          "regime_type": "ramp",
+          "rpm": null,
+          "condition": "Unb3",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 7.1725,
+          "test_max_score": 42.6575,
+          "threshold": 0.355,
+          "top_feature": "p2p_y"
+        }
+      ]
+    }
+  },
+  "ramp_regimes": [
+    {
+      "sample_id": "4s-Unb1",
+      "run_id": "44565bd2d934546a86d361c3f0fca865",
+      "duration_s": 7.44,
+      "fs_hz": 500.0,
+      "k": 3,
+      "silhouette": 0.505,
+      "summary": [
+        {
+          "regime": 0,
+          "name": "Regime 1 \u00b7 Low / Quiet",
+          "windows": 19,
+          "pct": 41.3,
+          "mean_rms_px": 0.0647,
+          "mean_peak_hz": 49.8,
+          "mean_centroid_hz": 61.08
+        },
+        {
+          "regime": 1,
+          "name": "Regime 2 \u00b7 Moderate",
+          "windows": 20,
+          "pct": 43.5,
+          "mean_rms_px": 0.0966,
+          "mean_peak_hz": 20.36,
+          "mean_centroid_hz": 29.26
+        },
+        {
+          "regime": 2,
+          "name": "Regime 3 \u00b7 High / Peak",
+          "windows": 7,
+          "pct": 15.2,
+          "mean_rms_px": 0.5082,
+          "mean_peak_hz": 34.74,
+          "mean_centroid_hz": 35.47
+        }
+      ]
+    },
+    {
+      "sample_id": "4s-Unb2",
+      "run_id": "0ea4cd5ba0175836888aa92026f22ca2",
+      "duration_s": 7.34,
+      "fs_hz": 500.0,
+      "k": 3,
+      "silhouette": 0.506,
+      "summary": [
+        {
+          "regime": 0,
+          "name": "Regime 1 \u00b7 Low / Quiet",
+          "windows": 9,
+          "pct": 20.0,
+          "mean_rms_px": 0.0627,
+          "mean_peak_hz": 9.87,
+          "mean_centroid_hz": 23.21
+        },
+        {
+          "regime": 1,
+          "name": "Regime 2 \u00b7 Moderate",
+          "windows": 30,
+          "pct": 66.7,
+          "mean_rms_px": 0.1052,
+          "mean_peak_hz": 43.23,
+          "mean_centroid_hz": 45.75
+        },
+        {
+          "regime": 2,
+          "name": "Regime 3 \u00b7 High / Peak",
+          "windows": 6,
+          "pct": 13.3,
+          "mean_rms_px": 0.6161,
+          "mean_peak_hz": 34.99,
+          "mean_centroid_hz": 35.33
+        }
+      ]
+    },
+    {
+      "sample_id": "4s-Unb3",
+      "run_id": "e962fe16ea1453c59d8cf74bfc80983c",
+      "duration_s": 8.23,
+      "fs_hz": 500.0,
+      "k": 3,
+      "silhouette": 0.613,
+      "summary": [
+        {
+          "regime": 0,
+          "name": "Regime 1 \u00b7 Low / Quiet",
+          "windows": 5,
+          "pct": 9.8,
+          "mean_rms_px": 0.0071,
+          "mean_peak_hz": 6.84,
+          "mean_centroid_hz": 58.99
+        },
+        {
+          "regime": 1,
+          "name": "Regime 2 \u00b7 Moderate",
+          "windows": 40,
+          "pct": 78.4,
+          "mean_rms_px": 0.1097,
+          "mean_peak_hz": 34.55,
+          "mean_centroid_hz": 37.54
+        },
+        {
+          "regime": 2,
+          "name": "Regime 3 \u00b7 High / Peak",
+          "windows": 6,
+          "pct": 11.8,
+          "mean_rms_px": 0.7033,
+          "mean_peak_hz": 34.99,
+          "mean_centroid_hz": 35.65
+        }
+      ]
+    },
+    {
+      "sample_id": "6s-Unb1",
+      "run_id": "954bba63b9cd51a1a1d7dd701e919ebd",
+      "duration_s": 7.52,
+      "fs_hz": 500.0,
+      "k": 3,
+      "silhouette": 0.322,
+      "summary": [
+        {
+          "regime": 0,
+          "name": "Regime 1 \u00b7 Low / Quiet",
+          "windows": 14,
+          "pct": 29.8,
+          "mean_rms_px": 0.0839,
+          "mean_peak_hz": 41.64,
+          "mean_centroid_hz": 51.59
+        },
+        {
+          "regime": 1,
+          "name": "Regime 2 \u00b7 Moderate",
+          "windows": 27,
+          "pct": 57.4,
+          "mean_rms_px": 0.1189,
+          "mean_peak_hz": 20.22,
+          "mean_centroid_hz": 27.57
+        },
+        {
+          "regime": 2,
+          "name": "Regime 3 \u00b7 High / Peak",
+          "windows": 6,
+          "pct": 12.8,
+          "mean_rms_px": 0.6677,
+          "mean_peak_hz": 34.99,
+          "mean_centroid_hz": 35.46
+        }
+      ]
+    },
+    {
+      "sample_id": "6s-Unb2",
+      "run_id": "5d9f9d2f488b540ab477497318fbaaf7",
+      "duration_s": 7.61,
+      "fs_hz": 500.0,
+      "k": 3,
+      "silhouette": 0.38,
+      "summary": [
+        {
+          "regime": 0,
+          "name": "Regime 1 \u00b7 Low / Quiet",
+          "windows": 10,
+          "pct": 21.3,
+          "mean_rms_px": 0.0738,
+          "mean_peak_hz": 49.51,
+          "mean_centroid_hz": 57.66
+        },
+        {
+          "regime": 1,
+          "name": "Regime 2 \u00b7 Moderate",
+          "windows": 32,
+          "pct": 68.1,
+          "mean_rms_px": 0.1292,
+          "mean_peak_hz": 22.89,
+          "mean_centroid_hz": 29.87
+        },
+        {
+          "regime": 2,
+          "name": "Regime 3 \u00b7 High / Peak",
+          "windows": 5,
+          "pct": 10.6,
+          "mean_rms_px": 0.7695,
+          "mean_peak_hz": 35.16,
+          "mean_centroid_hz": 35.47
+        }
+      ]
+    },
+    {
+      "sample_id": "6s-Unb3",
+      "run_id": "2da2b143f089597fafe5c944a94c8688",
+      "duration_s": 8.23,
+      "fs_hz": 500.0,
+      "k": 3,
+      "silhouette": 0.481,
+      "summary": [
+        {
+          "regime": 0,
+          "name": "Regime 1 \u00b7 Low / Quiet",
+          "windows": 16,
+          "pct": 31.4,
+          "mean_rms_px": 0.0423,
+          "mean_peak_hz": 7.81,
+          "mean_centroid_hz": 23.05
+        },
+        {
+          "regime": 1,
+          "name": "Regime 2 \u00b7 Moderate",
+          "windows": 29,
+          "pct": 56.9,
+          "mean_rms_px": 0.134,
+          "mean_peak_hz": 39.23,
+          "mean_centroid_hz": 40.43
+        },
+        {
+          "regime": 2,
+          "name": "Regime 3 \u00b7 High / Peak",
+          "windows": 6,
+          "pct": 11.8,
+          "mean_rms_px": 0.8164,
+          "mean_peak_hz": 34.83,
+          "mean_centroid_hz": 35.21
+        }
+      ]
+    }
+  ],
+  "ramp_classifier_eval": {
+    "speed": [
+      {
+        "sample_id": "4s-Unb1",
+        "overall_predicted": "3000 RPM",
+        "confidence_pct": 51.9,
+        "total_windows": 63,
+        "class_window_counts": {
+          "1000 RPM": 23,
+          "2000 RPM": 9,
+          "3000 RPM": 31
+        },
+        "resonance_window_count": 9,
+        "resonance_time_span_s": [
+          2.8,
+          3.7
+        ]
+      },
+      {
+        "sample_id": "4s-Unb2",
+        "overall_predicted": "3000 RPM",
+        "confidence_pct": 58.4,
+        "total_windows": 62,
+        "class_window_counts": {
+          "1000 RPM": 17,
+          "3000 RPM": 35,
+          "2000 RPM": 10
+        },
+        "resonance_window_count": 10,
+        "resonance_time_span_s": [
+          2.58,
+          3.58
+        ]
+      },
+      {
+        "sample_id": "4s-Unb3",
+        "overall_predicted": "3000 RPM",
+        "confidence_pct": 45.9,
+        "total_windows": 70,
+        "class_window_counts": {
+          "1000 RPM": 30,
+          "2000 RPM": 11,
+          "3000 RPM": 29
+        },
+        "resonance_window_count": 11,
+        "resonance_time_span_s": [
+          3.58,
+          4.7
+        ]
+      },
+      {
+        "sample_id": "6s-Unb1",
+        "overall_predicted": "1000 RPM",
+        "confidence_pct": 61.2,
+        "total_windows": 64,
+        "class_window_counts": {
+          "1000 RPM": 39,
+          "2000 RPM": 10,
+          "3000 RPM": 15
+        },
+        "resonance_window_count": 10,
+        "resonance_time_span_s": [
+          4.14,
+          5.15
+        ]
+      },
+      {
+        "sample_id": "6s-Unb2",
+        "overall_predicted": "3000 RPM",
+        "confidence_pct": 44.4,
+        "total_windows": 64,
+        "class_window_counts": {
+          "1000 RPM": 24,
+          "3000 RPM": 28,
+          "2000 RPM": 12
+        },
+        "resonance_window_count": 12,
+        "resonance_time_span_s": [
+          3.81,
+          5.04
+        ]
+      },
+      {
+        "sample_id": "6s-Unb3",
+        "overall_predicted": "1000 RPM",
+        "confidence_pct": 41.1,
+        "total_windows": 70,
+        "class_window_counts": {
+          "1000 RPM": 29,
+          "3000 RPM": 28,
+          "2000 RPM": 13
+        },
+        "resonance_window_count": 13,
+        "resonance_time_span_s": [
+          4.14,
+          5.49
+        ]
+      }
+    ],
+    "resonance": [
+      {
+        "sample_id": "4s-Unb1",
+        "overall_predicted": "Normal Non-Resonant",
+        "confidence_pct": 89.2,
+        "total_windows": 63,
+        "class_window_counts": {
+          "Normal Non-Resonant": 56,
+          "Critical Resonance (2000 RPM)": 7
+        },
+        "resonance_window_count": 7,
+        "resonance_time_span_s": [
+          2.91,
+          3.58
+        ]
+      },
+      {
+        "sample_id": "4s-Unb2",
+        "overall_predicted": "Normal Non-Resonant",
+        "confidence_pct": 87.7,
+        "total_windows": 62,
+        "class_window_counts": {
+          "Normal Non-Resonant": 55,
+          "Critical Resonance (2000 RPM)": 7
+        },
+        "resonance_window_count": 7,
+        "resonance_time_span_s": [
+          2.69,
+          3.36
+        ]
+      },
+      {
+        "sample_id": "4s-Unb3",
+        "overall_predicted": "Normal Non-Resonant",
+        "confidence_pct": 88.5,
+        "total_windows": 70,
+        "class_window_counts": {
+          "Normal Non-Resonant": 62,
+          "Critical Resonance (2000 RPM)": 8
+        },
+        "resonance_window_count": 8,
+        "resonance_time_span_s": [
+          3.7,
+          4.48
+        ]
+      },
+      {
+        "sample_id": "6s-Unb1",
+        "overall_predicted": "Normal Non-Resonant",
+        "confidence_pct": 85.2,
+        "total_windows": 64,
+        "class_window_counts": {
+          "Normal Non-Resonant": 54,
+          "Critical Resonance (2000 RPM)": 10
+        },
+        "resonance_window_count": 10,
+        "resonance_time_span_s": [
+          4.14,
+          5.15
+        ]
+      },
+      {
+        "sample_id": "6s-Unb2",
+        "overall_predicted": "Normal Non-Resonant",
+        "confidence_pct": 85.2,
+        "total_windows": 64,
+        "class_window_counts": {
+          "Normal Non-Resonant": 54,
+          "Critical Resonance (2000 RPM)": 10
+        },
+        "resonance_window_count": 10,
+        "resonance_time_span_s": [
+          3.92,
+          4.93
+        ]
+      },
+      {
+        "sample_id": "6s-Unb3",
+        "overall_predicted": "Normal Non-Resonant",
+        "confidence_pct": 85.7,
+        "total_windows": 70,
+        "class_window_counts": {
+          "Normal Non-Resonant": 60,
+          "Critical Resonance (2000 RPM)": 10
+        },
+        "resonance_window_count": 10,
+        "resonance_time_span_s": [
+          4.37,
+          5.38
+        ]
+      }
+    ]
+  }
+}

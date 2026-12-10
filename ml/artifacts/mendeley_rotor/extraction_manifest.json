@@ -1,0 +1,1517 @@
+[
+  {
+    "sample_id": "1000rpm-Unb1",
+    "run_id": "ba7cd9a082ef50708a8a1ea92e2ec4a4",
+    "label": "Rotor \u00b7 1000 RPM \u00b7 Unb1",
+    "condition": "Unb1",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "1000rpm-Unb1",
+    "target_roi": [
+      0.44,
+      0.5662,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.8662,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 500,
+      "duration_s": 0.998,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 1.0,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0339,
+      "rms_y_px": 0.0673,
+      "rms_total_px": 0.0753,
+      "p2p_x_px": 0.1513,
+      "p2p_y_px": 0.2797,
+      "peak_hz": 16.602,
+      "peak_rpm_equiv": 996.1,
+      "peak_amp_px": 0.0724
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 0.0724,
+        "amp_x_px": 0.0294,
+        "amp_y_px": 0.0661
+      },
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 0.0708,
+        "amp_x_px": 0.0293,
+        "amp_y_px": 0.0645
+      },
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 0.0108,
+        "amp_x_px": 0.0107,
+        "amp_y_px": 0.0015
+      }
+    ],
+    "sensor_summary": {
+      "samples": 13000,
+      "duration_s": 13.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.02998,
+          "p2p": 0.11557,
+          "peak_hz": 33.203,
+          "peak_amp": 0.03269
+        },
+        {
+          "channel": 2,
+          "rms": 0.04485,
+          "p2p": 0.16519,
+          "peak_hz": 16.602,
+          "peak_amp": 0.04499
+        },
+        {
+          "channel": 3,
+          "rms": 0.04269,
+          "p2p": 0.16427,
+          "peak_hz": 33.203,
+          "peak_amp": 0.04499
+        },
+        {
+          "channel": 4,
+          "rms": 0.02112,
+          "p2p": 0.07756,
+          "peak_hz": 33.203,
+          "peak_amp": 0.02212
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "1000rpm-Unb2",
+    "run_id": "0d4150d362305072a063a82e572c334d",
+    "label": "Rotor \u00b7 1000 RPM \u00b7 Unb2",
+    "condition": "Unb2",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "1000rpm-Unb2",
+    "target_roi": [
+      0.44,
+      0.4625,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.7625,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 500,
+      "duration_s": 0.998,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 1.0,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0291,
+      "rms_y_px": 0.0749,
+      "rms_total_px": 0.0803,
+      "p2p_x_px": 0.1183,
+      "p2p_y_px": 0.302,
+      "peak_hz": 16.602,
+      "peak_rpm_equiv": 996.1,
+      "peak_amp_px": 0.0826
+    },
+    "peaks": [
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 0.0826,
+        "amp_x_px": 0.0255,
+        "amp_y_px": 0.0785
+      },
+      {
+        "frequency_hz": 33.203,
+        "rpm_equiv": 1992.2,
+        "amp_total_px": 0.0663,
+        "amp_x_px": 0.0218,
+        "amp_y_px": 0.0626
+      },
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 0.0164,
+        "amp_x_px": 0.0158,
+        "amp_y_px": 0.0043
+      }
+    ],
+    "sensor_summary": {
+      "samples": 9000,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.03296,
+          "p2p": 0.12567,
+          "peak_hz": 33.203,
+          "peak_amp": 0.03682
+        },
+        {
+          "channel": 2,
+          "rms": 0.04961,
+          "p2p": 0.18334,
+          "peak_hz": 33.203,
+          "peak_amp": 0.0497
+        },
+        {
+          "channel": 3,
+          "rms": 0.04741,
+          "p2p": 0.18454,
+          "peak_hz": 33.203,
+          "peak_amp": 0.04772
+        },
+        {
+          "channel": 4,
+          "rms": 0.02291,
+          "p2p": 0.08368,
+          "peak_hz": 33.203,
+          "peak_amp": 0.02347
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "1000rpm-Unb3",
+    "run_id": "9abaf0576cec584788bcb449776b63b4",
+    "label": "Rotor \u00b7 1000 RPM \u00b7 Unb3",
+    "condition": "Unb3",
+    "regime_type": "steady",
+    "rpm": 1000.0,
+    "ramp_duration_s": null,
+    "speed_class": "1000 RPM",
+    "state_label": "1000rpm-Unb3",
+    "target_roi": [
+      0.44,
+      0.5669,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.8669,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 500,
+      "duration_s": 0.998,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 1.0,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0293,
+      "rms_y_px": 0.0749,
+      "rms_total_px": 0.0804,
+      "p2p_x_px": 0.1353,
+      "p2p_y_px": 0.2995,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 0.0782
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 0.0782,
+        "amp_x_px": 0.0279,
+        "amp_y_px": 0.073
+      },
+      {
+        "frequency_hz": 16.602,
+        "rpm_equiv": 996.1,
+        "amp_total_px": 0.0758,
+        "amp_x_px": 0.0246,
+        "amp_y_px": 0.0717
+      },
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 0.0115,
+        "amp_x_px": 0.0093,
+        "amp_y_px": 0.0067
+      }
+    ],
+    "sensor_summary": {
+      "samples": 17000,
+      "duration_s": 17.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.03071,
+          "p2p": 0.11743,
+          "peak_hz": 33.203,
+          "peak_amp": 0.03324
+        },
+        {
+          "channel": 2,
+          "rms": 0.05003,
+          "p2p": 0.18684,
+          "peak_hz": 33.203,
+          "peak_amp": 0.04878
+        },
+        {
+          "channel": 3,
+          "rms": 0.04396,
+          "p2p": 0.16888,
+          "peak_hz": 33.203,
+          "peak_amp": 0.04588
+        },
+        {
+          "channel": 4,
+          "rms": 0.0216,
+          "p2p": 0.07974,
+          "peak_hz": 33.203,
+          "peak_amp": 0.02241
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "2000rpm-Unb1",
+    "run_id": "2c84cc049aa05b9dbbfb6f583955dda5",
+    "label": "Rotor \u00b7 2000 RPM \u00b7 Unb1",
+    "condition": "Unb1",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "2000rpm-Unb1",
+    "target_roi": [
+      0.44,
+      0.5669,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.8669,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 500,
+      "duration_s": 0.998,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 1.0,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0279,
+      "rms_y_px": 0.4404,
+      "rms_total_px": 0.4413,
+      "p2p_x_px": 0.1301,
+      "p2p_y_px": 1.2517,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 0.6186
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 0.6186,
+        "amp_x_px": 0.0247,
+        "amp_y_px": 0.6181
+      },
+      {
+        "frequency_hz": 66.65,
+        "rpm_equiv": 3999.0,
+        "amp_total_px": 0.0262,
+        "amp_x_px": 0.0244,
+        "amp_y_px": 0.0097
+      },
+      {
+        "frequency_hz": 166.748,
+        "rpm_equiv": 10004.9,
+        "amp_total_px": 0.0225,
+        "amp_x_px": 0.0074,
+        "amp_y_px": 0.0212
+      }
+    ],
+    "sensor_summary": {
+      "samples": 10000,
+      "duration_s": 10.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.19993,
+          "p2p": 0.60185,
+          "peak_hz": 33.203,
+          "peak_amp": 0.27014
+        },
+        {
+          "channel": 2,
+          "rms": 0.23591,
+          "p2p": 0.64794,
+          "peak_hz": 33.203,
+          "peak_amp": 0.3181
+        },
+        {
+          "channel": 3,
+          "rms": 0.18961,
+          "p2p": 0.49727,
+          "peak_hz": 33.203,
+          "peak_amp": 0.24305
+        },
+        {
+          "channel": 4,
+          "rms": 0.12947,
+          "p2p": 0.40172,
+          "peak_hz": 33.203,
+          "peak_amp": 0.17449
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "2000rpm-Unb2",
+    "run_id": "2bbd2e61a74651349c254f1d9ad8b7c4",
+    "label": "Rotor \u00b7 2000 RPM \u00b7 Unb2",
+    "condition": "Unb2",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "2000rpm-Unb2",
+    "target_roi": [
+      0.44,
+      0.4631,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.7631,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 500,
+      "duration_s": 0.998,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 1.0,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0147,
+      "rms_y_px": 0.5967,
+      "rms_total_px": 0.5969,
+      "p2p_x_px": 0.0757,
+      "p2p_y_px": 1.6537,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 0.8343
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 0.8343,
+        "amp_x_px": 0.0054,
+        "amp_y_px": 0.8343
+      },
+      {
+        "frequency_hz": 166.748,
+        "rpm_equiv": 10004.9,
+        "amp_total_px": 0.0655,
+        "amp_x_px": 0.0053,
+        "amp_y_px": 0.0653
+      },
+      {
+        "frequency_hz": 35.645,
+        "rpm_equiv": 2138.7,
+        "amp_total_px": 0.0231,
+        "amp_x_px": 0.0012,
+        "amp_y_px": 0.023
+      }
+    ],
+    "sensor_summary": {
+      "samples": 28000,
+      "duration_s": 28.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.28673,
+          "p2p": 0.86259,
+          "peak_hz": 33.203,
+          "peak_amp": 0.38767
+        },
+        {
+          "channel": 2,
+          "rms": 0.36848,
+          "p2p": 1.01894,
+          "peak_hz": 33.203,
+          "peak_amp": 0.49738
+        },
+        {
+          "channel": 3,
+          "rms": 0.33372,
+          "p2p": 0.93702,
+          "peak_hz": 33.203,
+          "peak_amp": 0.45019
+        },
+        {
+          "channel": 4,
+          "rms": 0.16782,
+          "p2p": 0.52666,
+          "peak_hz": 33.203,
+          "peak_amp": 0.22567
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "2000rpm-Unb3",
+    "run_id": "de337d076446530692595d5add49e723",
+    "label": "Rotor \u00b7 2000 RPM \u00b7 Unb3",
+    "condition": "Unb3",
+    "regime_type": "steady",
+    "rpm": 2000.0,
+    "ramp_duration_s": null,
+    "speed_class": "2000 RPM",
+    "state_label": "2000rpm-Unb3",
+    "target_roi": [
+      0.44,
+      0.5656,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.8656,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 500,
+      "duration_s": 0.998,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 1.0,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0201,
+      "rms_y_px": 0.5519,
+      "rms_total_px": 0.5522,
+      "p2p_x_px": 0.0791,
+      "p2p_y_px": 1.5357,
+      "peak_hz": 33.447,
+      "peak_rpm_equiv": 2006.8,
+      "peak_amp_px": 0.774
+    },
+    "peaks": [
+      {
+        "frequency_hz": 33.447,
+        "rpm_equiv": 2006.8,
+        "amp_total_px": 0.774,
+        "amp_x_px": 0.025,
+        "amp_y_px": 0.7736
+      },
+      {
+        "frequency_hz": 166.748,
+        "rpm_equiv": 10004.9,
+        "amp_total_px": 0.0328,
+        "amp_x_px": 0.0032,
+        "amp_y_px": 0.0326
+      },
+      {
+        "frequency_hz": 31.006,
+        "rpm_equiv": 1860.4,
+        "amp_total_px": 0.0216,
+        "amp_x_px": 0.0009,
+        "amp_y_px": 0.0215
+      }
+    ],
+    "sensor_summary": {
+      "samples": 13000,
+      "duration_s": 13.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.25021,
+          "p2p": 0.75694,
+          "peak_hz": 33.203,
+          "peak_amp": 0.33818
+        },
+        {
+          "channel": 2,
+          "rms": 0.23478,
+          "p2p": 0.63231,
+          "peak_hz": 33.203,
+          "peak_amp": 0.30034
+        },
+        {
+          "channel": 3,
+          "rms": 0.2245,
+          "p2p": 0.59389,
+          "peak_hz": 33.203,
+          "peak_amp": 0.28445
+        },
+        {
+          "channel": 4,
+          "rms": 0.15735,
+          "p2p": 0.47372,
+          "peak_hz": 33.203,
+          "peak_amp": 0.21216
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "3000rpm-Unb1",
+    "run_id": "13c65154510952b19ed1f92a9b979135",
+    "label": "Rotor \u00b7 3000 RPM \u00b7 Unb1",
+    "condition": "Unb1",
+    "regime_type": "steady",
+    "rpm": 3000.0,
+    "ramp_duration_s": null,
+    "speed_class": "3000 RPM",
+    "state_label": "3000rpm-Unb1",
+    "target_roi": [
+      0.44,
+      0.5669,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.8669,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 500,
+      "duration_s": 0.998,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 1.0,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0278,
+      "rms_y_px": 0.0633,
+      "rms_total_px": 0.0692,
+      "p2p_x_px": 0.1095,
+      "p2p_y_px": 0.227,
+      "peak_hz": 50.049,
+      "peak_rpm_equiv": 3002.9,
+      "peak_amp_px": 0.0918
+    },
+    "peaks": [
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 0.0918,
+        "amp_x_px": 0.0294,
+        "amp_y_px": 0.087
+      },
+      {
+        "frequency_hz": 100.098,
+        "rpm_equiv": 6005.9,
+        "amp_total_px": 0.0254,
+        "amp_x_px": 0.023,
+        "amp_y_px": 0.0107
+      },
+      {
+        "frequency_hz": 39.062,
+        "rpm_equiv": 2343.8,
+        "amp_total_px": 0.0127,
+        "amp_x_px": 0.0009,
+        "amp_y_px": 0.0126
+      }
+    ],
+    "sensor_summary": {
+      "samples": 10000,
+      "duration_s": 10.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.02746,
+          "p2p": 0.09277,
+          "peak_hz": 49.805,
+          "peak_amp": 0.03483
+        },
+        {
+          "channel": 2,
+          "rms": 0.02378,
+          "p2p": 0.09385,
+          "peak_hz": 49.805,
+          "peak_amp": 0.02958
+        },
+        {
+          "channel": 3,
+          "rms": 0.03118,
+          "p2p": 0.11235,
+          "peak_hz": 49.805,
+          "peak_amp": 0.03941
+        },
+        {
+          "channel": 4,
+          "rms": 0.03463,
+          "p2p": 0.10733,
+          "peak_hz": 49.805,
+          "peak_amp": 0.04431
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "3000rpm-Unb2",
+    "run_id": "5c5f83508197571cab9c01b77fc5e5e1",
+    "label": "Rotor \u00b7 3000 RPM \u00b7 Unb2",
+    "condition": "Unb2",
+    "regime_type": "steady",
+    "rpm": 3000.0,
+    "ramp_duration_s": null,
+    "speed_class": "3000 RPM",
+    "state_label": "3000rpm-Unb2",
+    "target_roi": [
+      0.44,
+      0.4625,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.7625,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 500,
+      "duration_s": 0.998,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 1.0,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0135,
+      "rms_y_px": 0.0774,
+      "rms_total_px": 0.0786,
+      "p2p_x_px": 0.0762,
+      "p2p_y_px": 0.2774,
+      "peak_hz": 50.049,
+      "peak_rpm_equiv": 3002.9,
+      "peak_amp_px": 0.1045
+    },
+    "peaks": [
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 0.1045,
+        "amp_x_px": 0.0084,
+        "amp_y_px": 0.1041
+      },
+      {
+        "frequency_hz": 100.098,
+        "rpm_equiv": 6005.9,
+        "amp_total_px": 0.0258,
+        "amp_x_px": 0.0127,
+        "amp_y_px": 0.0224
+      },
+      {
+        "frequency_hz": 199.951,
+        "rpm_equiv": 11997.1,
+        "amp_total_px": 0.0173,
+        "amp_x_px": 0.0043,
+        "amp_y_px": 0.0168
+      }
+    ],
+    "sensor_summary": {
+      "samples": 16000,
+      "duration_s": 16.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.03335,
+          "p2p": 0.11295,
+          "peak_hz": 49.805,
+          "peak_amp": 0.04247
+        },
+        {
+          "channel": 2,
+          "rms": 0.03181,
+          "p2p": 0.11948,
+          "peak_hz": 49.805,
+          "peak_amp": 0.04018
+        },
+        {
+          "channel": 3,
+          "rms": 0.04564,
+          "p2p": 0.1566,
+          "peak_hz": 49.805,
+          "peak_amp": 0.05804
+        },
+        {
+          "channel": 4,
+          "rms": 0.01786,
+          "p2p": 0.06465,
+          "peak_hz": 49.805,
+          "peak_amp": 0.02262
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "3000rpm-Unb3",
+    "run_id": "90f9f0c0cd475b3a83f1a44e699ac6aa",
+    "label": "Rotor \u00b7 3000 RPM \u00b7 Unb3",
+    "condition": "Unb3",
+    "regime_type": "steady",
+    "rpm": 3000.0,
+    "ramp_duration_s": null,
+    "speed_class": "3000 RPM",
+    "state_label": "3000rpm-Unb3",
+    "target_roi": [
+      0.44,
+      0.5669,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.8669,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 500,
+      "duration_s": 0.998,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 1.0,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0081,
+      "rms_y_px": 0.094,
+      "rms_total_px": 0.0944,
+      "p2p_x_px": 0.0666,
+      "p2p_y_px": 0.3053,
+      "peak_hz": 50.049,
+      "peak_rpm_equiv": 3002.9,
+      "peak_amp_px": 0.132
+    },
+    "peaks": [
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 0.132,
+        "amp_x_px": 0.0042,
+        "amp_y_px": 0.132
+      },
+      {
+        "frequency_hz": 39.062,
+        "rpm_equiv": 2343.8,
+        "amp_total_px": 0.0113,
+        "amp_x_px": 0.0011,
+        "amp_y_px": 0.0113
+      },
+      {
+        "frequency_hz": 1.953,
+        "rpm_equiv": 117.2,
+        "amp_total_px": 0.0054,
+        "amp_x_px": 0.005,
+        "amp_y_px": 0.0019
+      }
+    ],
+    "sensor_summary": {
+      "samples": 9000,
+      "duration_s": 9.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.03967,
+          "p2p": 0.12844,
+          "peak_hz": 49.805,
+          "peak_amp": 0.05054
+        },
+        {
+          "channel": 2,
+          "rms": 0.03898,
+          "p2p": 0.13839,
+          "peak_hz": 49.805,
+          "peak_amp": 0.04933
+        },
+        {
+          "channel": 3,
+          "rms": 0.05053,
+          "p2p": 0.17087,
+          "peak_hz": 49.805,
+          "peak_amp": 0.06432
+        },
+        {
+          "channel": 4,
+          "rms": 0.03932,
+          "p2p": 0.11964,
+          "peak_hz": 49.805,
+          "peak_amp": 0.05023
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "4s-Unb1",
+    "run_id": "44565bd2d934546a86d361c3f0fca865",
+    "label": "Rotor \u00b7 4s Ramp \u00b7 Unb1",
+    "condition": "Unb1",
+    "regime_type": "ramp",
+    "rpm": null,
+    "ramp_duration_s": 4.0,
+    "speed_class": "Ramp-Up",
+    "state_label": "4s-Unb1",
+    "target_roi": [
+      0.44,
+      0.4625,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.7625,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 3719,
+      "duration_s": 7.436,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0156,
+      "rms_y_px": 0.2147,
+      "rms_total_px": 0.2153,
+      "p2p_x_px": 0.0843,
+      "p2p_y_px": 2.7023,
+      "peak_hz": 35.645,
+      "peak_rpm_equiv": 2138.7,
+      "peak_amp_px": 0.1755
+    },
+    "peaks": [
+      {
+        "frequency_hz": 35.645,
+        "rpm_equiv": 2138.7,
+        "amp_total_px": 0.1755,
+        "amp_x_px": 0.0022,
+        "amp_y_px": 0.1755
+      },
+      {
+        "frequency_hz": 37.109,
+        "rpm_equiv": 2226.6,
+        "amp_total_px": 0.0503,
+        "amp_x_px": 0.0013,
+        "amp_y_px": 0.0502
+      },
+      {
+        "frequency_hz": 31.982,
+        "rpm_equiv": 1918.9,
+        "amp_total_px": 0.0306,
+        "amp_x_px": 0.0014,
+        "amp_y_px": 0.0306
+      }
+    ],
+    "sensor_summary": {
+      "samples": 18000,
+      "duration_s": 18.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.06122,
+          "p2p": 1.05726,
+          "peak_hz": 35.645,
+          "peak_amp": 0.04752
+        },
+        {
+          "channel": 2,
+          "rms": 0.0673,
+          "p2p": 1.04609,
+          "peak_hz": 35.645,
+          "peak_amp": 0.04956
+        },
+        {
+          "channel": 3,
+          "rms": 0.06458,
+          "p2p": 0.91388,
+          "peak_hz": 35.645,
+          "peak_amp": 0.03875
+        },
+        {
+          "channel": 4,
+          "rms": 0.03525,
+          "p2p": 0.67423,
+          "peak_hz": 35.645,
+          "peak_amp": 0.02612
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "4s-Unb2",
+    "run_id": "0ea4cd5ba0175836888aa92026f22ca2",
+    "label": "Rotor \u00b7 4s Ramp \u00b7 Unb2",
+    "condition": "Unb2",
+    "regime_type": "ramp",
+    "rpm": null,
+    "ramp_duration_s": 4.0,
+    "speed_class": "Ramp-Up",
+    "state_label": "4s-Unb2",
+    "target_roi": [
+      0.44,
+      0.4625,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.7625,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 3669,
+      "duration_s": 7.336,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0097,
+      "rms_y_px": 0.2415,
+      "rms_total_px": 0.2416,
+      "p2p_x_px": 0.1658,
+      "p2p_y_px": 3.0368,
+      "peak_hz": 35.645,
+      "peak_rpm_equiv": 2138.7,
+      "peak_amp_px": 0.1915
+    },
+    "peaks": [
+      {
+        "frequency_hz": 35.645,
+        "rpm_equiv": 2138.7,
+        "amp_total_px": 0.1915,
+        "amp_x_px": 0.0033,
+        "amp_y_px": 0.1915
+      },
+      {
+        "frequency_hz": 34.424,
+        "rpm_equiv": 2065.4,
+        "amp_total_px": 0.0971,
+        "amp_x_px": 0.0015,
+        "amp_y_px": 0.097
+      },
+      {
+        "frequency_hz": 36.621,
+        "rpm_equiv": 2197.3,
+        "amp_total_px": 0.072,
+        "amp_x_px": 0.0009,
+        "amp_y_px": 0.072
+      }
+    ],
+    "sensor_summary": {
+      "samples": 26000,
+      "duration_s": 26.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.05635,
+          "p2p": 1.05682,
+          "peak_hz": 35.645,
+          "peak_amp": 0.04393
+        },
+        {
+          "channel": 2,
+          "rms": 0.06379,
+          "p2p": 1.04628,
+          "peak_hz": 35.645,
+          "peak_amp": 0.05007
+        },
+        {
+          "channel": 3,
+          "rms": 0.09968,
+          "p2p": 1.05275,
+          "peak_hz": 35.645,
+          "peak_amp": 0.05768
+        },
+        {
+          "channel": 4,
+          "rms": 0.0331,
+          "p2p": 0.7563,
+          "peak_hz": 35.645,
+          "peak_amp": 0.02488
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "4s-Unb3",
+    "run_id": "e962fe16ea1453c59d8cf74bfc80983c",
+    "label": "Rotor \u00b7 4s Ramp \u00b7 Unb3",
+    "condition": "Unb3",
+    "regime_type": "ramp",
+    "rpm": null,
+    "ramp_duration_s": 4.0,
+    "speed_class": "Ramp-Up",
+    "state_label": "4s-Unb3",
+    "target_roi": [
+      0.44,
+      0.5669,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.8669,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 4117,
+      "duration_s": 8.232,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0144,
+      "rms_y_px": 0.2618,
+      "rms_total_px": 0.2622,
+      "p2p_x_px": 0.1158,
+      "p2p_y_px": 3.5568,
+      "peak_hz": 35.645,
+      "peak_rpm_equiv": 2138.7,
+      "peak_amp_px": 0.1994
+    },
+    "peaks": [
+      {
+        "frequency_hz": 35.645,
+        "rpm_equiv": 2138.7,
+        "amp_total_px": 0.1994,
+        "amp_x_px": 0.0036,
+        "amp_y_px": 0.1994
+      },
+      {
+        "frequency_hz": 50.049,
+        "rpm_equiv": 3002.9,
+        "amp_total_px": 0.0706,
+        "amp_x_px": 0.0063,
+        "amp_y_px": 0.0703
+      },
+      {
+        "frequency_hz": 32.471,
+        "rpm_equiv": 1948.2,
+        "amp_total_px": 0.0394,
+        "amp_x_px": 0.0014,
+        "amp_y_px": 0.0393
+      }
+    ],
+    "sensor_summary": {
+      "samples": 17000,
+      "duration_s": 17.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.07466,
+          "p2p": 1.05764,
+          "peak_hz": 35.645,
+          "peak_amp": 0.06011
+        },
+        {
+          "channel": 2,
+          "rms": 0.07725,
+          "p2p": 1.04766,
+          "peak_hz": 35.645,
+          "peak_amp": 0.05123
+        },
+        {
+          "channel": 3,
+          "rms": 0.08482,
+          "p2p": 1.05145,
+          "peak_hz": 35.645,
+          "peak_amp": 0.05704
+        },
+        {
+          "channel": 4,
+          "rms": 0.04844,
+          "p2p": 0.89883,
+          "peak_hz": 35.645,
+          "peak_amp": 0.03574
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "6s-Unb1",
+    "run_id": "954bba63b9cd51a1a1d7dd701e919ebd",
+    "label": "Rotor \u00b7 6s Ramp \u00b7 Unb1",
+    "condition": "Unb1",
+    "regime_type": "ramp",
+    "rpm": null,
+    "ramp_duration_s": 6.0,
+    "speed_class": "Ramp-Up",
+    "state_label": "6s-Unb1",
+    "target_roi": [
+      0.44,
+      0.4625,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.7625,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 3761,
+      "duration_s": 7.52,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0298,
+      "rms_y_px": 0.2596,
+      "rms_total_px": 0.2613,
+      "p2p_x_px": 0.154,
+      "p2p_y_px": 2.9515,
+      "peak_hz": 35.645,
+      "peak_rpm_equiv": 2138.7,
+      "peak_amp_px": 0.1587
+    },
+    "peaks": [
+      {
+        "frequency_hz": 35.645,
+        "rpm_equiv": 2138.7,
+        "amp_total_px": 0.1587,
+        "amp_x_px": 0.004,
+        "amp_y_px": 0.1586
+      },
+      {
+        "frequency_hz": 35.156,
+        "rpm_equiv": 2109.4,
+        "amp_total_px": 0.1559,
+        "amp_x_px": 0.0043,
+        "amp_y_px": 0.1559
+      },
+      {
+        "frequency_hz": 27.588,
+        "rpm_equiv": 1655.3,
+        "amp_total_px": 0.0203,
+        "amp_x_px": 0.0036,
+        "amp_y_px": 0.02
+      }
+    ],
+    "sensor_summary": {
+      "samples": 23000,
+      "duration_s": 23.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.06535,
+          "p2p": 1.0566,
+          "peak_hz": 35.645,
+          "peak_amp": 0.04658
+        },
+        {
+          "channel": 2,
+          "rms": 0.07289,
+          "p2p": 1.04757,
+          "peak_hz": 35.645,
+          "peak_amp": 0.04866
+        },
+        {
+          "channel": 3,
+          "rms": 0.07187,
+          "p2p": 1.01259,
+          "peak_hz": 35.645,
+          "peak_amp": 0.03924
+        },
+        {
+          "channel": 4,
+          "rms": 0.03854,
+          "p2p": 0.73784,
+          "peak_hz": 35.645,
+          "peak_amp": 0.02607
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "6s-Unb2",
+    "run_id": "5d9f9d2f488b540ab477497318fbaaf7",
+    "label": "Rotor \u00b7 6s Ramp \u00b7 Unb2",
+    "condition": "Unb2",
+    "regime_type": "ramp",
+    "rpm": null,
+    "ramp_duration_s": 6.0,
+    "speed_class": "Ramp-Up",
+    "state_label": "6s-Unb2",
+    "target_roi": [
+      0.44,
+      0.4625,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.7625,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 3808,
+      "duration_s": 7.614,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0102,
+      "rms_y_px": 0.2775,
+      "rms_total_px": 0.2776,
+      "p2p_x_px": 0.1869,
+      "p2p_y_px": 3.1944,
+      "peak_hz": 35.4,
+      "peak_rpm_equiv": 2124.0,
+      "peak_amp_px": 0.2061
+    },
+    "peaks": [
+      {
+        "frequency_hz": 35.4,
+        "rpm_equiv": 2124.0,
+        "amp_total_px": 0.2061,
+        "amp_x_px": 0.0034,
+        "amp_y_px": 0.2061
+      },
+      {
+        "frequency_hz": 28.076,
+        "rpm_equiv": 1684.6,
+        "amp_total_px": 0.0197,
+        "amp_x_px": 0.0007,
+        "amp_y_px": 0.0197
+      },
+      {
+        "frequency_hz": 40.283,
+        "rpm_equiv": 2417.0,
+        "amp_total_px": 0.0169,
+        "amp_x_px": 0.0006,
+        "amp_y_px": 0.0169
+      }
+    ],
+    "sensor_summary": {
+      "samples": 27000,
+      "duration_s": 27.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.06427,
+          "p2p": 1.05694,
+          "peak_hz": 35.645,
+          "peak_amp": 0.04762
+        },
+        {
+          "channel": 2,
+          "rms": 0.07397,
+          "p2p": 1.04621,
+          "peak_hz": 35.645,
+          "peak_amp": 0.05311
+        },
+        {
+          "channel": 3,
+          "rms": 0.07792,
+          "p2p": 1.05066,
+          "peak_hz": 35.645,
+          "peak_amp": 0.05818
+        },
+        {
+          "channel": 4,
+          "rms": 0.03895,
+          "p2p": 0.80438,
+          "peak_hz": 35.645,
+          "peak_amp": 0.02755
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  },
+  {
+    "sample_id": "6s-Unb3",
+    "run_id": "2da2b143f089597fafe5c944a94c8688",
+    "label": "Rotor \u00b7 6s Ramp \u00b7 Unb3",
+    "condition": "Unb3",
+    "regime_type": "ramp",
+    "rpm": null,
+    "ramp_duration_s": 6.0,
+    "speed_class": "Ramp-Up",
+    "state_label": "6s-Unb3",
+    "target_roi": [
+      0.44,
+      0.5662,
+      0.1,
+      0.09
+    ],
+    "reference_roi": [
+      0.455,
+      0.8662,
+      0.08,
+      0.115
+    ],
+    "metrics": {
+      "frames": 4117,
+      "duration_s": 8.232,
+      "fs_hz": 500.0,
+      "nyquist_hz": 250.0,
+      "freq_resolution_hz": 0.25,
+      "used_timestamps_csv": false,
+      "dropped_frames": 0,
+      "jitter_pct": 0.0,
+      "rms_x_px": 0.0134,
+      "rms_y_px": 0.3007,
+      "rms_total_px": 0.301,
+      "p2p_x_px": 0.0999,
+      "p2p_y_px": 3.8356,
+      "peak_hz": 35.645,
+      "peak_rpm_equiv": 2138.7,
+      "peak_amp_px": 0.1954
+    },
+    "peaks": [
+      {
+        "frequency_hz": 35.645,
+        "rpm_equiv": 2138.7,
+        "amp_total_px": 0.1954,
+        "amp_x_px": 0.0034,
+        "amp_y_px": 0.1954
+      },
+      {
+        "frequency_hz": 32.959,
+        "rpm_equiv": 1977.5,
+        "amp_total_px": 0.0483,
+        "amp_x_px": 0.0023,
+        "amp_y_px": 0.0482
+      },
+      {
+        "frequency_hz": 38.574,
+        "rpm_equiv": 2314.5,
+        "amp_total_px": 0.0307,
+        "amp_x_px": 0.0005,
+        "amp_y_px": 0.0307
+      }
+    ],
+    "sensor_summary": {
+      "samples": 19000,
+      "duration_s": 19.0,
+      "fs_hz": 1000.0,
+      "channels": [
+        {
+          "channel": 1,
+          "rms": 0.08001,
+          "p2p": 1.05795,
+          "peak_hz": 35.645,
+          "peak_amp": 0.07505
+        },
+        {
+          "channel": 2,
+          "rms": 0.0853,
+          "p2p": 1.04706,
+          "peak_hz": 35.645,
+          "peak_amp": 0.0643
+        },
+        {
+          "channel": 3,
+          "rms": 0.09147,
+          "p2p": 1.05088,
+          "peak_hz": 35.645,
+          "peak_amp": 0.07111
+        },
+        {
+          "channel": 4,
+          "rms": 0.05173,
+          "p2p": 0.92077,
+          "peak_hz": 35.645,
+          "peak_amp": 0.04616
+        }
+      ]
+    },
+    "cached": true,
+    "elapsed_s": 0.0
+  }
+]

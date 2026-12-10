@@ -3,7 +3,7 @@ import json
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field, model_validator
@@ -108,7 +108,7 @@ class AnalysisRunRequest(BaseModel):
 class MLAnomalyRequest(BaseModel):
     baseline_run_ids: list[str] = Field(..., min_length=1)
     test_run_id: str
-    window_s: float = Field(default=2.0, ge=0.5, le=8.0, allow_inf_nan=False)
+    window_s: float = Field(default=2.0, ge=0.25, le=8.0, allow_inf_nan=False)
     epochs: int = Field(default=80, ge=20, le=300)
     threshold_pct: float = Field(default=95.0, ge=80.0, le=99.5, allow_inf_nan=False)
     save_model_name: str | None = None
@@ -122,7 +122,7 @@ class MLLabeledRun(BaseModel):
 class MLClassifyRequest(BaseModel):
     labeled_runs: list[MLLabeledRun] = Field(..., min_length=2)
     predict_run_id: str | None = None
-    window_s: float = Field(default=2.0, ge=0.5, le=8.0, allow_inf_nan=False)
+    window_s: float = Field(default=2.0, ge=0.25, le=8.0, allow_inf_nan=False)
     epochs: int = Field(default=120, ge=20, le=400)
     save_model_name: str | None = None
 
@@ -351,8 +351,8 @@ async def run_analysis(values: AnalysisRunRequest):
 
 
 @app.get("/api/analyses")
-def get_analyses():
-    return {"analyses": analysis.list_analyses()}
+def get_analyses(limit: int = Query(default=200, ge=1, le=500)):
+    return {"analyses": analysis.list_analyses(limit=limit)}
 
 
 @app.get("/api/analyses/rpm-report.csv")

@@ -1,0 +1,82 @@
+{
+  "id": "c1ea72a3a3d0",
+  "name": "XJTU-DV-Rotor Bearing Fault Classifier (4-Class)",
+  "kind": "classifier",
+  "format": "npz",
+  "file_name": "c1ea72a3a3d0.npz",
+  "file_size_bytes": 4396,
+  "architecture": "Softmax MLP (14 \u2192 16 \u2192 4)",
+  "backend": "NumPy CPU (MLP)",
+  "created_at": 1796805439.23,
+  "window_s": 1.0,
+  "classes": [
+    "Ball",
+    "Healthy",
+    "Inner",
+    "Outer"
+  ],
+  "train_accuracy_pct": 100.0,
+  "test_accuracy_pct": 94.4,
+  "macro_f1_pct": 94.5,
+  "ckpt_extras": {
+    "classes": [
+      "Ball",
+      "Healthy",
+      "Inner",
+      "Outer"
+    ],
+    "train_accuracy_pct": 100.0,
+    "test_accuracy_pct": 94.4,
+    "macro_f1_pct": 94.5,
+    "feature_importance": [
+      {
+        "feature": "p2p_y",
+        "label": "Peak-to-Peak Y",
+        "importance": 1.5957,
+        "importance_pct": 100.0
+      },
+      {
+        "feature": "rms_y",
+        "label": "RMS Y (px)",
+        "importance": 1.2268,
+        "importance_pct": 76.9
+      },
+      {
+        "feature": "spectral_entropy",
+        "label": "Spectral Entropy",
+        "importance": 1.0507,
+        "importance_pct": 65.8
+      },
+      {
+        "feature": "peak_hz",
+        "label": "Dominant Freq (Hz)",
+        "importance": 0.8304,
+        "importance_pct": 52.0
+      },
+      {
+        "feature": "p2p_x",
+        "label": "Peak-to-Peak X",
+        "importance": 0.6453,
+        "importance_pct": 40.4
+      },
+      {
+        "feature": "kurtosis",
+        "label": "Kurtosis",
+        "importance": 0.6334,
+        "importance_pct": 39.7
+      },
+      {
+        "feature": "spectral_centroid",
+        "label": "Spectral Centroid",
+        "importance": 0.5977,
+        "importance_pct": 37.5
+      },
+      {
+        "feature": "xy_anisotropy",
+        "label": "X/Y Anisotropy",
+        "importance": 0.3602,
+        "importance_pct": 22.6
+      }
+    ]
+  }
+}

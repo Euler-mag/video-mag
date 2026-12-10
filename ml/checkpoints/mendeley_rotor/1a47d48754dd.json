@@ -1,0 +1,80 @@
+{
+  "id": "1a47d48754dd",
+  "name": "Mendeley Rotor Unbalance Classifier (Unb1/Unb2/Unb3)",
+  "kind": "classifier",
+  "format": "npz",
+  "file_name": "1a47d48754dd.npz",
+  "file_size_bytes": 4260,
+  "architecture": "Softmax MLP (14 \u2192 16 \u2192 3)",
+  "backend": "NumPy CPU (MLP)",
+  "created_at": 1796796711.4,
+  "window_s": 0.45,
+  "classes": [
+    "Unb1",
+    "Unb2",
+    "Unb3"
+  ],
+  "train_accuracy_pct": 100.0,
+  "test_accuracy_pct": 100.0,
+  "macro_f1_pct": 100.0,
+  "ckpt_extras": {
+    "classes": [
+      "Unb1",
+      "Unb2",
+      "Unb3"
+    ],
+    "train_accuracy_pct": 100.0,
+    "test_accuracy_pct": 100.0,
+    "macro_f1_pct": 100.0,
+    "feature_importance": [
+      {
+        "feature": "p2p_x",
+        "label": "Peak-to-Peak X",
+        "importance": 1.3662,
+        "importance_pct": 100.0
+      },
+      {
+        "feature": "high_band_ratio",
+        "label": "High-Band Energy",
+        "importance": 1.1523,
+        "importance_pct": 84.3
+      },
+      {
+        "feature": "rms_x",
+        "label": "RMS X (px)",
+        "importance": 0.6105,
+        "importance_pct": 44.7
+      },
+      {
+        "feature": "spectral_centroid",
+        "label": "Spectral Centroid",
+        "importance": 0.31,
+        "importance_pct": 22.7
+      },
+      {
+        "feature": "p2p_y",
+        "label": "Peak-to-Peak Y",
+        "importance": 0.2016,
+        "importance_pct": 14.8
+      },
+      {
+        "feature": "spectral_entropy",
+        "label": "Spectral Entropy",
+        "importance": 0.1751,
+        "importance_pct": 12.8
+      },
+      {
+        "feature": "peak_hz",
+        "label": "Dominant Freq (Hz)",
+        "importance": 0.1286,
+        "importance_pct": 9.4
+      },
+      {
+        "feature": "crest_factor",
+        "label": "Crest Factor",
+        "importance": 0.1208,
+        "importance_pct": 8.8
+      }
+    ]
+  }
+}

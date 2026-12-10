@@ -1,0 +1,2376 @@
+{
+  "dataset": "xjtu_dv_rotor",
+  "capture_fps": 1000.0,
+  "requested_window_s": 1.0,
+  "window_s": 1.0,
+  "backend": "NumPy CPU (MLP)",
+  "n_clips": 24,
+  "median_1x_peak_err_hz": 0.117,
+  "elapsed_s": 30.03,
+  "signal_summary": [
+    {
+      "sample_id": "angle1_Ball_1000",
+      "fault_class": "Ball",
+      "angle": "angle1",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.602,
+      "rms_x_px": 65.4946,
+      "rms_y_px": 24.9288
+    },
+    {
+      "sample_id": "angle2_Ball_1000",
+      "fault_class": "Ball",
+      "angle": "angle2",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.602,
+      "rms_x_px": 94.7468,
+      "rms_y_px": 27.9912
+    },
+    {
+      "sample_id": "angle3_Ball_1000",
+      "fault_class": "Ball",
+      "angle": "angle3",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.602,
+      "rms_x_px": 65.3023,
+      "rms_y_px": 19.2557
+    },
+    {
+      "sample_id": "angle1_Ball_2000",
+      "fault_class": "Ball",
+      "angle": "angle1",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 40.0397,
+      "rms_y_px": 24.7519
+    },
+    {
+      "sample_id": "angle2_Ball_2000",
+      "fault_class": "Ball",
+      "angle": "angle2",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 87.7539,
+      "rms_y_px": 26.0742
+    },
+    {
+      "sample_id": "angle3_Ball_2000",
+      "fault_class": "Ball",
+      "angle": "angle3",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 72.0135,
+      "rms_y_px": 17.1357
+    },
+    {
+      "sample_id": "angle1_Healthy_1000",
+      "fault_class": "Healthy",
+      "angle": "angle1",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.846,
+      "rms_x_px": 49.1794,
+      "rms_y_px": 30.4047
+    },
+    {
+      "sample_id": "angle2_Healthy_1000",
+      "fault_class": "Healthy",
+      "angle": "angle2",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.846,
+      "rms_x_px": 87.15,
+      "rms_y_px": 28.3358
+    },
+    {
+      "sample_id": "angle3_Healthy_1000",
+      "fault_class": "Healthy",
+      "angle": "angle3",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.846,
+      "rms_x_px": 56.8409,
+      "rms_y_px": 20.8937
+    },
+    {
+      "sample_id": "angle1_Healthy_2000",
+      "fault_class": "Healthy",
+      "angle": "angle1",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 33.5403,
+      "rms_y_px": 25.5522
+    },
+    {
+      "sample_id": "angle2_Healthy_2000",
+      "fault_class": "Healthy",
+      "angle": "angle2",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 77.1486,
+      "rms_y_px": 15.9907
+    },
+    {
+      "sample_id": "angle3_Healthy_2000",
+      "fault_class": "Healthy",
+      "angle": "angle3",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 68.4475,
+      "rms_y_px": 11.8241
+    },
+    {
+      "sample_id": "angle1_Inner_1000",
+      "fault_class": "Inner",
+      "angle": "angle1",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.602,
+      "rms_x_px": 52.2837,
+      "rms_y_px": 34.4801
+    },
+    {
+      "sample_id": "angle2_Inner_1000",
+      "fault_class": "Inner",
+      "angle": "angle2",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.602,
+      "rms_x_px": 76.3103,
+      "rms_y_px": 41.0306
+    },
+    {
+      "sample_id": "angle3_Inner_1000",
+      "fault_class": "Inner",
+      "angle": "angle3",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.602,
+      "rms_x_px": 51.1042,
+      "rms_y_px": 25.0936
+    },
+    {
+      "sample_id": "angle1_Inner_2000",
+      "fault_class": "Inner",
+      "angle": "angle1",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 35.5864,
+      "rms_y_px": 25.0123
+    },
+    {
+      "sample_id": "angle2_Inner_2000",
+      "fault_class": "Inner",
+      "angle": "angle2",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 80.6644,
+      "rms_y_px": 24.3882
+    },
+    {
+      "sample_id": "angle3_Inner_2000",
+      "fault_class": "Inner",
+      "angle": "angle3",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 56.2526,
+      "rms_y_px": 17.9685
+    },
+    {
+      "sample_id": "angle1_Outer_1000",
+      "fault_class": "Outer",
+      "angle": "angle1",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.602,
+      "rms_x_px": 57.4407,
+      "rms_y_px": 25.4369
+    },
+    {
+      "sample_id": "angle2_Outer_1000",
+      "fault_class": "Outer",
+      "angle": "angle2",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.602,
+      "rms_x_px": 93.6294,
+      "rms_y_px": 26.4017
+    },
+    {
+      "sample_id": "angle3_Outer_1000",
+      "fault_class": "Outer",
+      "angle": "angle3",
+      "rpm": 1000.0,
+      "expected_1x_hz": 16.67,
+      "peak_hz": 16.602,
+      "rms_x_px": 79.7724,
+      "rms_y_px": 21.5361
+    },
+    {
+      "sample_id": "angle1_Outer_2000",
+      "fault_class": "Outer",
+      "angle": "angle1",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 33.7357,
+      "rms_y_px": 23.8241
+    },
+    {
+      "sample_id": "angle2_Outer_2000",
+      "fault_class": "Outer",
+      "angle": "angle2",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 93.0238,
+      "rms_y_px": 23.4047
+    },
+    {
+      "sample_id": "angle3_Outer_2000",
+      "fault_class": "Outer",
+      "angle": "angle3",
+      "rpm": 2000.0,
+      "expected_1x_hz": 33.33,
+      "peak_hz": 33.447,
+      "rms_x_px": 79.179,
+      "rms_y_px": 15.4411
+    }
+  ],
+  "saved_models": [
+    {
+      "id": "c1ea72a3a3d0",
+      "name": "XJTU-DV-Rotor Bearing Fault Classifier (4-Class)",
+      "kind": "classifier",
+      "format": "npz",
+      "file_name": "c1ea72a3a3d0.npz",
+      "file_size_bytes": 4396,
+      "architecture": "Softmax MLP (14 \u2192 16 \u2192 4)",
+      "backend": "NumPy CPU (MLP)",
+      "created_at": 1796805439.23,
+      "window_s": 1.0,
+      "classes": [
+        "Ball",
+        "Healthy",
+        "Inner",
+        "Outer"
+      ],
+      "train_accuracy_pct": 100.0,
+      "test_accuracy_pct": 94.4,
+      "macro_f1_pct": 94.5,
+      "checkpoint_path": "ml/checkpoints/xjtu_dv_rotor/c1ea72a3a3d0.npz"
+    },
+    {
+      "id": "e7b04ee6af9a",
+      "name": "XJTU-DV-Rotor Health Binary Classifier (Healthy vs Faulty)",
+      "kind": "classifier",
+      "format": "npz",
+      "file_name": "e7b04ee6af9a.npz",
+      "file_size_bytes": 4124,
+      "architecture": "Softmax MLP (14 \u2192 16 \u2192 2)",
+      "backend": "NumPy CPU (MLP)",
+      "created_at": 1796805439.1,
+      "window_s": 1.0,
+      "classes": [
+        "Faulty",
+        "Healthy"
+      ],
+      "train_accuracy_pct": 100.0,
+      "test_accuracy_pct": 98.6,
+      "macro_f1_pct": 98.2,
+      "checkpoint_path": "ml/checkpoints/xjtu_dv_rotor/e7b04ee6af9a.npz"
+    },
+    {
+      "id": "1530dd4f593f",
+      "name": "XJTU-DV-Rotor Speed Classifier (1000/2000 RPM)",
+      "kind": "classifier",
+      "format": "npz",
+      "file_name": "1530dd4f593f.npz",
+      "file_size_bytes": 4124,
+      "architecture": "Softmax MLP (14 \u2192 16 \u2192 2)",
+      "backend": "NumPy CPU (MLP)",
+      "created_at": 1796805439.05,
+      "window_s": 1.0,
+      "classes": [
+        "1000 RPM",
+        "2000 RPM"
+      ],
+      "train_accuracy_pct": 100.0,
+      "test_accuracy_pct": 100.0,
+      "macro_f1_pct": 100.0,
+      "checkpoint_path": "ml/checkpoints/xjtu_dv_rotor/1530dd4f593f.npz"
+    },
+    {
+      "id": "ad64c49f1e9d",
+      "name": "XJTU-DV-Rotor Healthy Baseline Autoencoder (All Speeds)",
+      "kind": "autoencoder",
+      "format": "npz",
+      "file_name": "ad64c49f1e9d.npz",
+      "file_size_bytes": 16670,
+      "architecture": "Autoencoder (14 \u2192 8 \u2192 3 \u2192 8 \u2192 14)",
+      "backend": "NumPy CPU (Autoencoder)",
+      "created_at": 1796805435.02,
+      "window_s": 1.0,
+      "threshold": 0.4138,
+      "baseline_labels": [
+        "DV-Rotor \u00b7 Healthy \u00b7 1000 RPM \u00b7 angle1",
+        "DV-Rotor \u00b7 Healthy \u00b7 1000 RPM \u00b7 angle2",
+        "DV-Rotor \u00b7 Healthy \u00b7 1000 RPM \u00b7 angle3",
+        "DV-Rotor \u00b7 Healthy \u00b7 2000 RPM \u00b7 angle1",
+        "DV-Rotor \u00b7 Healthy \u00b7 2000 RPM \u00b7 angle2",
+        "DV-Rotor \u00b7 Healthy \u00b7 2000 RPM \u00b7 angle3"
+      ],
+      "baseline_windows": 198,
+      "checkpoint_path": "ml/checkpoints/xjtu_dv_rotor/ad64c49f1e9d.npz"
+    },
+    {
+      "id": "9bfd2d7b1424",
+      "name": "XJTU-DV-Rotor Healthy 1000 RPM Autoencoder",
+      "kind": "autoencoder",
+      "format": "npz",
+      "file_name": "9bfd2d7b1424.npz",
+      "file_size_bytes": 11126,
+      "architecture": "Autoencoder (14 \u2192 8 \u2192 3 \u2192 8 \u2192 14)",
+      "backend": "NumPy CPU (Autoencoder)",
+      "created_at": 1796805434.12,
+      "window_s": 1.0,
+      "threshold": 0.3946,
+      "baseline_labels": [
+        "DV-Rotor \u00b7 Healthy \u00b7 1000 RPM \u00b7 angle1",
+        "DV-Rotor \u00b7 Healthy \u00b7 1000 RPM \u00b7 angle2",
+        "DV-Rotor \u00b7 Healthy \u00b7 1000 RPM \u00b7 angle3"
+      ],
+      "baseline_windows": 99,
+      "checkpoint_path": "ml/checkpoints/xjtu_dv_rotor/9bfd2d7b1424.npz"
+    }
+  ],
+  "roundtrip_inference_checks": [
+    {
+      "model_id": "c1ea72a3a3d0",
+      "name": "XJTU-DV-Rotor Bearing Fault Classifier (4-Class)",
+      "kind": "classifier",
+      "probe_clip": "angle1_Ball_1000",
+      "outcome": "Ball (91.4%)"
+    },
+    {
+      "model_id": "e7b04ee6af9a",
+      "name": "XJTU-DV-Rotor Health Binary Classifier (Healthy vs Faulty)",
+      "kind": "classifier",
+      "probe_clip": "angle1_Ball_1000",
+      "outcome": "Faulty (99.8%)"
+    },
+    {
+      "model_id": "1530dd4f593f",
+      "name": "XJTU-DV-Rotor Speed Classifier (1000/2000 RPM)",
+      "kind": "classifier",
+      "probe_clip": "angle1_Ball_1000",
+      "outcome": "1000 RPM (99.9%)"
+    },
+    {
+      "model_id": "ad64c49f1e9d",
+      "name": "XJTU-DV-Rotor Healthy Baseline Autoencoder (All Speeds)",
+      "kind": "autoencoder",
+      "probe_clip": "angle1_Ball_1000",
+      "outcome": "borderline (15.2%)"
+    },
+    {
+      "model_id": "9bfd2d7b1424",
+      "name": "XJTU-DV-Rotor Healthy 1000 RPM Autoencoder",
+      "kind": "autoencoder",
+      "probe_clip": "angle1_Ball_1000",
+      "outcome": "normal (0.0%)"
+    }
+  ],
+  "classifiers": {
+    "bearing_fault_4class": {
+      "title": "Bearing Fault Classifier (Healthy / Ball / Inner / Outer)",
+      "holdout": {
+        "classes": [
+          "Ball",
+          "Healthy",
+          "Inner",
+          "Outer"
+        ],
+        "train_windows": 480,
+        "test_windows": 216,
+        "train_accuracy_pct": 100.0,
+        "test_accuracy_pct": 94.4,
+        "macro_f1_pct": 94.5,
+        "confusion_matrix": [
+          [
+            54,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            53,
+            0,
+            0
+          ],
+          [
+            0,
+            9,
+            45,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            52
+          ]
+        ],
+        "per_class": [
+          {
+            "label": "Ball",
+            "precision": 98.2,
+            "recall": 100.0,
+            "f1": 99.1,
+            "support": 54
+          },
+          {
+            "label": "Healthy",
+            "precision": 82.8,
+            "recall": 98.1,
+            "f1": 89.8,
+            "support": 54
+          },
+          {
+            "label": "Inner",
+            "precision": 100.0,
+            "recall": 83.3,
+            "f1": 90.9,
+            "support": 54
+          },
+          {
+            "label": "Outer",
+            "precision": 100.0,
+            "recall": 96.3,
+            "f1": 98.1,
+            "support": 54
+          }
+        ],
+        "feature_importance": [
+          {
+            "feature": "p2p_y",
+            "label": "Peak-to-Peak Y",
+            "importance": 1.5957,
+            "importance_pct": 100.0
+          },
+          {
+            "feature": "rms_y",
+            "label": "RMS Y (px)",
+            "importance": 1.2268,
+            "importance_pct": 76.9
+          },
+          {
+            "feature": "spectral_entropy",
+            "label": "Spectral Entropy",
+            "importance": 1.0507,
+            "importance_pct": 65.8
+          },
+          {
+            "feature": "peak_hz",
+            "label": "Dominant Freq (Hz)",
+            "importance": 0.8304,
+            "importance_pct": 52.0
+          },
+          {
+            "feature": "p2p_x",
+            "label": "Peak-to-Peak X",
+            "importance": 0.6453,
+            "importance_pct": 40.4
+          },
+          {
+            "feature": "kurtosis",
+            "label": "Kurtosis",
+            "importance": 0.6334,
+            "importance_pct": 39.7
+          },
+          {
+            "feature": "spectral_centroid",
+            "label": "Spectral Centroid",
+            "importance": 0.5977,
+            "importance_pct": 37.5
+          },
+          {
+            "feature": "xy_anisotropy",
+            "label": "X/Y Anisotropy",
+            "importance": 0.3602,
+            "importance_pct": 22.6
+          }
+        ]
+      },
+      "logo_cv": {
+        "scheme": "Leave-One-angle-Out (3 folds, zero video leakage)",
+        "classes": [
+          "Ball",
+          "Healthy",
+          "Inner",
+          "Outer"
+        ],
+        "window_accuracy_pct": 32.8,
+        "window_macro_f1_pct": 32.0,
+        "video_accuracy_pct": 33.3,
+        "confusion_matrix": [
+          [
+            92,
+            69,
+            35,
+            2
+          ],
+          [
+            25,
+            66,
+            66,
+            41
+          ],
+          [
+            106,
+            4,
+            66,
+            22
+          ],
+          [
+            33,
+            84,
+            45,
+            36
+          ]
+        ],
+        "folds": [
+          {
+            "held_out_group": "angle1",
+            "test_videos": 8,
+            "video_correct": 2,
+            "video_accuracy_pct": 25.0,
+            "window_accuracy_pct": 25.0
+          },
+          {
+            "held_out_group": "angle2",
+            "test_videos": 8,
+            "video_correct": 3,
+            "video_accuracy_pct": 37.5,
+            "window_accuracy_pct": 36.7
+          },
+          {
+            "held_out_group": "angle3",
+            "test_videos": 8,
+            "video_correct": 3,
+            "video_accuracy_pct": 37.5,
+            "window_accuracy_pct": 36.7
+          }
+        ],
+        "per_video": [
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Ball_1000",
+            "true_class": "Ball",
+            "predicted_class": "Healthy",
+            "confidence_pct": 89.8,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Ball_2000",
+            "true_class": "Ball",
+            "predicted_class": "Inner",
+            "confidence_pct": 99.9,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Healthy_1000",
+            "true_class": "Healthy",
+            "predicted_class": "Inner",
+            "confidence_pct": 97.2,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Healthy_2000",
+            "true_class": "Healthy",
+            "predicted_class": "Inner",
+            "confidence_pct": 98.7,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Inner_1000",
+            "true_class": "Inner",
+            "predicted_class": "Inner",
+            "confidence_pct": 98.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Inner_2000",
+            "true_class": "Inner",
+            "predicted_class": "Inner",
+            "confidence_pct": 98.6,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Outer_1000",
+            "true_class": "Outer",
+            "predicted_class": "Healthy",
+            "confidence_pct": 61.7,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Outer_2000",
+            "true_class": "Outer",
+            "predicted_class": "Inner",
+            "confidence_pct": 99.9,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Ball_1000",
+            "true_class": "Ball",
+            "predicted_class": "Ball",
+            "confidence_pct": 80.4,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Ball_2000",
+            "true_class": "Ball",
+            "predicted_class": "Ball",
+            "confidence_pct": 93.4,
+            "correct": true,
+            "window_accuracy_pct": 93.9
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Healthy_1000",
+            "true_class": "Healthy",
+            "predicted_class": "Outer",
+            "confidence_pct": 52.1,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Healthy_2000",
+            "true_class": "Healthy",
+            "predicted_class": "Outer",
+            "confidence_pct": 69.2,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Inner_1000",
+            "true_class": "Inner",
+            "predicted_class": "Ball",
+            "confidence_pct": 82.5,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Inner_2000",
+            "true_class": "Inner",
+            "predicted_class": "Ball",
+            "confidence_pct": 81.1,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Outer_1000",
+            "true_class": "Outer",
+            "predicted_class": "Outer",
+            "confidence_pct": 95.5,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Outer_2000",
+            "true_class": "Outer",
+            "predicted_class": "Ball",
+            "confidence_pct": 89.0,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Ball_1000",
+            "true_class": "Ball",
+            "predicted_class": "Healthy",
+            "confidence_pct": 70.8,
+            "correct": false,
+            "window_accuracy_pct": 18.2
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Ball_2000",
+            "true_class": "Ball",
+            "predicted_class": "Ball",
+            "confidence_pct": 66.1,
+            "correct": true,
+            "window_accuracy_pct": 66.7
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Healthy_1000",
+            "true_class": "Healthy",
+            "predicted_class": "Healthy",
+            "confidence_pct": 69.6,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Healthy_2000",
+            "true_class": "Healthy",
+            "predicted_class": "Healthy",
+            "confidence_pct": 99.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Inner_1000",
+            "true_class": "Inner",
+            "predicted_class": "Outer",
+            "confidence_pct": 46.3,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Inner_2000",
+            "true_class": "Inner",
+            "predicted_class": "Ball",
+            "confidence_pct": 96.1,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Outer_1000",
+            "true_class": "Outer",
+            "predicted_class": "Healthy",
+            "confidence_pct": 95.1,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Outer_2000",
+            "true_class": "Outer",
+            "predicted_class": "Healthy",
+            "confidence_pct": 63.7,
+            "correct": false,
+            "window_accuracy_pct": 9.1
+          }
+        ]
+      }
+    },
+    "health_binary_2class": {
+      "title": "Bearing Health Binary Classifier (Healthy vs. Faulty)",
+      "holdout": {
+        "classes": [
+          "Faulty",
+          "Healthy"
+        ],
+        "train_windows": 480,
+        "test_windows": 216,
+        "train_accuracy_pct": 100.0,
+        "test_accuracy_pct": 98.6,
+        "macro_f1_pct": 98.2,
+        "confusion_matrix": [
+          [
+            160,
+            2
+          ],
+          [
+            1,
+            53
+          ]
+        ],
+        "per_class": [
+          {
+            "label": "Faulty",
+            "precision": 99.4,
+            "recall": 98.8,
+            "f1": 99.1,
+            "support": 162
+          },
+          {
+            "label": "Healthy",
+            "precision": 96.4,
+            "recall": 98.1,
+            "f1": 97.2,
+            "support": 54
+          }
+        ],
+        "feature_importance": [
+          {
+            "feature": "p2p_y",
+            "label": "Peak-to-Peak Y",
+            "importance": 1.1111,
+            "importance_pct": 100.0
+          },
+          {
+            "feature": "low_band_ratio",
+            "label": "Low-Band Energy",
+            "importance": 0.8128,
+            "importance_pct": 73.2
+          },
+          {
+            "feature": "spectral_entropy",
+            "label": "Spectral Entropy",
+            "importance": 0.7561,
+            "importance_pct": 68.0
+          },
+          {
+            "feature": "rms_y",
+            "label": "RMS Y (px)",
+            "importance": 0.7214,
+            "importance_pct": 64.9
+          },
+          {
+            "feature": "spectral_centroid",
+            "label": "Spectral Centroid",
+            "importance": 0.6872,
+            "importance_pct": 61.8
+          },
+          {
+            "feature": "high_band_ratio",
+            "label": "High-Band Energy",
+            "importance": 0.2078,
+            "importance_pct": 18.7
+          },
+          {
+            "feature": "crest_factor",
+            "label": "Crest Factor",
+            "importance": 0.1944,
+            "importance_pct": 17.5
+          },
+          {
+            "feature": "kurtosis",
+            "label": "Kurtosis",
+            "importance": 0.1367,
+            "importance_pct": 12.3
+          }
+        ]
+      },
+      "logo_cv": {
+        "scheme": "Leave-One-angle-Out (3 folds, zero video leakage)",
+        "classes": [
+          "Faulty",
+          "Healthy"
+        ],
+        "window_accuracy_pct": 46.8,
+        "window_macro_f1_pct": 44.6,
+        "video_accuracy_pct": 41.7,
+        "confusion_matrix": [
+          [
+            266,
+            328
+          ],
+          [
+            93,
+            105
+          ]
+        ],
+        "folds": [
+          {
+            "held_out_group": "angle1",
+            "test_videos": 8,
+            "video_correct": 2,
+            "video_accuracy_pct": 25.0,
+            "window_accuracy_pct": 34.8
+          },
+          {
+            "held_out_group": "angle2",
+            "test_videos": 8,
+            "video_correct": 6,
+            "video_accuracy_pct": 75.0,
+            "window_accuracy_pct": 75.0
+          },
+          {
+            "held_out_group": "angle3",
+            "test_videos": 8,
+            "video_correct": 2,
+            "video_accuracy_pct": 25.0,
+            "window_accuracy_pct": 30.7
+          }
+        ],
+        "per_video": [
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Ball_1000",
+            "true_class": "Faulty",
+            "predicted_class": "Healthy",
+            "confidence_pct": 98.6,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Ball_2000",
+            "true_class": "Faulty",
+            "predicted_class": "Healthy",
+            "confidence_pct": 65.7,
+            "correct": false,
+            "window_accuracy_pct": 33.3
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Healthy_1000",
+            "true_class": "Healthy",
+            "predicted_class": "Healthy",
+            "confidence_pct": 99.5,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Healthy_2000",
+            "true_class": "Healthy",
+            "predicted_class": "Healthy",
+            "confidence_pct": 77.8,
+            "correct": true,
+            "window_accuracy_pct": 81.8
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Inner_1000",
+            "true_class": "Faulty",
+            "predicted_class": "Healthy",
+            "confidence_pct": 64.2,
+            "correct": false,
+            "window_accuracy_pct": 30.3
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Inner_2000",
+            "true_class": "Faulty",
+            "predicted_class": "Healthy",
+            "confidence_pct": 74.7,
+            "correct": false,
+            "window_accuracy_pct": 27.3
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Outer_1000",
+            "true_class": "Faulty",
+            "predicted_class": "Healthy",
+            "confidence_pct": 99.8,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Outer_2000",
+            "true_class": "Faulty",
+            "predicted_class": "Healthy",
+            "confidence_pct": 78.6,
+            "correct": false,
+            "window_accuracy_pct": 6.1
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Ball_1000",
+            "true_class": "Faulty",
+            "predicted_class": "Faulty",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Ball_2000",
+            "true_class": "Faulty",
+            "predicted_class": "Faulty",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Healthy_1000",
+            "true_class": "Healthy",
+            "predicted_class": "Faulty",
+            "confidence_pct": 100.0,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Healthy_2000",
+            "true_class": "Healthy",
+            "predicted_class": "Faulty",
+            "confidence_pct": 99.6,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Inner_1000",
+            "true_class": "Faulty",
+            "predicted_class": "Faulty",
+            "confidence_pct": 99.6,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Inner_2000",
+            "true_class": "Faulty",
+            "predicted_class": "Faulty",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Outer_1000",
+            "true_class": "Faulty",
+            "predicted_class": "Faulty",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Outer_2000",
+            "true_class": "Faulty",
+            "predicted_class": "Faulty",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Ball_1000",
+            "true_class": "Faulty",
+            "predicted_class": "Healthy",
+            "confidence_pct": 71.9,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Ball_2000",
+            "true_class": "Faulty",
+            "predicted_class": "Healthy",
+            "confidence_pct": 90.3,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Healthy_1000",
+            "true_class": "Healthy",
+            "predicted_class": "Faulty",
+            "confidence_pct": 52.4,
+            "correct": false,
+            "window_accuracy_pct": 36.4
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Healthy_2000",
+            "true_class": "Healthy",
+            "predicted_class": "Healthy",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Inner_1000",
+            "true_class": "Faulty",
+            "predicted_class": "Faulty",
+            "confidence_pct": 84.6,
+            "correct": true,
+            "window_accuracy_pct": 93.9
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Inner_2000",
+            "true_class": "Faulty",
+            "predicted_class": "Healthy",
+            "confidence_pct": 67.0,
+            "correct": false,
+            "window_accuracy_pct": 15.2
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Outer_1000",
+            "true_class": "Faulty",
+            "predicted_class": "Healthy",
+            "confidence_pct": 81.8,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Outer_2000",
+            "true_class": "Faulty",
+            "predicted_class": "Healthy",
+            "confidence_pct": 94.6,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          }
+        ]
+      }
+    },
+    "speed_2class": {
+      "title": "Rotor Speed Classifier (1000 / 2000 RPM)",
+      "holdout": {
+        "classes": [
+          "1000 RPM",
+          "2000 RPM"
+        ],
+        "train_windows": 480,
+        "test_windows": 216,
+        "train_accuracy_pct": 100.0,
+        "test_accuracy_pct": 100.0,
+        "macro_f1_pct": 100.0,
+        "confusion_matrix": [
+          [
+            108,
+            0
+          ],
+          [
+            0,
+            108
+          ]
+        ],
+        "per_class": [
+          {
+            "label": "1000 RPM",
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 108
+          },
+          {
+            "label": "2000 RPM",
+            "precision": 100.0,
+            "recall": 100.0,
+            "f1": 100.0,
+            "support": 108
+          }
+        ],
+        "feature_importance": [
+          {
+            "feature": "peak_hz",
+            "label": "Dominant Freq (Hz)",
+            "importance": 0.5522,
+            "importance_pct": 100.0
+          },
+          {
+            "feature": "spectral_centroid",
+            "label": "Spectral Centroid",
+            "importance": 0.0239,
+            "importance_pct": 4.3
+          },
+          {
+            "feature": "spectral_entropy",
+            "label": "Spectral Entropy",
+            "importance": 0.0159,
+            "importance_pct": 2.9
+          },
+          {
+            "feature": "high_band_ratio",
+            "label": "High-Band Energy",
+            "importance": 0.0069,
+            "importance_pct": 1.2
+          },
+          {
+            "feature": "p2p_y",
+            "label": "Peak-to-Peak Y",
+            "importance": 0.0014,
+            "importance_pct": 0.3
+          },
+          {
+            "feature": "p2p_x",
+            "label": "Peak-to-Peak X",
+            "importance": 0.0003,
+            "importance_pct": 0.1
+          },
+          {
+            "feature": "peak_amp",
+            "label": "Peak Amplitude (px)",
+            "importance": 0.0003,
+            "importance_pct": 0.1
+          },
+          {
+            "feature": "rms_y",
+            "label": "RMS Y (px)",
+            "importance": 0.0002,
+            "importance_pct": 0.0
+          }
+        ]
+      },
+      "logo_cv": {
+        "scheme": "Leave-One-angle-Out (3 folds, zero video leakage)",
+        "classes": [
+          "1000 RPM",
+          "2000 RPM"
+        ],
+        "window_accuracy_pct": 95.6,
+        "window_macro_f1_pct": 95.6,
+        "video_accuracy_pct": 95.8,
+        "confusion_matrix": [
+          [
+            394,
+            2
+          ],
+          [
+            33,
+            363
+          ]
+        ],
+        "folds": [
+          {
+            "held_out_group": "angle1",
+            "test_videos": 8,
+            "video_correct": 8,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 99.2
+          },
+          {
+            "held_out_group": "angle2",
+            "test_videos": 8,
+            "video_correct": 7,
+            "video_accuracy_pct": 87.5,
+            "window_accuracy_pct": 87.5
+          },
+          {
+            "held_out_group": "angle3",
+            "test_videos": 8,
+            "video_correct": 8,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 100.0
+          }
+        ],
+        "per_video": [
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Ball_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 87.5,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Ball_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.4,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Healthy_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 96.5,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Healthy_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.7,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Inner_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.7,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Inner_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 98.7,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Outer_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 83.7,
+            "correct": true,
+            "window_accuracy_pct": 93.9
+          },
+          {
+            "fold": "angle1",
+            "sample_id": "angle1_Outer_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.2,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Ball_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Ball_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 84.7,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Healthy_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Healthy_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.7,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Inner_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Inner_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 61.5,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Outer_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle2",
+            "sample_id": "angle2_Outer_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 71.2,
+            "correct": false,
+            "window_accuracy_pct": 0.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Ball_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 98.6,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Ball_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Healthy_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.2,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Healthy_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Inner_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.7,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Inner_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Outer_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.3,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "angle3",
+            "sample_id": "angle3_Outer_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          }
+        ]
+      },
+      "secondary_cv": {
+        "scheme": "Leave-One-fault_class-Out (4 folds, zero video leakage)",
+        "classes": [
+          "1000 RPM",
+          "2000 RPM"
+        ],
+        "window_accuracy_pct": 100.0,
+        "window_macro_f1_pct": 100.0,
+        "video_accuracy_pct": 100.0,
+        "confusion_matrix": [
+          [
+            396,
+            0
+          ],
+          [
+            0,
+            396
+          ]
+        ],
+        "folds": [
+          {
+            "held_out_group": "Ball",
+            "test_videos": 6,
+            "video_correct": 6,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "held_out_group": "Healthy",
+            "test_videos": 6,
+            "video_correct": 6,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "held_out_group": "Inner",
+            "test_videos": 6,
+            "video_correct": 6,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "held_out_group": "Outer",
+            "test_videos": 6,
+            "video_correct": 6,
+            "video_accuracy_pct": 100.0,
+            "window_accuracy_pct": 100.0
+          }
+        ],
+        "per_video": [
+          {
+            "fold": "Ball",
+            "sample_id": "angle1_Ball_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.8,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Ball",
+            "sample_id": "angle2_Ball_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Ball",
+            "sample_id": "angle3_Ball_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.6,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Ball",
+            "sample_id": "angle1_Ball_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Ball",
+            "sample_id": "angle2_Ball_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Ball",
+            "sample_id": "angle3_Ball_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Healthy",
+            "sample_id": "angle1_Healthy_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Healthy",
+            "sample_id": "angle2_Healthy_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Healthy",
+            "sample_id": "angle3_Healthy_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.8,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Healthy",
+            "sample_id": "angle1_Healthy_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Healthy",
+            "sample_id": "angle2_Healthy_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Healthy",
+            "sample_id": "angle3_Healthy_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Inner",
+            "sample_id": "angle1_Inner_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Inner",
+            "sample_id": "angle2_Inner_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Inner",
+            "sample_id": "angle3_Inner_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Inner",
+            "sample_id": "angle1_Inner_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.6,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Inner",
+            "sample_id": "angle2_Inner_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.4,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Inner",
+            "sample_id": "angle3_Inner_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 100.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Outer",
+            "sample_id": "angle1_Outer_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Outer",
+            "sample_id": "angle2_Outer_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.7,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Outer",
+            "sample_id": "angle3_Outer_1000",
+            "true_class": "1000 RPM",
+            "predicted_class": "1000 RPM",
+            "confidence_pct": 99.7,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Outer",
+            "sample_id": "angle1_Outer_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.9,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Outer",
+            "sample_id": "angle2_Outer_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.0,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          },
+          {
+            "fold": "Outer",
+            "sample_id": "angle3_Outer_2000",
+            "true_class": "2000 RPM",
+            "predicted_class": "2000 RPM",
+            "confidence_pct": 99.8,
+            "correct": true,
+            "window_accuracy_pct": 100.0
+          }
+        ]
+      }
+    }
+  },
+  "autoencoders": {
+    "healthy_all_speeds": {
+      "title": "Healthy Baseline Autoencoder (All Angles & Speeds)",
+      "baseline_clips": [
+        "angle1_Healthy_1000",
+        "angle2_Healthy_1000",
+        "angle3_Healthy_1000",
+        "angle1_Healthy_2000",
+        "angle2_Healthy_2000",
+        "angle3_Healthy_2000"
+      ],
+      "threshold": 0.4138,
+      "baseline_mean_score": 0.0139,
+      "final_loss": 0.01573,
+      "all_clips_eval": [
+        {
+          "sample_id": "angle1_Ball_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Ball",
+          "verdict": "borderline",
+          "anomaly_pct": 15.2,
+          "test_mean_score": 0.2547,
+          "test_max_score": 0.4605,
+          "threshold": 0.4138,
+          "top_feature": "peak_amp"
+        },
+        {
+          "sample_id": "angle2_Ball_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Ball",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0834,
+          "test_max_score": 0.1477,
+          "threshold": 0.4138,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "angle3_Ball_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Ball",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.2325,
+          "test_max_score": 0.2969,
+          "threshold": 0.4138,
+          "top_feature": "spectral_centroid"
+        },
+        {
+          "sample_id": "angle1_Ball_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Ball",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.1142,
+          "test_max_score": 0.1379,
+          "threshold": 0.4138,
+          "top_feature": "spectral_centroid"
+        },
+        {
+          "sample_id": "angle2_Ball_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Ball",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.2325,
+          "test_max_score": 0.3948,
+          "threshold": 0.4138,
+          "top_feature": "rms_y"
+        },
+        {
+          "sample_id": "angle3_Ball_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Ball",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.1872,
+          "test_max_score": 0.248,
+          "threshold": 0.4138,
+          "top_feature": "spectral_centroid"
+        },
+        {
+          "sample_id": "angle1_Healthy_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Healthy",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0139,
+          "test_max_score": 0.0427,
+          "threshold": 0.4138,
+          "top_feature": "kurtosis"
+        },
+        {
+          "sample_id": "angle2_Healthy_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Healthy",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0285,
+          "test_max_score": 0.0929,
+          "threshold": 0.4138,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "angle3_Healthy_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Healthy",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0037,
+          "test_max_score": 0.0149,
+          "threshold": 0.4138,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "angle1_Healthy_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Healthy",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0178,
+          "test_max_score": 0.0665,
+          "threshold": 0.4138,
+          "top_feature": "crest_factor"
+        },
+        {
+          "sample_id": "angle2_Healthy_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Healthy",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0112,
+          "test_max_score": 0.0264,
+          "threshold": 0.4138,
+          "top_feature": "spectral_centroid"
+        },
+        {
+          "sample_id": "angle3_Healthy_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Healthy",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0082,
+          "test_max_score": 0.0174,
+          "threshold": 0.4138,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "angle1_Inner_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Inner",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.2897,
+          "test_max_score": 0.3736,
+          "threshold": 0.4138,
+          "top_feature": "spectral_centroid"
+        },
+        {
+          "sample_id": "angle2_Inner_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Inner",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 84.8,
+          "test_mean_score": 0.4404,
+          "test_max_score": 0.523,
+          "threshold": 0.4138,
+          "top_feature": "rms_y"
+        },
+        {
+          "sample_id": "angle3_Inner_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Inner",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.272,
+          "test_max_score": 0.3212,
+          "threshold": 0.4138,
+          "top_feature": "spectral_centroid"
+        },
+        {
+          "sample_id": "angle1_Inner_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Inner",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0549,
+          "test_max_score": 0.1302,
+          "threshold": 0.4138,
+          "top_feature": "spectral_centroid"
+        },
+        {
+          "sample_id": "angle2_Inner_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Inner",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.096,
+          "test_max_score": 0.1038,
+          "threshold": 0.4138,
+          "top_feature": "rms_y"
+        },
+        {
+          "sample_id": "angle3_Inner_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Inner",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 0.6736,
+          "test_max_score": 0.8264,
+          "threshold": 0.4138,
+          "top_feature": "crest_factor"
+        },
+        {
+          "sample_id": "angle1_Outer_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Outer",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.1287,
+          "test_max_score": 0.1992,
+          "threshold": 0.4138,
+          "top_feature": "kurtosis"
+        },
+        {
+          "sample_id": "angle2_Outer_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Outer",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0895,
+          "test_max_score": 0.1433,
+          "threshold": 0.4138,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "angle3_Outer_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Outer",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0401,
+          "test_max_score": 0.0608,
+          "threshold": 0.4138,
+          "top_feature": "rms_y"
+        },
+        {
+          "sample_id": "angle1_Outer_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Outer",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.1087,
+          "test_max_score": 0.1521,
+          "threshold": 0.4138,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "angle2_Outer_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Outer",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0974,
+          "test_max_score": 0.1145,
+          "threshold": 0.4138,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle3_Outer_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Outer",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0442,
+          "test_max_score": 0.0634,
+          "threshold": 0.4138,
+          "top_feature": "crest_factor"
+        }
+      ]
+    },
+    "healthy_1000_rpm": {
+      "title": "Healthy 1000 RPM Nominal Autoencoder",
+      "baseline_clips": [
+        "angle1_Healthy_1000",
+        "angle2_Healthy_1000",
+        "angle3_Healthy_1000"
+      ],
+      "threshold": 0.3946,
+      "baseline_mean_score": 0.0108,
+      "final_loss": 0.01191,
+      "all_clips_eval": [
+        {
+          "sample_id": "angle1_Ball_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Ball",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.1165,
+          "test_max_score": 0.2434,
+          "threshold": 0.3946,
+          "top_feature": "kurtosis"
+        },
+        {
+          "sample_id": "angle2_Ball_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Ball",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.135,
+          "test_max_score": 0.2065,
+          "threshold": 0.3946,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "angle3_Ball_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Ball",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.203,
+          "test_max_score": 0.2555,
+          "threshold": 0.3946,
+          "top_feature": "spectral_centroid"
+        },
+        {
+          "sample_id": "angle1_Ball_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Ball",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 3.5733,
+          "test_max_score": 3.6579,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle2_Ball_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Ball",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 3.6899,
+          "test_max_score": 3.9432,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle3_Ball_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Ball",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 3.9875,
+          "test_max_score": 4.1634,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle1_Healthy_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Healthy",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0115,
+          "test_max_score": 0.0433,
+          "threshold": 0.3946,
+          "top_feature": "spectral_centroid"
+        },
+        {
+          "sample_id": "angle2_Healthy_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Healthy",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.016,
+          "test_max_score": 0.0677,
+          "threshold": 0.3946,
+          "top_feature": "rms_y"
+        },
+        {
+          "sample_id": "angle3_Healthy_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Healthy",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0047,
+          "test_max_score": 0.0152,
+          "threshold": 0.3946,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "angle1_Healthy_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Healthy",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 3.8182,
+          "test_max_score": 4.1665,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle2_Healthy_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Healthy",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 3.6344,
+          "test_max_score": 3.7312,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle3_Healthy_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Healthy",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 3.8904,
+          "test_max_score": 4.028,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle1_Inner_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Inner",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.2178,
+          "test_max_score": 0.3293,
+          "threshold": 0.3946,
+          "top_feature": "crest_factor"
+        },
+        {
+          "sample_id": "angle2_Inner_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Inner",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 93.9,
+          "test_mean_score": 0.9319,
+          "test_max_score": 1.1433,
+          "threshold": 0.3946,
+          "top_feature": "rms_y"
+        },
+        {
+          "sample_id": "angle3_Inner_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Inner",
+          "verdict": "normal",
+          "anomaly_pct": 9.1,
+          "test_mean_score": 0.3508,
+          "test_max_score": 0.4176,
+          "threshold": 0.3946,
+          "top_feature": "crest_factor"
+        },
+        {
+          "sample_id": "angle1_Inner_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Inner",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 3.7292,
+          "test_max_score": 3.965,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle2_Inner_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Inner",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 3.303,
+          "test_max_score": 3.3369,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle3_Inner_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Inner",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 4.5381,
+          "test_max_score": 5.0899,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle1_Outer_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Outer",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.1573,
+          "test_max_score": 0.3098,
+          "threshold": 0.3946,
+          "top_feature": "xy_anisotropy"
+        },
+        {
+          "sample_id": "angle2_Outer_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Outer",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.0844,
+          "test_max_score": 0.148,
+          "threshold": 0.3946,
+          "top_feature": "p2p_y"
+        },
+        {
+          "sample_id": "angle3_Outer_1000",
+          "regime_type": "steady",
+          "rpm": 1000.0,
+          "condition": "Outer",
+          "verdict": "normal",
+          "anomaly_pct": 0.0,
+          "test_mean_score": 0.025,
+          "test_max_score": 0.0398,
+          "threshold": 0.3946,
+          "top_feature": "crest_factor"
+        },
+        {
+          "sample_id": "angle1_Outer_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Outer",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 3.8628,
+          "test_max_score": 4.0594,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle2_Outer_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Outer",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 3.4124,
+          "test_max_score": 3.4488,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        },
+        {
+          "sample_id": "angle3_Outer_2000",
+          "regime_type": "steady",
+          "rpm": 2000.0,
+          "condition": "Outer",
+          "verdict": "anomaly_detected",
+          "anomaly_pct": 100.0,
+          "test_mean_score": 3.7505,
+          "test_max_score": 3.8029,
+          "threshold": 0.3946,
+          "top_feature": "peak_hz"
+        }
+      ]
+    }
+  }
+}

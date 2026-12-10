@@ -1,0 +1,78 @@
+{
+  "id": "d247d01e19a0",
+  "name": "XJTU-DV-Beam Lighting Classifier (Off/On)",
+  "kind": "classifier",
+  "format": "npz",
+  "file_name": "d247d01e19a0.npz",
+  "file_size_bytes": 4124,
+  "architecture": "Softmax MLP (14 \u2192 16 \u2192 2)",
+  "backend": "NumPy CPU (MLP)",
+  "created_at": 1796805457.29,
+  "window_s": 1.0,
+  "classes": [
+    "Lights Off",
+    "Lights On"
+  ],
+  "train_accuracy_pct": 99.4,
+  "test_accuracy_pct": 96.0,
+  "macro_f1_pct": 96.0,
+  "ckpt_extras": {
+    "classes": [
+      "Lights Off",
+      "Lights On"
+    ],
+    "train_accuracy_pct": 99.4,
+    "test_accuracy_pct": 96.0,
+    "macro_f1_pct": 96.0,
+    "feature_importance": [
+      {
+        "feature": "spectral_entropy",
+        "label": "Spectral Entropy",
+        "importance": 3.5007,
+        "importance_pct": 100.0
+      },
+      {
+        "feature": "high_band_ratio",
+        "label": "High-Band Energy",
+        "importance": 2.4753,
+        "importance_pct": 70.7
+      },
+      {
+        "feature": "rms_y",
+        "label": "RMS Y (px)",
+        "importance": 0.7051,
+        "importance_pct": 20.1
+      },
+      {
+        "feature": "spectral_centroid",
+        "label": "Spectral Centroid",
+        "importance": 0.0916,
+        "importance_pct": 2.6
+      },
+      {
+        "feature": "xy_anisotropy",
+        "label": "X/Y Anisotropy",
+        "importance": 0.0246,
+        "importance_pct": 0.7
+      },
+      {
+        "feature": "low_band_ratio",
+        "label": "Low-Band Energy",
+        "importance": 0.0117,
+        "importance_pct": 0.3
+      },
+      {
+        "feature": "peak_hz",
+        "label": "Dominant Freq (Hz)",
+        "importance": 0.0114,
+        "importance_pct": 0.3
+      },
+      {
+        "feature": "kurtosis",
+        "label": "Kurtosis",
+        "importance": 0.0061,
+        "importance_pct": 0.2
+      }
+    ]
+  }
+}
