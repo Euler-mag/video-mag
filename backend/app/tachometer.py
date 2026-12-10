@@ -203,17 +203,7 @@ class LiveOpticalTachometer:
             "samples": 0,
         }
 
-    def update(self, bgr_frame: np.ndarray, t_s: float, roi: list[float] | None, configured_fps: float) -> dict:
-        if roi is None or len(roi) != 4:
-            if self._last_report.get("active"):
-                self.reset()
-            return dict(self._last_report)
-
-        h, w = bgr_frame.shape[:2]
-        x0, y0, rw, rh = _roi_box(roi, w, h)
-        patch = bgr_frame[y0 : y0 + rh, x0 : x0 + rw]
-        top_val = float(np.mean(cv2.cvtColor(patch, cv2.COLOR_BGR2GRAY)))
-
+    def _update_scalar(self, top_val: float, t_s: float, configured_fps: float) -> dict:
         self._times.append(float(t_s))
         self._vals.append(top_val)
         while len(self._times) > 2 and (t_s - self._times[0]) > self.window_s:
@@ -243,6 +233,31 @@ class LiveOpticalTachometer:
                 **est,
             }
         return dict(self._last_report)
+
+    def update_nv12_y(self, y_plane: np.ndarray, t_s: float, roi: list[float] | None, configured_fps: float) -> dict:
+        """Fast zero-D2H path for NV12 streams: measure mean luminance directly from the Y plane."""
+        if roi is None or len(roi) != 4:
+            if self._last_report.get("active"):
+                self.reset()
+            return dict(self._last_report)
+        h, w = y_plane.shape[:2]
+        x0, y0, rw, rh = _roi_box(roi, w, h)
+        patch_y = y_plane[y0 : y0 + rh, x0 : x0 + rw]
+        # Map studio-range Y [16..235] -> [0..255] matching BT.709 RGB gray scale
+        top_val = float(np.clip((float(np.mean(patch_y)) - 16.0) * (255.0 / 219.0), 0.0, 255.0))
+        return self._update_scalar(top_val, t_s, configured_fps)
+
+    def update(self, bgr_frame: np.ndarray, t_s: float, roi: list[float] | None, configured_fps: float) -> dict:
+        if roi is None or len(roi) != 4:
+            if self._last_report.get("active"):
+                self.reset()
+            return dict(self._last_report)
+
+        h, w = bgr_frame.shape[:2]
+        x0, y0, rw, rh = _roi_box(roi, w, h)
+        patch = bgr_frame[y0 : y0 + rh, x0 : x0 + rw]
+        top_val = float(np.mean(cv2.cvtColor(patch, cv2.COLOR_BGR2GRAY)))
+        return self._update_scalar(top_val, t_s, configured_fps)
 
     def snapshot(self) -> dict:
         return dict(self._last_report)

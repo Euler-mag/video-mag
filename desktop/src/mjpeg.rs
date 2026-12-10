@@ -201,8 +201,8 @@ impl MjpegStream {
                         stop: Arc::clone(&stop),
                         idle_limit: STREAM_IDLE_RECONNECT,
                     };
-                    let mut reader = BufReader::with_capacity(64 * 1024, stop_reader);
-                    let mut jpeg_buf = Vec::with_capacity(128 * 1024);
+                    let mut reader = BufReader::with_capacity(256 * 1024, stop_reader);
+                    let mut jpeg_buf = Vec::with_capacity(256 * 1024);
 
                     while !stop.is_stopped() {
                         match read_next_mjpeg_frame(&mut reader, &mut jpeg_buf) {
@@ -213,11 +213,11 @@ impl MjpegStream {
                                 if let Ok(img) =
                                     image::load_from_memory_with_format(&jpeg_buf, ImageFormat::Jpeg)
                                 {
-                                    let rgba = img.to_rgba8();
-                                    let (w, h) = rgba.dimensions();
-                                    let color_img = ColorImage::from_rgba_unmultiplied(
+                                    let rgb = img.into_rgb8();
+                                    let (w, h) = rgb.dimensions();
+                                    let color_img = ColorImage::from_rgb(
                                         [w as usize, h as usize],
-                                        rgba.as_raw(),
+                                        rgb.as_raw(),
                                     );
                                     let seq = frame_counter.fetch_add(1, Ordering::Relaxed) + 1;
                                     if let Ok(mut guard) = slot.lock() {

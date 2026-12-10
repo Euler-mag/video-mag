@@ -12,11 +12,14 @@ indicators for magnification guidance, not medical measurements.
 from __future__ import annotations
 
 import math
+import threading
+import time
 from collections import deque
 from pathlib import Path
 
 import cv2
 import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
 from scipy.signal import butter, hilbert, sosfilt, sosfilt_zi, sosfiltfilt, welch
 
 from .evm import Magnifier, TemporalBandpass, pyramid
@@ -214,61 +217,55 @@ def _safe_bandpass_nd(
 # Canonical POS & CHROM rPPG Extractors + Multi-Patch Quality Scoring
 # ---------------------------------------------------------------------------
 
+def _overlap_add_windows(h: np.ndarray, n: int) -> np.ndarray:
+    """Exact vectorized overlap-add averaging for shape (M, win) sliding windows into length n."""
+    m, win = h.shape
+    idx = np.arange(m, dtype=np.intp)[:, None] + np.arange(win, dtype=np.intp)[None, :]
+    acc = np.bincount(idx.ravel(), weights=h.ravel(), minlength=n)
+    counts = np.minimum(np.minimum(np.arange(1, n + 1), np.arange(n, 0, -1)), min(win, m)).astype(np.float64)
+    return acc / np.maximum(counts, 1.0)
+
+
 def extract_pos_1d(rgb: np.ndarray, fps: float, low: float, high: float, order: int = 2, zero_phase: bool = True) -> np.ndarray:
-    """Canonical Plane-Orthogonal-to-Skin (Wang et al., IEEE TBME 2017) with overlap-add."""
+    """Canonical Plane-Orthogonal-to-Skin (Wang et al., IEEE TBME 2017) with vectorized overlap-add."""
     rgb = np.asarray(rgb, dtype=np.float64)
     n = len(rgb)
     if n < 8:
         return np.zeros(n, dtype=np.float64)
     win = max(6, min(n, int(round(1.6 * fps))))
-    h_acc = np.zeros(n, dtype=np.float64)
-    counts = np.zeros(n, dtype=np.float64)
-    for start in range(0, n - win + 1):
-        end = start + win
-        seg = rgb[start:end]
-        mean_rgb = np.mean(seg, axis=0)
-        mean_rgb = np.where(mean_rgb > 1e-5, mean_rgb, 1.0)
-        cn = seg / mean_rgb
-        s1 = cn[:, 1] - cn[:, 2]
-        s2 = cn[:, 1] + cn[:, 2] - 2.0 * cn[:, 0]
-        std2 = float(np.std(s2))
-        alpha = float(np.std(s1)) / (std2 + 1e-8)
-        # Bound alpha to prevent wild amplification if S2 collapses in noise
-        alpha = float(np.clip(alpha, 0.0, 5.0))
-        h = s1 + alpha * s2
-        h = h - np.mean(h)
-        h_acc[start:end] += h
-        counts[start:end] += 1.0
-    pos_raw = h_acc / np.maximum(counts, 1.0)
+    segs = sliding_window_view(rgb, win, axis=0).transpose(0, 2, 1)  # (M, win, 3)
+    mean_rgb = np.mean(segs, axis=1, keepdims=True)
+    mean_rgb = np.where(mean_rgb > 1e-5, mean_rgb, 1.0)
+    cn = segs / mean_rgb
+    s1 = cn[:, :, 1] - cn[:, :, 2]
+    s2 = cn[:, :, 1] + cn[:, :, 2] - 2.0 * cn[:, :, 0]
+    alpha = np.clip(np.std(s1, axis=1) / (np.std(s2, axis=1) + 1e-8), 0.0, 5.0)[:, None]
+    h = s1 + alpha * s2
+    h = h - np.mean(h, axis=1, keepdims=True)
+    pos_raw = _overlap_add_windows(h, n)
     return _safe_bandpass_1d(pos_raw, low, high, fps, order=order, zero_phase=zero_phase)
 
 
 def extract_chrom_1d(rgb: np.ndarray, fps: float, low: float, high: float, order: int = 2, zero_phase: bool = True) -> np.ndarray:
-    """Canonical CHROM (De Haan & Jeanne, IEEE TBME 2013) with sliding-window normalization."""
+    """Canonical CHROM (De Haan & Jeanne, IEEE TBME 2013) with vectorized sliding-window normalization."""
     rgb = np.asarray(rgb, dtype=np.float64)
     n = len(rgb)
     if n < 8:
         return np.zeros(n, dtype=np.float64)
     win = max(6, min(n, int(round(1.6 * fps))))
-    s_acc = np.zeros(n, dtype=np.float64)
-    counts = np.zeros(n, dtype=np.float64)
-    for start in range(0, n - win + 1):
-        end = start + win
-        seg = rgb[start:end]
-        mean_rgb = np.mean(seg, axis=0)
-        mean_rgb = np.where(mean_rgb > 1e-5, mean_rgb, 1.0)
-        cn = seg / mean_rgb
-        xs = 3.0 * cn[:, 0] - 2.0 * cn[:, 1]
-        ys = 1.5 * cn[:, 0] + cn[:, 1] - 1.5 * cn[:, 2]
-        xf = xs - np.mean(xs)
-        yf = ys - np.mean(ys)
-        alpha = float(np.std(xf)) / (float(np.std(yf)) + 1e-8)
-        alpha = float(np.clip(alpha, 0.0, 5.0))
-        # Negate to match green-reflectance polarity convention of POS (sign-invariant in regression)
-        seg_s = -(xf - alpha * yf)
-        s_acc[start:end] += seg_s - np.mean(seg_s)
-        counts[start:end] += 1.0
-    chrom_raw = s_acc / np.maximum(counts, 1.0)
+    segs = sliding_window_view(rgb, win, axis=0).transpose(0, 2, 1)  # (M, win, 3)
+    mean_rgb = np.mean(segs, axis=1, keepdims=True)
+    mean_rgb = np.where(mean_rgb > 1e-5, mean_rgb, 1.0)
+    cn = segs / mean_rgb
+    xs = 3.0 * cn[:, :, 0] - 2.0 * cn[:, :, 1]
+    ys = 1.5 * cn[:, :, 0] + cn[:, :, 1] - 1.5 * cn[:, :, 2]
+    xf = xs - np.mean(xs, axis=1, keepdims=True)
+    yf = ys - np.mean(ys, axis=1, keepdims=True)
+    alpha = np.clip(np.std(xf, axis=1) / (np.std(yf, axis=1) + 1e-8), 0.0, 5.0)[:, None]
+    # Negate to match green-reflectance polarity convention of POS (sign-invariant in regression)
+    seg_s = -(xf - alpha * yf)
+    seg_s = seg_s - np.mean(seg_s, axis=1, keepdims=True)
+    chrom_raw = _overlap_add_windows(seg_s, n)
     return _safe_bandpass_1d(chrom_raw, low, high, fps, order=order, zero_phase=zero_phase)
 
 
@@ -863,6 +860,9 @@ class LivePulseMagnifier(Magnifier):
         self._quality: float = 0.0
         self._quality_ema: float = 0.0
         self._latest_ref: float = 0.0
+        self._eval_lock = threading.Lock()
+        self._eval_inflight: bool = False
+        self._pending_eval_info: dict | None = None
         self.pulse_status: dict = {
             "active": True,
             "warming_up": True,
@@ -924,10 +924,67 @@ class LivePulseMagnifier(Magnifier):
             self._prev_gray_small = small
         return 0.0, 0.0
 
-    def _update_rppg_state(self, patch_means: np.ndarray, shift_xy: tuple[float, float]) -> tuple[float, float]:
+    def _apply_eval_info(self, info: dict) -> None:
+        self._quality = info["quality"]
+        self._quality_ema = info["quality"] if self.pulse_status["warming_up"] else (0.7 * self._quality_ema + 0.3 * info["quality"])
+        q_smooth = round(self._quality_ema, 3)
+        status = "good" if q_smooth >= 0.55 else ("weak" if q_smooth >= 0.28 else "unreliable")
+        eff_gain = round(self.gain * quality_gain_factor(q_smooth, adaptive=self.adaptive_gain), 1)
+        warns = list(info["warnings"])
+        if not self.pulse_status["used_roi"]:
+            warns.append("Tip: draw a Target ROI over skin (wrist/face) for cleaner live rPPG extraction.")
+        self.pulse_status = {
+            "active": True,
+            "warming_up": False,
+            "quality": q_smooth,
+            "status": status,
+            "chosen_method": info["chosen_method"],
+            "peak_hz": info["peak_hz"] if status != "unreliable" else None,
+            "estimated_bpm": info["estimated_bpm"] if status != "unreliable" else None,
+            "effective_gain": eff_gain,
+            "used_roi": self.target_roi is not None,
+            "scores": info["scores"],
+            "warnings": warns,
+        }
+
+    def _run_eval_async(self, hist: np.ndarray, shifts_arr: np.ndarray) -> None:
+        try:
+            info = extract_pulse_reference(
+                patch_rgb=hist,
+                fps=self.fps,
+                low=self.low,
+                high=self.high,
+                order=self.order,
+                zero_phase=False,
+                rppg_method=self.rppg_method,
+                motion_shifts=shifts_arr,
+            )
+            with self._eval_lock:
+                self._pending_eval_info = info
+        except Exception:
+            pass
+        finally:
+            with self._eval_lock:
+                self._eval_inflight = False
+
+    def _update_rppg_state(
+        self,
+        patch_means: np.ndarray,
+        shift_xy: tuple[float, float],
+        async_eval: bool = False,
+    ) -> tuple[float, float]:
         self._patch_history.append(patch_means)
         prev_cum = self._shift_history[-1] if self._shift_history else (0.0, 0.0)
         self._shift_history.append((prev_cum[0] + shift_xy[0], prev_cum[1] + shift_xy[1]))
+
+        # Harvest any completed background quality evaluation first
+        pending = None
+        with self._eval_lock:
+            if self._pending_eval_info is not None:
+                pending = self._pending_eval_info
+                self._pending_eval_info = None
+        if pending is not None:
+            self._apply_eval_info(pending)
 
         n = len(self._patch_history)
         if n < 12:
@@ -956,37 +1013,31 @@ class LivePulseMagnifier(Magnifier):
         # Periodic full multi-patch POS/CHROM quality evaluation
         if n >= self._warmup_frames and (self._frame_count % self._eval_interval == 0 or self.pulse_status["warming_up"]):
             shifts_arr = np.asarray(self._shift_history, dtype=np.float32)
-            info = extract_pulse_reference(
-                patch_rgb=hist,
-                fps=self.fps,
-                low=self.low,
-                high=self.high,
-                order=self.order,
-                zero_phase=False,
-                rppg_method=self.rppg_method,
-                motion_shifts=shifts_arr,
-            )
-            self._quality = info["quality"]
-            self._quality_ema = info["quality"] if self.pulse_status["warming_up"] else (0.7 * self._quality_ema + 0.3 * info["quality"])
-            q_smooth = round(self._quality_ema, 3)
-            status = "good" if q_smooth >= 0.55 else ("weak" if q_smooth >= 0.28 else "unreliable")
-            eff_gain = round(self.gain * quality_gain_factor(q_smooth, adaptive=self.adaptive_gain), 1)
-            warns = list(info["warnings"])
-            if not self.pulse_status["used_roi"]:
-                warns.append("Tip: draw a Target ROI over skin (wrist/face) for cleaner live rPPG extraction.")
-            self.pulse_status = {
-                "active": True,
-                "warming_up": False,
-                "quality": q_smooth,
-                "status": status,
-                "chosen_method": info["chosen_method"],
-                "peak_hz": info["peak_hz"] if status != "unreliable" else None,
-                "estimated_bpm": info["estimated_bpm"] if status != "unreliable" else None,
-                "effective_gain": eff_gain,
-                "used_roi": self.target_roi is not None,
-                "scores": info["scores"],
-                "warnings": warns,
-            }
+            if async_eval:
+                launch = False
+                with self._eval_lock:
+                    if not self._eval_inflight:
+                        self._eval_inflight = True
+                        launch = True
+                if launch:
+                    threading.Thread(
+                        target=self._run_eval_async,
+                        args=(hist, shifts_arr),
+                        daemon=True,
+                        name="pulse-rppg-eval",
+                    ).start()
+            else:
+                info = extract_pulse_reference(
+                    patch_rgb=hist,
+                    fps=self.fps,
+                    low=self.low,
+                    high=self.high,
+                    order=self.order,
+                    zero_phase=False,
+                    rppg_method=self.rppg_method,
+                    motion_shifts=shifts_arr,
+                )
+                self._apply_eval_info(info)
         elif n < self._warmup_frames:
             pct = int(round(100.0 * n / self._warmup_frames))
             self.pulse_status["warming_up"] = True
@@ -1075,31 +1126,303 @@ class LivePulseMagnifier(Magnifier):
 class CudaLivePulseMagnifier(LivePulseMagnifier):
     """GPU-accelerated causal streaming pulse-guided color magnifier (PyTorch CUDA).
 
-    Runs Gaussian downsampling, anti-glare weighting, upsampling, and hue-preserving soft
-    limiting directly on CUDA tensors for smooth 30–60 FPS live execution.
+    Runs Gaussian downsampling, anti-glare weighting, multi-patch RGB reduction,
+    upsampling, hue-preserving soft limiting, and optional NV12/nvJPEG I/O directly
+    on CUDA tensors with fused Triton kernels for smooth 60 FPS live execution.
     """
 
     def __init__(self, **settings):
         super().__init__(**settings)
         import torch
         import torch.nn.functional as F
+        from . import cuda_kernels as ck
 
         if not torch.cuda.is_available():
             raise ValueError("CUDA is unavailable")
         torch.empty(1, device="cuda")
+        torch.backends.cudnn.benchmark = True
         self.torch = torch
         self.F = F
+        self._ck = ck
+        self._use_triton = ck.TRITON_AVAILABLE
         kernel = torch.tensor([1, 4, 6, 4, 1], device="cuda", dtype=torch.float32) / 16.0
         self.kernel = (kernel[:, None] * kernel[None, :])[None, None].repeat(3, 1, 1, 1)
         self._mask_tensor = None
         self._mask_tensor_key = None
+        self._small_patches_gpu = None
+        self._small_patches_key = None
+
+        self._ws_shape: tuple[int, int] | None = None
+        self._pinned_in = None
+        self._pinned_in_np = None
+        self._pinned_nv12 = None
+        self._pinned_nv12_np = None
+        self._pinned_out = None
+        self._pinned_out_np = None
+        self._pinned_orig_bgr = None
+        self._pinned_orig_bgr_np = None
+        self._gpu_u8_in = None
+        self._gpu_nv12_in = None
+        self._gpu_bgr_f32 = None
+        self._gpu_orig_rgb_u8 = None
+        self._gpu_orig_bgr_u8 = None
+        self._gpu_out_bgr_u8 = None
+        self._gpu_out_rgb_u8 = None
+        self._gpu_prev_orig_rgb = None
+        self._gpu_prev_amp_rgb = None
+        self._clip_counter = torch.zeros(1, device="cuda", dtype=torch.int32)
+        self._pyr_bufs = []
+
+    def _ensure_workspace(self, height: int, width: int) -> None:
+        if self._ws_shape == (height, width):
+            return
+        torch = self.torch
+        self._ws_shape = (height, width)
+        self._pinned_in = torch.empty((height, width, 3), dtype=torch.uint8, pin_memory=True)
+        self._pinned_in_np = self._pinned_in.numpy()
+        self._pinned_out = torch.empty((height, width, 3), dtype=torch.uint8, pin_memory=True)
+        self._pinned_out_np = self._pinned_out.numpy()
+        self._gpu_u8_in = torch.empty((height, width, 3), dtype=torch.uint8, device="cuda")
+        self._gpu_bgr_f32 = torch.empty((1, 3, height, width), dtype=torch.float32, device="cuda")
+        self._gpu_orig_rgb_u8 = torch.empty((3, height, width), dtype=torch.uint8, device="cuda")
+        self._gpu_out_bgr_u8 = torch.empty((height, width, 3), dtype=torch.uint8, device="cuda")
+        self._gpu_out_rgb_u8 = torch.empty((3, height, width), dtype=torch.uint8, device="cuda")
+        if width > 1920:
+            prev_h = max(2, int(round(height * (1920.0 / float(width)))) & ~1)
+            self._gpu_prev_orig_rgb = torch.empty((3, prev_h, 1920), dtype=torch.uint8, device="cuda")
+            self._gpu_prev_amp_rgb = torch.empty((3, prev_h, 1920), dtype=torch.uint8, device="cuda")
+        else:
+            self._gpu_prev_orig_rgb = None
+            self._gpu_prev_amp_rgb = None
+
+        shapes = [(height, width)]
+        h, w = height, width
+        for _ in range(min(self.levels, 4)):
+            if min(h, w) < 8:
+                break
+            h, w = (h + 1) // 2, (w + 1) // 2
+            shapes.append((h, w))
+        self._pyr_bufs = [self._gpu_bgr_f32] + [
+            torch.empty((1, 3, sh, sw), dtype=torch.float32, device="cuda")
+            for sh, sw in shapes[1:]
+        ]
+
+    def _ensure_nv12_workspace(self, height: int, width: int) -> None:
+        self._ensure_workspace(height, width)
+        nv12_len = height * width * 3 // 2
+        if self._gpu_nv12_in is not None and self._gpu_nv12_in.numel() == nv12_len:
+            return
+        torch = self.torch
+        self._pinned_nv12 = torch.empty((nv12_len,), dtype=torch.uint8, pin_memory=True)
+        self._pinned_nv12_np = self._pinned_nv12.numpy()
+        self._gpu_nv12_in = torch.empty((nv12_len,), dtype=torch.uint8, device="cuda")
+        self._gpu_orig_bgr_u8 = torch.empty((height, width, 3), dtype=torch.uint8, device="cuda")
+        self._pinned_orig_bgr = torch.empty((height, width, 3), dtype=torch.uint8, pin_memory=True)
+        self._pinned_orig_bgr_np = self._pinned_orig_bgr.numpy()
 
     def _down_gpu(self, tensor):
         return self.F.conv2d(self.F.pad(tensor, (2, 2, 2, 2), mode="reflect"), self.kernel, stride=2, groups=3)
 
-    def process(self, frame: np.ndarray) -> np.ndarray:
+    def _ensure_masks_from_shape(self, height: int, width: int, frame_for_auto: np.ndarray | None) -> None:
+        if self._mask_shape == (height, width) and self._cached_roi == self.target_roi and self._base_mask is not None:
+            if self.target_roi is not None or (self._frame_count % max(1, int(self.fps)) != 0):
+                return
+        if self.target_roi is not None:
+            self._base_mask = roi_rect_mask((height, width), self.target_roi)
+            used_roi = True
+        else:
+            if frame_for_auto is None:
+                # Build auto skin mask from downsampled GPU image to avoid full-res D2H
+                small_bgr = self.F.interpolate(self._gpu_bgr_f32, size=(min(height, 180), min(width, 320)), mode="area")
+                small_u8 = (small_bgr[0].permute(1, 2, 0).clamp(0.0, 1.0) * 255.0).round().byte().cpu().numpy()
+                small_mask = auto_skin_mask(small_u8)
+                self._base_mask = cv2.resize(small_mask, (width, height), interpolation=cv2.INTER_LINEAR)
+            else:
+                self._base_mask = auto_skin_mask(frame_for_auto)
+            used_roi = False
+        new_patches = build_patch_masks(self._base_mask, grid=3)
+        if len(new_patches) != len(self._patch_masks):
+            self._patch_history.clear()
+        self._patch_masks = new_patches
+        small_w, small_h = min(width, 320), min(height, 180)
+        self._small_size = (small_w, small_h)
+        self._small_patch_masks = [
+            cv2.resize(pm, (small_w, small_h), interpolation=cv2.INTER_AREA) for pm in new_patches
+        ]
+        self._mask_shape = (height, width)
+        self._cached_roi = list(self.target_roi) if self.target_roi is not None else None
+        self.pulse_status["used_roi"] = used_roi
+
+    def _run_pulse_gpu_core(
+        self,
+        height: int,
+        width: int,
+        frame_for_auto: np.ndarray | None,
+        write_bgr: bool,
+        write_rgb: bool,
+        async_eval: bool = False,
+    ) -> bool:
+        """Run pulse-guided CUDA pipeline on self._gpu_bgr_f32.
+
+        Returns True if amplified output was written to _gpu_out_* buffers, or False if
+        warming up / eff_gain < 0.05 (caller should pass original frame through).
+        """
         torch = self.torch
         F = self.F
+        ck = self._ck
+        img_t = self._gpu_bgr_f32
+
+        self._ensure_masks_from_shape(height, width, frame_for_auto)
+
+        # Anti-glare weight on GPU
+        cmax = img_t.max(dim=1, keepdim=True).values
+        cmin = img_t.min(dim=1, keepdim=True).values
+        glare_t = ((0.99 - cmax) / 0.09).clamp(0.0, 1.0) * ((cmin - 0.02) / 0.06).clamp(0.0, 1.0)
+
+        # Downsample Gaussian pyramid on GPU
+        if self._use_triton:
+            for i in range(len(self._pyr_bufs) - 1):
+                ck.pyr_down_5x5(self._pyr_bufs[i], self._pyr_bufs[i + 1])
+            top_t = self._pyr_bufs[-1]
+        else:
+            cur = img_t
+            for _ in range(min(self.levels, 4)):
+                if min(cur.shape[-2:]) < 8:
+                    break
+                cur = self._down_gpu(cur)
+            top_t = cur
+        top_np = top_t[0].permute(1, 2, 0).cpu().numpy()
+
+        # Patch RGB means on GPU (tiny K x HW matmul) + shift on 160x90 gray
+        small_w, small_h = self._small_size
+        small_t = F.interpolate(img_t, size=(small_h, small_w), mode="area")
+        small_glare_t = F.interpolate(glare_t, size=(small_h, small_w), mode="area")
+
+        patches_key = (id(self._base_mask), len(self._small_patch_masks), small_h, small_w)
+        if self._small_patches_key != patches_key:
+            stacked = np.stack(self._small_patch_masks, axis=0).astype(np.float32)  # (K, sh, sw)
+            self._small_patches_gpu = torch.from_numpy(np.ascontiguousarray(stacked)).to("cuda").reshape(len(self._small_patch_masks), -1)
+            self._small_patches_key = patches_key
+
+        w_mat = self._small_patches_gpu * small_glare_t.reshape(1, -1)  # (K, N)
+        denom = w_mat.sum(dim=1, keepdim=True)
+        fallback_mask = denom < 1e-4
+        if fallback_mask.any():
+            w_mat = torch.where(fallback_mask, self._small_patches_gpu, w_mat)
+            denom = w_mat.sum(dim=1, keepdim=True) + 1e-6
+        # BGR -> RGB order for rPPG extractors
+        small_rgb_flat = small_t[0].flip(0).reshape(3, -1).transpose(0, 1)  # (N, 3)
+        patch_means = (w_mat @ small_rgb_flat / denom).double().cpu().numpy()
+
+        # Tiny 160x90 gray for phaseCorrelate shift estimate
+        gray_160 = (
+            small_t[:, 0:1] * 0.114 + small_t[:, 1:2] * 0.587 + small_t[:, 2:3] * 0.299
+        )
+        if (small_h, small_w) != (90, 160):
+            gray_160 = F.interpolate(gray_160, size=(90, 160), mode="area")
+        gray_np = gray_160[0, 0].cpu().numpy()
+        shift_xy = self._estimate_live_shift_gray(gray_np, width)
+        ref_val, quad_val = self._update_rppg_state(patch_means, shift_xy, async_eval=async_eval)
+
+        # Causal chrominance bandpass & local regression on tiny low-res grid (e.g. 80x45)
+        alpha_dc = 1.0 / max(self.fps * 1.8, 10.0)
+        if self._dc_ema is None or self._dc_ema.shape != top_np.shape:
+            self._dc_ema = top_np.copy()
+            self._chrom_filter = TemporalBandpass(self.low, self.high, self.fps, self.order)
+            self._beta_c_ema = np.zeros_like(top_np)
+            self._beta_s_ema = np.zeros_like(top_np)
+            self._f_pow_ema = np.full(top_np.shape[:2], 1e-8, dtype=np.float32)
+        else:
+            self._dc_ema = (1.0 - alpha_dc) * self._dc_ema + alpha_dc * top_np
+        dc = np.maximum(self._dc_ema, 1e-3)
+        rel = top_np / dc - 1.0
+        chrom_delta = (rel - np.mean(rel, axis=2, keepdims=True)) * dc
+        f_low = self._chrom_filter.apply(chrom_delta)
+
+        eta = 1.0 / max(self.fps * 2.0, 12.0)
+        self._r_pow_ema = (1.0 - eta) * self._r_pow_ema + eta * (ref_val * ref_val)
+        self._q_pow_ema = (1.0 - eta) * self._q_pow_ema + eta * (quad_val * quad_val)
+        self._beta_c_ema = (1.0 - eta) * self._beta_c_ema + eta * (f_low * ref_val)
+        self._beta_s_ema = (1.0 - eta) * self._beta_s_ema + eta * (f_low * quad_val)
+        self._f_pow_ema = (1.0 - eta) * self._f_pow_ema + eta * np.mean(f_low * f_low, axis=2)
+
+        if self.pulse_status["warming_up"]:
+            self.clipped = 0.0
+            return False
+
+        bc = self._beta_c_ema / (self._r_pow_ema + 1e-8)
+        bs = self._beta_s_ema / (self._q_pow_ema + 1e-8)
+        recon_low = bc * ref_val + bs * quad_val
+        exp_energy = np.mean(bc * bc * self._r_pow_ema + bs * bs * self._q_pow_ema, axis=2)
+        r2 = np.clip(exp_energy / (self._f_pow_ema + 1e-10), 0.0, 1.0)
+        local_w = np.clip((cv2.GaussianBlur(r2.astype(np.float32), (3, 3), 0) - 0.06) / 0.35, 0.0, 1.0)
+        recon_low = (recon_low * local_w[:, :, None]).astype(np.float32)
+
+        eff_gain = float(self.gain) * quality_gain_factor(self._quality_ema, adaptive=self.adaptive_gain)
+        self.pulse_status["effective_gain"] = round(eff_gain, 1)
+        if eff_gain < 0.05:
+            self.clipped = 0.0
+            return False
+
+        mask_key = (id(self._base_mask), height, width)
+        if self._mask_tensor_key != mask_key:
+            self._mask_tensor = torch.from_numpy(np.ascontiguousarray(self._base_mask)).to("cuda")[None, None].contiguous()
+            self._mask_tensor_key = mask_key
+
+        recon_t = torch.from_numpy(np.ascontiguousarray(recon_low)).to("cuda").permute(2, 0, 1)[None].contiguous()
+        sig_full = F.interpolate(recon_t, size=(height, width), mode="bicubic", align_corners=False).contiguous()
+
+        if self._use_triton:
+            ck.pulse_soft_limit_u8(
+                img_t,
+                sig_full,
+                self._mask_tensor,
+                glare_t.contiguous(),
+                eff_gain,
+                self._clip_counter,
+                bgr_u8=self._gpu_out_bgr_u8 if write_bgr else None,
+                rgb_u8=self._gpu_out_rgb_u8 if write_rgb else None,
+            )
+            return True
+
+        delta_t = sig_full * (eff_gain * self._mask_tensor * glare_t)
+        raw = img_t + delta_t
+        self._clip_counter.fill_(int(((raw < 0.0) | (raw > 1.0)).sum().item()))
+
+        hr_pos = (1.0 - img_t).clamp(min=1e-4)
+        hr_neg = img_t.clamp(min=1e-4)
+        ratio = torch.where(delta_t >= 0.0, delta_t / hr_pos, -delta_t / hr_neg)
+        max_ratio = ratio.max(dim=1, keepdim=True).values
+        soft_limit = 0.96
+        excess = (max_ratio - 0.65).clamp(min=0.0)
+        compressed = 0.65 + (soft_limit - 0.65) * torch.tanh(excess / (soft_limit - 0.65))
+        scale = torch.where(max_ratio > 0.65, compressed / max_ratio.clamp(min=1e-6), torch.ones_like(max_ratio))
+        result = (img_t + delta_t * scale).clamp(0.0, 1.0)
+        u8_nchw = (result * 255.0).round().byte()[0]
+        if write_bgr:
+            self._gpu_out_bgr_u8.copy_(u8_nchw.permute(1, 2, 0))
+        if write_rgb:
+            self._gpu_out_rgb_u8[0].copy_(u8_nchw[2])
+            self._gpu_out_rgb_u8[1].copy_(u8_nchw[1])
+            self._gpu_out_rgb_u8[2].copy_(u8_nchw[0])
+        return True
+
+    def _estimate_live_shift_gray(self, small_gray: np.ndarray, full_w: int) -> tuple[float, float]:
+        if self._prev_gray_small is None:
+            self._prev_gray_small = small_gray
+            return 0.0, 0.0
+        try:
+            (dx, dy), resp = cv2.phaseCorrelate(self._prev_gray_small, small_gray)
+            self._prev_gray_small = small_gray
+            if math.isfinite(dx) and math.isfinite(dy) and resp > 0.05:
+                scale = full_w / 160.0
+                return float(dx * scale), float(dy * scale)
+        except cv2.error:
+            self._prev_gray_small = small_gray
+        return 0.0, 0.0
+
+    def process(self, frame: np.ndarray) -> np.ndarray:
+        torch = self.torch
         self._frame_count += 1
         if self.gain == 0:
             self.clipped = 0.0
@@ -1107,92 +1430,189 @@ class CudaLivePulseMagnifier(LivePulseMagnifier):
             return frame.copy()
 
         h, w = frame.shape[:2]
-        self._ensure_masks(frame)
+        self._ensure_workspace(h, w)
+        with torch.inference_mode():
+            np.copyto(self._pinned_in_np, frame)
+            self._gpu_u8_in.copy_(self._pinned_in, non_blocking=True)
+            self._ck.hwc_bgr_u8_to_nchw_f32(self._gpu_u8_in, self._gpu_bgr_f32)
+            produced = self._run_pulse_gpu_core(h, w, frame, write_bgr=True, write_rgb=False)
+            if not produced:
+                return frame.copy()
+            self._pinned_out.copy_(self._gpu_out_bgr_u8, non_blocking=True)
+            self.clipped = float(int(self._clip_counter.item())) / float(h * w * 3)
+            return self._pinned_out_np.copy()
+
+    def process_live_nv12(
+        self,
+        nv12_buf: np.ndarray,
+        height: int,
+        width: int,
+        need_cpu_frames: bool = False,
+        encode_preview: bool = True,
+        jpeg_quality: int = 85,
+    ) -> dict:
+        torch = self.torch
+        ck = self._ck
+        self._frame_count += 1
+        self._ensure_nv12_workspace(height, width)
+        use_nvjpeg = encode_preview and ck.nvjpeg_available()
+        want_orig_bgr = need_cpu_frames or (encode_preview and not use_nvjpeg)
 
         with torch.inference_mode():
-            img_t = torch.from_numpy(np.ascontiguousarray(frame)).to("cuda").permute(2, 0, 1)[None].float() / 255.0
-            # Anti-glare weight on GPU
-            cmax = img_t.max(dim=1, keepdim=True).values
-            cmin = img_t.min(dim=1, keepdim=True).values
-            glare_t = ((0.99 - cmax) / 0.09).clamp(0.0, 1.0) * ((cmin - 0.02) / 0.06).clamp(0.0, 1.0)
+            np.copyto(self._pinned_nv12_np, nv12_buf)
+            self._gpu_nv12_in.copy_(self._pinned_nv12, non_blocking=True)
+            ck.nv12_to_bgr_f32(
+                self._gpu_nv12_in,
+                height,
+                width,
+                self._gpu_bgr_f32,
+                rgb_u8=self._gpu_orig_rgb_u8 if use_nvjpeg else None,
+                bgr_u8=self._gpu_orig_bgr_u8 if want_orig_bgr else None,
+            )
 
-            # Downsample Gaussian pyramid on GPU
-            cur = img_t
-            for _ in range(min(self.levels, 4)):
-                if min(cur.shape[-2:]) < 8:
-                    break
-                cur = self._down_gpu(cur)
-            top_np = cur[0].permute(1, 2, 0).cpu().numpy()
-
-            # Compute patch RGB means & shift on CPU at cached downsampled scale for speed
-            small_w, small_h = self._small_size
-            small_t = F.interpolate(img_t, size=(small_h, small_w), mode="area")
-            small_glare = F.interpolate(glare_t, size=(small_h, small_w), mode="area")[0, 0].cpu().numpy()
-            small_bgr = small_t[0].permute(1, 2, 0).cpu().numpy()
-            patch_means = extract_patch_rgb_means(small_bgr, self._small_patch_masks, small_glare)
-            shift_xy = self._estimate_live_shift(small_bgr)
-            ref_val, quad_val = self._update_rppg_state(patch_means, shift_xy)
-
-            # Causal chrominance bandpass & local regression on tiny low-res grid (e.g. 80x45)
-            alpha_dc = 1.0 / max(self.fps * 1.8, 10.0)
-            if self._dc_ema is None or self._dc_ema.shape != top_np.shape:
-                self._dc_ema = top_np.copy()
-                self._chrom_filter = TemporalBandpass(self.low, self.high, self.fps, self.order)
-                self._beta_c_ema = np.zeros_like(top_np)
-                self._beta_s_ema = np.zeros_like(top_np)
-                self._f_pow_ema = np.full(top_np.shape[:2], 1e-8, dtype=np.float32)
-            else:
-                self._dc_ema = (1.0 - alpha_dc) * self._dc_ema + alpha_dc * top_np
-            dc = np.maximum(self._dc_ema, 1e-3)
-            rel = top_np / dc - 1.0
-            chrom_delta = (rel - np.mean(rel, axis=2, keepdims=True)) * dc
-            f_low = self._chrom_filter.apply(chrom_delta)
-
-            eta = 1.0 / max(self.fps * 2.0, 12.0)
-            self._r_pow_ema = (1.0 - eta) * self._r_pow_ema + eta * (ref_val * ref_val)
-            self._q_pow_ema = (1.0 - eta) * self._q_pow_ema + eta * (quad_val * quad_val)
-            self._beta_c_ema = (1.0 - eta) * self._beta_c_ema + eta * (f_low * ref_val)
-            self._beta_s_ema = (1.0 - eta) * self._beta_s_ema + eta * (f_low * quad_val)
-            self._f_pow_ema = (1.0 - eta) * self._f_pow_ema + eta * np.mean(f_low * f_low, axis=2)
-
-            if self.pulse_status["warming_up"]:
+            if self.gain == 0:
                 self.clipped = 0.0
-                return frame.copy()
+                self.pulse_status["effective_gain"] = 0.0
+                t_prev = time.monotonic()
+                orig_jpg = (
+                    ck.encode_jpeg_cuda(self._gpu_orig_rgb_u8, quality=jpeg_quality, dst_buf=self._gpu_prev_orig_rgb)
+                    if use_nvjpeg
+                    else None
+                )
+                preview_ms = (time.monotonic() - t_prev) * 1000.0 if use_nvjpeg else 0.0
+                orig_cpu = None
+                if want_orig_bgr:
+                    self._pinned_orig_bgr.copy_(self._gpu_orig_bgr_u8, non_blocking=True)
+                    torch.cuda.synchronize()
+                    orig_cpu = self._pinned_orig_bgr_np.copy()
+                return {
+                    "orig_bgr": orig_cpu,
+                    "amp_bgr": orig_cpu.copy() if orig_cpu is not None else None,
+                    "orig_jpeg": orig_jpg,
+                    "amp_jpeg": orig_jpg,
+                    "preview_ms": preview_ms,
+                }
 
-            bc = self._beta_c_ema / (self._r_pow_ema + 1e-8)
-            bs = self._beta_s_ema / (self._q_pow_ema + 1e-8)
-            recon_low = bc * ref_val + bs * quad_val
-            exp_energy = np.mean(bc * bc * self._r_pow_ema + bs * bs * self._q_pow_ema, axis=2)
-            r2 = np.clip(exp_energy / (self._f_pow_ema + 1e-10), 0.0, 1.0)
-            local_w = np.clip((cv2.GaussianBlur(r2.astype(np.float32), (3, 3), 0) - 0.06) / 0.35, 0.0, 1.0)
-            recon_low = (recon_low * local_w[:, :, None]).astype(np.float32)
+            want_amp_bgr = need_cpu_frames or (encode_preview and not use_nvjpeg)
+            produced = self._run_pulse_gpu_core(
+                height, width, None, write_bgr=want_amp_bgr, write_rgb=use_nvjpeg, async_eval=True
+            )
+            if want_orig_bgr:
+                self._pinned_orig_bgr.copy_(self._gpu_orig_bgr_u8, non_blocking=True)
+            if produced and want_amp_bgr:
+                self._pinned_out.copy_(self._gpu_out_bgr_u8, non_blocking=True)
 
-            eff_gain = float(self.gain) * quality_gain_factor(self._quality_ema, adaptive=self.adaptive_gain)
-            self.pulse_status["effective_gain"] = round(eff_gain, 1)
-            if eff_gain < 0.05:
+            t_prev = time.monotonic()
+            orig_jpg = None
+            amp_jpg = None
+            preview_ms = 0.0
+            if use_nvjpeg:
+                if produced:
+                    orig_jpg, amp_jpg = ck.encode_jpeg_pair_cuda(
+                        self._gpu_orig_rgb_u8,
+                        self._gpu_out_rgb_u8,
+                        quality=jpeg_quality,
+                        dst_orig_buf=self._gpu_prev_orig_rgb,
+                        dst_amp_buf=self._gpu_prev_amp_rgb,
+                    )
+                else:
+                    orig_jpg = ck.encode_jpeg_cuda(
+                        self._gpu_orig_rgb_u8, quality=jpeg_quality, dst_buf=self._gpu_prev_orig_rgb
+                    )
+                    amp_jpg = orig_jpg
+                preview_ms = (time.monotonic() - t_prev) * 1000.0
+
+            if produced:
+                self.clipped = float(int(self._clip_counter.item())) / float(height * width * 3)
+            elif want_orig_bgr:
+                torch.cuda.synchronize()
+
+            orig_cpu = self._pinned_orig_bgr_np.copy() if want_orig_bgr else None
+            amp_cpu = (self._pinned_out_np.copy() if produced else orig_cpu.copy()) if want_amp_bgr else None
+            return {
+                "orig_bgr": orig_cpu,
+                "amp_bgr": amp_cpu,
+                "orig_jpeg": orig_jpg,
+                "amp_jpeg": amp_jpg,
+                "preview_ms": preview_ms,
+            }
+
+    def process_live_bgr(
+        self,
+        frame: np.ndarray,
+        need_cpu_amp: bool = True,
+        encode_preview: bool = True,
+        jpeg_quality: int = 85,
+    ) -> dict:
+        torch = self.torch
+        ck = self._ck
+        self._frame_count += 1
+        height, width = frame.shape[:2]
+        self._ensure_workspace(height, width)
+        use_nvjpeg = encode_preview and ck.nvjpeg_available()
+
+        with torch.inference_mode():
+            np.copyto(self._pinned_in_np, frame)
+            self._gpu_u8_in.copy_(self._pinned_in, non_blocking=True)
+            ck.hwc_bgr_u8_to_nchw_f32(
+                self._gpu_u8_in,
+                self._gpu_bgr_f32,
+                rgb_u8=self._gpu_orig_rgb_u8 if use_nvjpeg else None,
+            )
+
+            if self.gain == 0:
                 self.clipped = 0.0
-                return frame.copy()
+                self.pulse_status["effective_gain"] = 0.0
+                t_prev = time.monotonic()
+                orig_jpg = (
+                    ck.encode_jpeg_cuda(self._gpu_orig_rgb_u8, quality=jpeg_quality, dst_buf=self._gpu_prev_orig_rgb)
+                    if use_nvjpeg
+                    else None
+                )
+                preview_ms = (time.monotonic() - t_prev) * 1000.0 if use_nvjpeg else 0.0
+                return {
+                    "orig_bgr": frame,
+                    "amp_bgr": frame.copy() if need_cpu_amp else None,
+                    "orig_jpeg": orig_jpg,
+                    "amp_jpeg": orig_jpg,
+                    "preview_ms": preview_ms,
+                }
 
-            # Upsample, mask, and hue-preserving soft-limit on CUDA
-            mask_key = (id(self._base_mask), h, w)
-            if self._mask_tensor_key != mask_key:
-                self._mask_tensor = torch.from_numpy(np.ascontiguousarray(self._base_mask)).to("cuda")[None, None]
-                self._mask_tensor_key = mask_key
+            want_amp_bgr = need_cpu_amp or (encode_preview and not use_nvjpeg)
+            produced = self._run_pulse_gpu_core(
+                height, width, frame, write_bgr=want_amp_bgr, write_rgb=use_nvjpeg, async_eval=True
+            )
+            if produced and want_amp_bgr:
+                self._pinned_out.copy_(self._gpu_out_bgr_u8, non_blocking=True)
 
-            recon_t = torch.from_numpy(np.ascontiguousarray(recon_low)).to("cuda").permute(2, 0, 1)[None]
-            sig_full = F.interpolate(recon_t, size=(h, w), mode="bicubic", align_corners=False)
-            delta_t = sig_full * (eff_gain * self._mask_tensor * glare_t)
+            t_prev = time.monotonic()
+            orig_jpg = None
+            amp_jpg = None
+            preview_ms = 0.0
+            if use_nvjpeg:
+                if produced:
+                    orig_jpg, amp_jpg = ck.encode_jpeg_pair_cuda(
+                        self._gpu_orig_rgb_u8,
+                        self._gpu_out_rgb_u8,
+                        quality=jpeg_quality,
+                        dst_orig_buf=self._gpu_prev_orig_rgb,
+                        dst_amp_buf=self._gpu_prev_amp_rgb,
+                    )
+                else:
+                    orig_jpg = ck.encode_jpeg_cuda(
+                        self._gpu_orig_rgb_u8, quality=jpeg_quality, dst_buf=self._gpu_prev_orig_rgb
+                    )
+                    amp_jpg = orig_jpg
+                preview_ms = (time.monotonic() - t_prev) * 1000.0
 
-            raw = img_t + delta_t
-            self.clipped = float(((raw < 0.0) | (raw > 1.0)).float().mean().item())
+            if produced:
+                self.clipped = float(int(self._clip_counter.item())) / float(height * width * 3)
 
-            hr_pos = (1.0 - img_t).clamp(min=1e-4)
-            hr_neg = img_t.clamp(min=1e-4)
-            ratio = torch.where(delta_t >= 0.0, delta_t / hr_pos, -delta_t / hr_neg)
-            max_ratio = ratio.max(dim=1, keepdim=True).values
-            soft_limit = 0.96
-            excess = (max_ratio - 0.65).clamp(min=0.0)
-            compressed = 0.65 + (soft_limit - 0.65) * torch.tanh(excess / (soft_limit - 0.65))
-            scale = torch.where(max_ratio > 0.65, compressed / max_ratio.clamp(min=1e-6), torch.ones_like(max_ratio))
-            result = (img_t + delta_t * scale).clamp(0.0, 1.0)
-            return (result * 255.0).round().byte()[0].permute(1, 2, 0).cpu().numpy()
+            amp_cpu = (self._pinned_out_np.copy() if produced else frame.copy()) if want_amp_bgr else None
+            return {
+                "orig_bgr": frame,
+                "amp_bgr": amp_cpu,
+                "orig_jpeg": orig_jpg,
+                "amp_jpeg": amp_jpg,
+                "preview_ms": preview_ms,
+            }

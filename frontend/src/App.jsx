@@ -224,7 +224,7 @@ export default function App() {
                 </select>
                 <label htmlFor="camera-size">Capture and processing resolution</label>
                 <select id="camera-size" value={cameraSize} disabled={active} onChange={event => setCameraSize(event.target.value)}>
-                  {[...new Set(['1280x720', ...(cameras.find(camera => camera.id === cameraId)?.sizes || [])])].map(size => <option key={size} value={size}>{size}</option>)}
+                  {[...new Set(['1280x720', '1920x1080', ...(cameras.find(camera => camera.id === cameraId)?.sizes || [])])].map(size => <option key={size} value={size}>{size}</option>)}
                 </select>
                 <label htmlFor="camera-fps">Capture FPS</label>
                 <select id="camera-fps" value={settings.fps} disabled={active} onChange={event => {

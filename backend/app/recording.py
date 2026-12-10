@@ -99,12 +99,24 @@ class Recording:
         self.worker = threading.Thread(target=self._run, daemon=True)
         self.worker.start()
 
-    def put(self, original: np.ndarray, amplified: np.ndarray, timestamp: float | None = None):
+    def put(
+        self,
+        original: np.ndarray,
+        amplified: np.ndarray,
+        timestamp: float | None = None,
+        copy: bool = True,
+    ):
         ts = time.monotonic() if timestamp is None else float(timestamp)
+        orig_item = original.copy() if copy else original
+        amp_item = (
+            (amplified.copy() if copy else amplified)
+            if self.mode == "side_by_side"
+            else None
+        )
         with self._put_lock:
             item = (
-                original.copy(),
-                amplified.copy() if self.mode == "side_by_side" else None,
+                orig_item,
+                amp_item,
                 ts,
                 self._pending_dropped,
             )
@@ -115,10 +127,40 @@ class Recording:
                 self.dropped += 1
                 self._pending_dropped += 1
 
+    def _spawn_ffmpeg(self, ffmpeg_bin: str, out_width: int, height: int, use_nvenc: bool) -> subprocess.Popen:
+        crf = "14" if self.mode == "original" else "18"
+        if use_nvenc and 160 <= out_width <= 4096 and 120 <= height <= 4096:
+            encoder_args = [
+                "-c:v", "h264_nvenc",
+                "-preset", "p2",
+                "-rc", "vbr",
+                "-cq", crf,
+                "-b:v", "0",
+            ]
+        else:
+            encoder_args = [
+                "-c:v", "libx264",
+                "-preset", "veryfast",
+                "-crf", crf,
+            ]
+        return subprocess.Popen([
+            ffmpeg_bin, "-hide_banner", "-loglevel", "error", "-y",
+            "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{out_width}x{height}",
+            "-r", f"{self.fps:.9g}", "-i", "-", "-an",
+            "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+            *encoder_args,
+            "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart", str(self.path),
+        ], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
     def _run(self):
         process = None
         csv_file = None
         csv_writer = None
+        sbs_buf = None
+        using_nvenc = False
+        ffmpeg_bin = "ffmpeg"
+        out_width = 0
         try:
             RECORDINGS.mkdir(parents=True, exist_ok=True)
             csv_file = self.timestamps_path.open("w", newline="", encoding="utf-8")
@@ -132,18 +174,36 @@ class Recording:
                 height, width = original.shape[:2]
                 self.width, self.height = width, height
                 if process is None:
+                    from .capture import ffmpeg_capabilities
+
+                    caps = ffmpeg_capabilities()
+                    ffmpeg_bin = caps["path"] or "ffmpeg"
                     out_width = width * 2 if self.mode == "side_by_side" else width
-                    crf = "14" if self.mode == "original" else "18"
-                    process = subprocess.Popen([
-                        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-                        "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{out_width}x{height}",
-                        "-r", f"{self.fps:.9g}", "-i", "-", "-an",
-                        "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264",
-                        "-preset", "veryfast", "-crf", crf, "-pix_fmt", "yuv420p",
-                        "-movflags", "+faststart", str(self.path),
-                    ], stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
-                frame_out = np.concatenate((original, amplified), axis=1) if self.mode == "side_by_side" else original
-                process.stdin.write(frame_out.tobytes())
+                    using_nvenc = bool(caps["h264_nvenc"] and 160 <= out_width <= 4096 and 120 <= height <= 4096)
+                    process = self._spawn_ffmpeg(ffmpeg_bin, out_width, height, use_nvenc=using_nvenc)
+                if self.mode == "side_by_side":
+                    if sbs_buf is None or sbs_buf.shape != (height, width * 2, 3):
+                        sbs_buf = np.empty((height, width * 2, 3), dtype=np.uint8)
+                    sbs_buf[:, :width] = original
+                    sbs_buf[:, width:] = amplified
+                    frame_out = sbs_buf
+                else:
+                    frame_out = np.ascontiguousarray(original)
+                try:
+                    process.stdin.write(memoryview(frame_out))
+                except OSError:
+                    if using_nvenc and self.frames == 0:
+                        # Runtime fallback to libx264 if NVENC session initialization fails
+                        try:
+                            process.stdin.close()
+                        except OSError:
+                            pass
+                        process.wait(timeout=5)
+                        using_nvenc = False
+                        process = self._spawn_ffmpeg(ffmpeg_bin, out_width, height, use_nvenc=False)
+                        process.stdin.write(memoryview(frame_out))
+                    else:
+                        raise
                 csv_writer.writerow([self.frames, f"{ts:.6f}", dropped_before])
                 self.timestamps.append(ts)
                 self.frames += 1

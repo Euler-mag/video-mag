@@ -140,6 +140,7 @@ pub struct LiveState {
     pub inventory: DeviceInventory,
     pub source: String,
     pub serial: String,
+    pub auto_probed_serial: String,
     pub cameras: Vec<CameraInfo>,
     pub camera_id: String,
     pub camera_size: String,
@@ -167,6 +168,7 @@ impl Default for LiveState {
             inventory: DeviceInventory::default(),
             source: "phone".into(),
             serial: String::new(),
+            auto_probed_serial: String::new(),
             cameras: Vec::new(),
             camera_id: String::new(),
             camera_size: "1280x720".into(),
@@ -650,9 +652,22 @@ impl VideoMagApp {
                             self.live.cameras.clear();
                             self.live.camera_id.clear();
                             self.live.camera_details.clear();
+                            self.live.auto_probed_serial.clear();
                         }
-                        self.live.serial = next_serial;
+                        self.live.serial = next_serial.clone();
                         self.live.inventory = inv;
+                        let is_online = self
+                            .live
+                            .inventory
+                            .devices
+                            .iter()
+                            .any(|d| d.serial == next_serial && d.state == "device");
+                        if is_online && !next_serial.is_empty() && self.live.auto_probed_serial != next_serial {
+                            self.live.auto_probed_serial = next_serial.clone();
+                            self.spawn_bg(ctx, move |api, tx| {
+                                let _ = tx.send(AppEvent::CamerasLoaded(api.get_cameras(&next_serial)));
+                            });
+                        }
                     }
                     Err(e) => self.error_banner = Some(e),
                 },

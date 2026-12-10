@@ -411,6 +411,10 @@ pub struct CameraInfo {
     pub sizes: Vec<String>,
     #[serde(default)]
     pub fps: Vec<u32>,
+    #[serde(default)]
+    pub normal_fps: Vec<u32>,
+    #[serde(default)]
+    pub high_speed: HashMap<String, Vec<u32>>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]

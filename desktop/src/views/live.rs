@@ -1,5 +1,5 @@
 use crate::app::{
-    AnalysisSourceMode, AppEvent, LiveFullscreen, RoiBrush, VideoMagApp, WorkspaceTab,
+    AnalysisSourceMode, AppEvent, LiveFullscreen, RoiBrush, SweepForm, VideoMagApp, WorkspaceTab,
 };
 use crate::charts::band_sweep_chart;
 use crate::models::*;
@@ -122,6 +122,37 @@ pub fn render(app: &mut VideoMagApp, ctx: &Context) {
         });
 }
 
+fn clamp_fps_and_band(settings: &mut LiveConfig, sweep: &mut SweepForm, target_fps: u32) {
+    settings.fps = target_fps;
+    let cap = (target_fps as f64 / 2.0 - 0.1).max(0.2);
+    settings.high = settings.high.min(cap);
+    settings.low = settings.low.min((settings.high - 0.2).max(0.1));
+    sweep.high_hz = sweep
+        .high_hz
+        .min((target_fps as f64 / 2.0 - 0.5).floor().max(1.0));
+}
+
+fn effective_camera<'a>(cameras: &'a [CameraInfo], camera_id: &str) -> Option<&'a CameraInfo> {
+    if camera_id.is_empty() {
+        cameras
+            .iter()
+            .find(|c| c.description.to_lowercase().contains("back") || c.id == "0")
+    } else {
+        cameras.iter().find(|c| c.id == camera_id)
+    }
+}
+
+fn camera_size_supports_60(cam: Option<&CameraInfo>, size: &str) -> bool {
+    cam.map(|c| {
+        if c.high_speed.is_empty() {
+            c.fps.contains(&60)
+        } else {
+            c.high_speed.contains_key(size)
+        }
+    })
+    .unwrap_or_else(|| size == "1280x720" || size == "1920x1080")
+}
+
 fn render_source_card(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
     let active = matches!(app.live.status.state.as_str(), "starting" | "running");
     let busy = app.live.busy;
@@ -241,15 +272,23 @@ fn render_source_card(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                             )
                             .clicked()
                         {
-                            app.live.settings.fps = 30;
+                            let cam = effective_camera(&app.live.cameras, "");
+                            if app.live.settings.fps == 60
+                                && !camera_size_supports_60(cam, &app.live.camera_size)
+                            {
+                                clamp_fps_and_band(&mut app.live.settings, &mut app.live.sweep, 30);
+                            }
                         }
                         for cam in &app.live.cameras {
                             let text = format!("{} · {}", cam.id, cam.description);
+                            let supports_60 = camera_size_supports_60(Some(cam), &app.live.camera_size);
                             if ui
                                 .selectable_value(&mut app.live.camera_id, cam.id.clone(), text)
                                 .clicked()
+                                && app.live.settings.fps == 60
+                                && !supports_60
                             {
-                                app.live.settings.fps = 30;
+                                clamp_fps_and_band(&mut app.live.settings, &mut app.live.sweep, 30);
                             }
                         }
                     });
@@ -257,25 +296,28 @@ fn render_source_card(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
 
             // Resolution & FPS side-by-side
             ui.add_space(6.0);
-            let mut sizes: Vec<String> = vec!["1280x720".into()];
-            if let Some(cam) = app.live.cameras.iter().find(|c| c.id == app.live.camera_id) {
+            let selected_cam = effective_camera(&app.live.cameras, &app.live.camera_id);
+            let mut sizes: Vec<String> = vec!["1280x720".into(), "1920x1080".into()];
+            if let Some(cam) = selected_cam {
                 for s in &cam.sizes {
                     if !sizes.contains(s) {
                         sizes.push(s.clone());
                     }
                 }
             }
+            let size_supports_60 = camera_size_supports_60(selected_cam, &app.live.camera_size);
+            if app.live.source == "phone" && app.live.settings.fps == 60 && !size_supports_60 {
+                clamp_fps_and_band(&mut app.live.settings, &mut app.live.sweep, 30);
+            }
             let allowed_fps: Vec<u32> = [15, 20, 24, 30, 60]
                 .into_iter()
-                .filter(|fps| {
-                    app.live.camera_id.is_empty()
-                        || app
-                            .live
-                            .cameras
-                            .iter()
-                            .find(|c| c.id == app.live.camera_id)
-                            .map(|c| c.fps.is_empty() || c.fps.contains(fps))
-                            .unwrap_or(true)
+                .filter(|&fps| {
+                    if fps == 60 {
+                        return size_supports_60;
+                    }
+                    selected_cam
+                        .map(|c| c.fps.is_empty() || c.normal_fps.is_empty() || c.normal_fps.contains(&fps) || c.fps.contains(&fps))
+                        .unwrap_or(true)
                 })
                 .collect();
 
@@ -287,7 +329,30 @@ fn render_source_card(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                         .selected_text(&app.live.camera_size)
                         .show_ui(ui, |ui| {
                             for s in &sizes {
-                                ui.selectable_value(&mut app.live.camera_size, s.clone(), s);
+                                let label = if let Some(cam) = selected_cam {
+                                    if cam.high_speed.contains_key(s) {
+                                        format!("{s} (60 FPS)")
+                                    } else {
+                                        s.clone()
+                                    }
+                                } else if s == "1280x720" || s == "1920x1080" {
+                                    format!("{s} (60 FPS)")
+                                } else {
+                                    s.clone()
+                                };
+                                if ui
+                                    .selectable_value(&mut app.live.camera_size, s.clone(), label)
+                                    .clicked()
+                                {
+                                    let next_supports_60 = camera_size_supports_60(selected_cam, s);
+                                    if app.live.settings.fps == 60 && !next_supports_60 {
+                                        clamp_fps_and_band(
+                                            &mut app.live.settings,
+                                            &mut app.live.sweep,
+                                            30,
+                                        );
+                                    }
+                                }
                             }
                         });
                 });
@@ -307,23 +372,22 @@ fn render_source_card(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                                     )
                                     .clicked()
                                 {
-                                    let cap = (fps as f64 / 2.0 - 0.1).max(0.2);
-                                    app.live.settings.high = app.live.settings.high.min(cap);
-                                    app.live.settings.low = app
-                                        .live
-                                        .settings
-                                        .low
-                                        .min((app.live.settings.high - 0.2).max(0.1));
-                                    app.live.sweep.high_hz = app
-                                        .live
-                                        .sweep
-                                        .high_hz
-                                        .min((fps as f64 / 2.0 - 0.5).floor().max(1.0));
+                                    clamp_fps_and_band(
+                                        &mut app.live.settings,
+                                        &mut app.live.sweep,
+                                        fps,
+                                    );
                                 }
                             }
                         });
                 });
             });
+            if !size_supports_60 {
+                muted_note(
+                    ui,
+                    "This phone resolution is capped at 30 FPS by Camera2; use 1920x1080 or 1280x720 for 60 FPS.",
+                );
+            }
 
             ui.add_space(6.0);
             ui.add_enabled(
@@ -958,6 +1022,12 @@ fn render_action_toolbar(app: &mut VideoMagApp, ctx: &Context, ui: &mut Ui) {
                             next.fps = 60;
                             next.low = 1.0;
                             next.high = 25.0;
+                            if app.live.source == "phone" {
+                                let cam = effective_camera(&app.live.cameras, &app.live.camera_id);
+                                if !camera_size_supports_60(cam, &app.live.camera_size) {
+                                    app.live.camera_size = "1920x1080".into();
+                                }
+                            }
                         }
                         next.gain = next.gain.max(12.0);
                         app.live.settings = next.clone();

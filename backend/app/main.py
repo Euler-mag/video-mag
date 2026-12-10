@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, PlainTextResponse, Response, Streami
 from pydantic import BaseModel, Field, model_validator
 
 from . import analysis, ml_diagnostics, video_jobs
-from .capture import RateLimitError, RevisionConflictError, Session, cameras, devices, loopbacks
+from .capture import RateLimitError, RevisionConflictError, Session, cameras, devices, loopbacks, warmup_default_cuda_async
 from .recording import list_recordings, recording_paths
 from .sweep import BandSweepManager
 
@@ -19,6 +19,7 @@ sweep_manager = BandSweepManager(session)
 
 @asynccontextmanager
 async def lifespan(app):
+    warmup_default_cuda_async()
     yield
     sweep_manager.stop()
     if session.recording is not None:
@@ -591,23 +592,34 @@ def delete_video_job(job_id: str):
 @app.get("/api/stream/{kind}")
 def stream(kind: Literal["original", "amplified"]):
     async def frames():
+        loop = asyncio.get_running_loop()
+        event = asyncio.Event()
+        session.register_stream_waiter(loop, event)
         previous = None
-        while True:
-            with session.lock:
-                frame = session.frames[kind]
-                active = session.state in ("starting", "running")
-            if frame is not None and frame is not previous:
-                previous = frame
-                yield (
-                    b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "
-                    + str(len(frame)).encode()
-                    + b"\r\n\r\n"
-                    + frame
-                    + b"\r\n"
-                )
-            if not active:
-                return
-            await asyncio.sleep(1 / 60)
+        try:
+            while True:
+                event.clear()
+                with session.lock:
+                    frame = session.frames[kind]
+                    active = session.state in ("starting", "running")
+                if frame is not None and frame is not previous:
+                    previous = frame
+                    yield (
+                        b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "
+                        + str(len(frame)).encode()
+                        + b"\r\n\r\n"
+                        + frame
+                        + b"\r\n"
+                    )
+                    continue
+                if not active:
+                    return
+                try:
+                    await asyncio.wait_for(event.wait(), timeout=0.25)
+                except asyncio.TimeoutError:
+                    pass
+        finally:
+            session.unregister_stream_waiter(loop, event)
 
     return StreamingResponse(
         frames(),

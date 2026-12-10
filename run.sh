@@ -3,9 +3,29 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 UI_MODE="rust"
-if [[ "${1:-}" == "--web" ]]; then
-  UI_MODE="web"
-fi
+case "${1:-}" in
+  "")
+    ;;
+  --web)
+    UI_MODE="web"
+    ;;
+  --backend|--backend-only)
+    UI_MODE="backend"
+    ;;
+  -h|--help)
+    cat <<'EOF'
+Usage: ./run.sh [--web | --backend]
+  (default)        Build/launch the GPU backend (:8000) and native Rust desktop UI
+  --web            Launch the GPU backend (:8000) and Vite React UI (:5173)
+  --backend        Launch only the GPU FastAPI backend (:8000)
+EOF
+    exit 0
+    ;;
+  *)
+    echo "Unknown option: $1 (try --help)" >&2
+    exit 2
+    ;;
+esac
 
 if [[ -x .runtime/tools/scrcpy-linux-x86_64-v5.0.1/scrcpy ]]; then
   export PATH="$PWD/.runtime/tools/scrcpy-linux-x86_64-v5.0.1:$PATH"
@@ -32,7 +52,7 @@ if [[ "$UI_MODE" == "web" ]]; then
     echo "Port 5173 is already in use. Stop the existing server first." >&2
     exit 1
   fi
-else
+elif [[ "$UI_MODE" == "rust" ]]; then
   if command -v cargo >/dev/null 2>&1; then
     printf 'Building VideoMag Rust desktop UI (release)…\n'
     cargo build --release --manifest-path desktop/Cargo.toml
@@ -83,6 +103,9 @@ if [[ "$UI_MODE" == "web" ]]; then
   frontend_pid=$!
   printf 'Video Amplification (Web UI): http://127.0.0.1:5173\nLogs: .runtime/backend.log and .runtime/frontend.log\nPress Ctrl+C to stop.\n'
   wait -n "$backend_pid" "$frontend_pid"
+elif [[ "$UI_MODE" == "backend" ]]; then
+  printf 'Backend ready on http://127.0.0.1:8000 (log: .runtime/backend.log)\nPress Ctrl+C to stop.\n'
+  wait "$backend_pid"
 else
   printf 'Backend ready on http://127.0.0.1:8000 (log: .runtime/backend.log)\nLaunching VideoMag Native Rust UI…\n'
   VIDEO_MAG_BACKEND=http://127.0.0.1:8000 desktop/target/release/videomag-desktop
