@@ -14,11 +14,9 @@ pub fn render(app: &mut VideoMagApp, ctx: &Context) {
     egui::CentralPanel::default()
         .frame(Frame::new().fill(BG_APP).inner_margin(Margin::same(18)))
         .show(ctx, |ui| {
-            let scroll_enabled = !crate::charts::is_pointer_over_interactive_plot(ctx);
             egui::ScrollArea::vertical()
                 .id_salt("ml_main_scroll")
                 .auto_shrink([false, false])
-                .enable_scrolling(scroll_enabled)
                 .show(ui, |ui| {
                     page_header(
                         ui,

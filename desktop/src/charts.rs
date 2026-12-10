@@ -48,6 +48,7 @@ pub fn register_interactive_plot_rect(ui: &Ui, rect: Rect) {
 /// Returns `true` when the pointer is currently positioned inside any visible interactive `Plot`
 /// rendered on the previous frame (or earlier in the current frame), so outer `ScrollArea`s
 /// disable scrolling and let the plot exclusively handle wheel events.
+#[allow(dead_code)]
 pub fn is_pointer_over_interactive_plot(ctx: &Context) -> bool {
     let pass_nr = ctx.cumulative_pass_nr();
     let pointer = ctx.input(|i| i.pointer.hover_pos());
@@ -214,6 +215,10 @@ pub fn spectrum_chart(
 
     let resp = Plot::new(id)
         .height(225.0)
+        .allow_drag(true)
+        .allow_scroll(false)
+        .allow_zoom(false)
+        .allow_boxed_zoom(true)
         .include_y(0.0)
         .legend(Legend::default())
         .x_axis_label("Frequency (Hz)")
@@ -292,6 +297,10 @@ pub fn time_trace_chart(ui: &mut Ui, id: &str, trace: &TracePreview) {
 
     let resp = Plot::new(id)
         .height(225.0)
+        .allow_drag(true)
+        .allow_scroll(false)
+        .allow_zoom(false)
+        .allow_boxed_zoom(true)
         .legend(Legend::default())
         .x_axis_label("Time (s)")
         .y_axis_label("Displacement (px)")
@@ -324,6 +333,10 @@ pub fn trajectory_chart(ui: &mut Ui, id: &str, trajectory: &[[f64; 2]]) {
 
     let resp = Plot::new(id)
         .height(225.0)
+        .allow_drag(true)
+        .allow_scroll(false)
+        .allow_zoom(false)
+        .allow_boxed_zoom(true)
         .data_aspect(1.0)
         .set_margin_fraction(Vec2::splat(0.12))
         .x_axis_label("X displacement (px)")
@@ -375,6 +388,10 @@ pub fn rpm_report_chart(ui: &mut Ui, runs: &[AnalysisSummary]) {
 
     let resp = Plot::new("rpm_report_plot")
         .height(220.0)
+        .allow_drag(true)
+        .allow_scroll(false)
+        .allow_zoom(false)
+        .allow_boxed_zoom(true)
         .include_y(0.0)
         .legend(Legend::default())
         .x_axis_label("Speed (RPM)")
@@ -412,6 +429,10 @@ pub fn loss_curve_chart(ui: &mut Ui, id: &str, curve: &[LossPoint], label: &str)
 
     let resp = Plot::new(id)
         .height(195.0)
+        .allow_drag(true)
+        .allow_scroll(false)
+        .allow_zoom(false)
+        .allow_boxed_zoom(true)
         .include_y(0.0)
         .x_axis_label("Epoch")
         .y_axis_label(label)
@@ -442,6 +463,10 @@ pub fn anomaly_timeline_chart(ui: &mut Ui, timeline: &[AnomalyTimelinePoint], th
 
     let resp = Plot::new("anomaly_timeline_plot")
         .height(215.0)
+        .allow_drag(true)
+        .allow_scroll(false)
+        .allow_zoom(false)
+        .allow_boxed_zoom(true)
         .include_y(0.0)
         .include_y(threshold * 1.2)
         .legend(Legend::default())
@@ -493,6 +518,10 @@ pub fn pca_scatter_chart(ui: &mut Ui, pca: &PcaProjection) {
 
     let resp = Plot::new("pca_scatter_plot")
         .height(215.0)
+        .allow_drag(true)
+        .allow_scroll(false)
+        .allow_zoom(false)
+        .allow_boxed_zoom(true)
         .legend(Legend::default())
         .x_axis_label(format!("PC1 ({:.1}% var)", ev0))
         .y_axis_label(format!("PC2 ({:.1}% var)", ev1))
@@ -725,6 +754,10 @@ pub fn class_probability_chart(
 
     let resp = Plot::new("class_prob_timeline_plot")
         .height(215.0)
+        .allow_drag(true)
+        .allow_scroll(false)
+        .allow_zoom(false)
+        .allow_boxed_zoom(true)
         .include_y(0.0)
         .include_y(1.0)
         .legend(Legend::default())
